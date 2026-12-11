@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /favoritos
+Disallow: /entrar
+
+Sitemap: https://kleytonrodrigues2010-spec.github.io/kr-achadinhos-pro/sitemap.xml
