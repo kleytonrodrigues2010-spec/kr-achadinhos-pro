@@ -38,7 +38,13 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: 'neo
 
 function Home() {
   const { products } = Route.useLoaderData()
-  const featured = products.filter((p) => p.featured)
+  const flagged = products.filter((p) => p.featured)
+  // Sem destaque marcado no admin, mostra os reais (com foto primeiro)
+  const featured = flagged.length
+    ? flagged
+    : [...products]
+        .sort((a, b) => Number(!!b.imageUrl) - Number(!!a.imageUrl))
+        .slice(0, 8)
   const deals = products.filter((p) => p.dealOfDay)
   const isDemoOnly = products.every((p) => p.isDemo)
   const comparisons = buildComparisons(products).length
@@ -76,8 +82,8 @@ function Home() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-gold/60 bg-transparent font-semibold text-gold hover:bg-gold hover:text-gold-foreground dark:bg-transparent">
-                <Link to="/ofertas">
-                  <Zap /> Ofertas do dia
+                <Link to="/catalogo" search={{}}>
+                  <Zap /> Ver achadinhos
                 </Link>
               </Button>
             </div>
@@ -94,7 +100,7 @@ function Home() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Stat label="Produtos no catálogo" value={products.length} tone="neon" />
-              <Stat label="Ofertas do dia" value={deals.length} tone="gold" />
+              <Stat label="Em destaque" value={featured.length} tone="gold" />
               <Stat label="Categorias" value={categories.length} tone="gold" />
               <Stat label="Plataformas" value={platforms.length} tone="neon" />
             </div>
@@ -167,16 +173,18 @@ function Home() {
           <ProductGrid products={featured} />
         </section>
 
-        {/* Ofertas do dia */}
-        <section aria-labelledby="ofertas-do-dia" className="rounded-3xl border border-gold/30 bg-gradient-to-br from-gold/10 via-transparent to-neon/10 p-5 sm:p-8">
-          <SectionHeading
-            id="ofertas-do-dia"
-            title={<span className="inline-flex items-center gap-2"><Zap className="size-6 fill-gold text-gold" aria-hidden /> Ofertas do dia</span>}
-            subtitle="Os achadinhos escolhidos para hoje"
-            action={<Link to="/ofertas" className="text-sm font-semibold text-highlight hover:underline">Ver todas</Link>}
-          />
-          <ProductGrid products={deals.slice(0, 4)} />
-        </section>
+        {/* Ofertas do dia — só aparece com produto real marcado no admin */}
+        {deals.length > 0 && (
+          <section aria-labelledby="ofertas-do-dia" className="rounded-3xl border border-gold/30 bg-gradient-to-br from-gold/10 via-transparent to-neon/10 p-5 sm:p-8">
+            <SectionHeading
+              id="ofertas-do-dia"
+              title={<span className="inline-flex items-center gap-2"><Zap className="size-6 fill-gold text-gold" aria-hidden /> Ofertas do dia</span>}
+              subtitle="Os achadinhos escolhidos para hoje"
+              action={<Link to="/ofertas" className="text-sm font-semibold text-highlight hover:underline">Ver todas</Link>}
+            />
+            <ProductGrid products={deals.slice(0, 4)} />
+          </section>
+        )}
 
         {/* Ferramentas */}
         <section aria-labelledby="ferramentas" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">

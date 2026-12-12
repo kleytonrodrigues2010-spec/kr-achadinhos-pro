@@ -1,4 +1,3 @@
-import { products as demoProducts } from '@/data/fixtures'
 import { seedProducts } from '@/data/seed-products'
 import { normalizeGroup } from '@/lib/compare'
 import { normalize } from '@/lib/format'
@@ -102,10 +101,10 @@ async function realPublished(): Promise<Product[]> {
   return (data as ProductRow[]).map((r) => toPublic(rowToProduct(r)))
 }
 
-/** Catálogo público: produtos reais publicados + demonstrativos. */
+/** Catálogo público: só produtos reais publicados (Marco 8 — sem demonstrativos). */
 export async function getCatalog(): Promise<{ products: Product[] }> {
   const real = await realPublished()
-  return { products: [...real, ...demoProducts] }
+  return { products: real }
 }
 
 export async function getCatalogProduct({
@@ -113,8 +112,6 @@ export async function getCatalogProduct({
 }: {
   data: { id: string }
 }): Promise<Product | null> {
-  const demo = demoProducts.find((p) => p.id === data.id)
-  if (demo) return demo
   if (!supabase) return seedProducts.find((p) => p.id === data.id) ?? null
   const { data: row, error } = await supabase
     .from('products')
