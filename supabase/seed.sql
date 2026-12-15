@@ -43,3 +43,21 @@ on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
   affiliate_url = excluded.affiliate_url, published = excluded.published, updated_at = now();
+
+-- 4 produtos TikTok Shop cadastrados em 15/12/2026 (links vt.tiktok.com do Kleyton; vencem em 100 dias: 24/03/2027).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('ventilador-teto-luz-controle-remoto-ovqiv', 'Ventilador Teto Com Luz 80W/60W 120W Integrada Silencioso Branco 6 Pás Com Controle Remoto', 'casa', 'tiktok-shop', 6199, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/240ef4afa99a68dc699830bff44da0dce6fbd5a05fe3464b0d54168e3e662a10-1797236449~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYL4mMe3k3-Ovqiv/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true),
+  ('copo-termico-360ml-monster-8szqd', 'Copo Térmico 360ml Com Tampa Energético Monster Unissex Bebida', 'cozinha', 'tiktok-shop', 4090, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/b418cd6e674e754435dc2954f00f78781a4701616c5554c34d2bfb50bb933a4a~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYLnbMs7C2-8SzQd/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true),
+  ('copo-porta-lata-monster-3d-5swlh', 'COPO PORTA LATA MONSTER 3D PERSONALIZADO COM CHAVEIRO E TAMPA', 'cozinha', 'tiktok-shop', 4997, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/460e6922d87852dbdb504215c9d2155c327ef2c27c7b05abc74752689bf2b2fd~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYLctwGUue-5swLH/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true),
+  ('monster-copo-porta-lata-473ml-cc0ne', 'Monster Copo Porta Lata 473ml com Alça Tampa e chaveiro Abridor', 'cozinha', 'tiktok-shop', 7990, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/05fd92c6744f7fd5edb1d88c54df99972cd73d3e5ea182afc7cc4a7a5da4a30c~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYNdGnHNYV-Cc0Ne/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
