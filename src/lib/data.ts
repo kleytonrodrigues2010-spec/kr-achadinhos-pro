@@ -86,6 +86,14 @@ function toPublic(p: AdminProduct): Product {
 
 /* ---------------- Catálogo público ---------------- */
 
+/** Mescla Supabase + reserva local sem duplicar (por id ou link de afiliado). */
+export function mergeCatalog(remote: Product[], local: Product[] = seedProducts): Product[] {
+  const ids = new Set(remote.map((p) => p.id))
+  const urls = new Set(remote.map((p) => p.affiliateUrl).filter(Boolean))
+  return [...remote, ...local.filter((p) => !ids.has(p.id) && !(p.affiliateUrl && urls.has(p.affiliateUrl)))]
+}
+
+
 async function realPublished(): Promise<Product[]> {
   if (!supabase) return seedProducts
   const { data, error } = await supabase
@@ -98,7 +106,7 @@ async function realPublished(): Promise<Product[]> {
     console.error('Falha ao carregar produtos do Supabase', error)
     return seedProducts
   }
-  return (data as ProductRow[]).map((r) => toPublic(rowToProduct(r)))
+  return mergeCatalog((data as ProductRow[]).map((r) => toPublic(rowToProduct(r))))
 }
 
 /** Catálogo público: só produtos reais publicados (Marco 8 — sem demonstrativos). */

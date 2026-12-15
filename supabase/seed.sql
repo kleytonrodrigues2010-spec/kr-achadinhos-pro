@@ -25,3 +25,21 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- 7 produtos Mercado Livre cadastrados em 14/12/2026 (links meli.la do Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bolsa-carteira-feminina-selten-17tt9sb', 'Bolsa E Carteira Feminina Media Lateral E Transversal Acambamento Dos Ferragens Ouro Cor Preto Desenho Do Tecido Lisa', 'moda', 'mercado-livre', 6789, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_937407-MLA99448808650_112025-O.webp', 'https://meli.la/17tt9SB', '2026-12-14T00:00:00-03:00', null, null, false, false, true),
+  ('kit-4-pecas-roupa-infantil-menino-2yvnbtt', 'Kit 4 Peças 2 Conjuntos Roupa Infantil Menino Verão Sortido Multicolorido 8', 'moda', 'mercado-livre', 4890, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_642891-MLB108484980062_032026-O.webp', 'https://meli.la/2YvNBtt', '2026-12-14T00:00:00-03:00', null, null, false, false, true),
+  ('gloss-fran-liphoney-mel-2a7pdtc', 'Gloss Fran By Franciny Ehlke Liphoney Mel Liphoney-mel', 'beleza', 'mercado-livre', 1901, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_Q_NP_2X_728297-MLB119201029462_112026-P.webp', 'https://meli.la/2a7PdtC', '2026-12-14T00:00:00-03:00', null, null, false, false, true),
+  ('lampada-camping-lampiao-led-1y5t5kt', 'Lâmpada Camping Lampião Led Potente Recarregável Acampamento Branco 127/220v', 'casa', 'mercado-livre', 3476, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_Q_NP_2X_896688-MLB116296072841_082026-P.webp', 'https://meli.la/1y5T5kt', '2026-12-14T00:00:00-03:00', null, null, false, false, true),
+  ('kit-parafusadeira-furadeira-brushless-1vkh4hq', 'Kit Parafusadeira Furadeira Brushless De Impacto Sem Escova', 'ferramentas', 'mercado-livre', 33949, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_920421-MLB118407290842_102026-O.webp', 'https://meli.la/1VKh4HQ', '2026-12-14T00:00:00-03:00', null, null, false, false, true),
+  ('conjunto-feminino-academia-short-saia-2rprfvl', 'Conjunto Feminino Academia Short Saia Com Top Sustentação', 'academia', 'mercado-livre', 4799, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_927072-MLB113004026118_072026-O-conjunto-feminino-academia-short-saia-com-top-sustentaco.webp', 'https://meli.la/2RprFVL', '2026-12-14T00:00:00-03:00', null, null, false, false, true),
+  ('adaptador-tomada-two-lef-20a-10a-2hbianf', 'Adaptador de Tomada Two Lef 20A para 10A com 3 Pinos, Bivolt e Cabo de 90 Graus', 'casa', 'mercado-livre', 2629, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_602005-MLA117482500837_092026-O.webp', 'https://meli.la/2hbiAnf', '2026-12-14T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url, published = excluded.published, updated_at = now();
