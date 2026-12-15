@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { AlertTriangle, BookOpen, Plus } from 'lucide-react'
+import { AlertTriangle, BookOpen, Plus, Radar } from 'lucide-react'
 import { formatDateBR } from '@/components/link-status-badge'
 import { PlatformMark } from '@/components/platform-badge'
 import {
@@ -39,9 +39,20 @@ function AdminHome() {
           <p className="text-muted-foreground">Produtos, links de afiliado e comissões das três plataformas.</p>
         </div>
         <Button asChild>
-          <Link to="/admin/produtos/novo"><Plus /> Cadastrar produto</Link>
+          <Link to="/admin/produtos/novo" search={{}}><Plus /> Cadastrar produto</Link>
         </Button>
       </header>
+
+      <section className="rounded-2xl border border-highlight/40 bg-highlight/10 p-5">
+        <h2 className="mb-1 inline-flex items-center gap-2 text-lg font-bold">
+          <Radar className="size-5 text-highlight" aria-hidden /> Radar de Promoções
+        </h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Produtos rentáveis e mais procurados no TikTok Shop, Mercado Livre e Shopee, com busca
+          direta na loja e rascunho pronto para cadastrar com o seu link de afiliado.
+        </p>
+        <Button asChild><Link to="/admin/radar"><Radar /> Abrir o Radar</Link></Button>
+      </section>
 
       {alerts.length > 0 && (
         <section aria-labelledby="alertas" className="rounded-2xl border border-gold/50 bg-gold/10 p-5">
@@ -127,7 +138,7 @@ function Instructions() {
             <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
               <li>Abra o produto no site ou app oficial da plataforma e confira nome, preço atual e características.</li>
               <li>Gere o link de afiliado no painel oficial de afiliados da plataforma (veja abaixo) e copie-o.</li>
-              <li>Em <Link to="/admin/produtos/novo" className="text-highlight hover:underline">Cadastrar produto</Link>, escolha a plataforma, preencha os dados e cole o link.</li>
+              <li>Em <Link to="/admin/produtos/novo" search={{}} className="text-highlight hover:underline">Cadastrar produto</Link>, escolha a plataforma, preencha os dados e cole o link.</li>
               <li>Informe a <strong>data em que o link foi gerado</strong>. Para o TikTok Shop o vencimento é calculado automaticamente ({TIKTOK_LINK_VALIDITY_DAYS} dias).</li>
               <li>Envie uma foto própria ou cole a URL da imagem oficial do produto (CDNs da Shopee, Mercado Livre ou TikTok Shop), desde que você tenha autorização para usá-la.</li>
               <li>Para o comparador de preços, use o mesmo <strong>código de comparação</strong> no mesmo produto cadastrado em plataformas diferentes.</li>

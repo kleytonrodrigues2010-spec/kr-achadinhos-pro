@@ -58,6 +58,13 @@ export const productInputSchema = z
         message: 'O link precisa ser https e de um domínio oficial da plataforma escolhida.',
       })
     }
+    if (v.published && !v.affiliateUrl) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['affiliateUrl'],
+        message: 'Para publicar, cole o seu link de afiliado. Sem ele, salve como rascunho despublicado.',
+      })
+    }
     if (v.affiliateUrl && !v.affiliateLinkCreatedAt) {
       ctx.addIssue({
         code: 'custom',

@@ -42,16 +42,30 @@ function todayInput(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }
 
-export function ProductForm({ initial }: { initial: Initial }) {
+export interface ProductPrefill {
+  platform?: string
+  category?: string
+  name?: string
+  tags?: string
+  rascunho?: string
+}
+
+export function ProductForm({ initial, prefill }: { initial: Initial; prefill?: ProductPrefill }) {
+  const prefillPlatform = platforms.some((p) => p.id === prefill?.platform)
+    ? (prefill!.platform as PlatformId)
+    : undefined
+  const prefillCategory = categories.some((c) => c.id === prefill?.category)
+    ? (prefill!.category as CategoryId)
+    : undefined
   const router = useRouter()
   const fileRef = useRef<HTMLInputElement>(null)
-  const [platform, setPlatform] = useState<PlatformId>(initial?.platform ?? 'tiktok-shop')
-  const [category, setCategory] = useState<CategoryId>(initial?.category ?? 'tecnologia')
-  const [name, setName] = useState(initial?.name ?? '')
+  const [platform, setPlatform] = useState<PlatformId>(initial?.platform ?? prefillPlatform ?? 'tiktok-shop')
+  const [category, setCategory] = useState<CategoryId>(initial?.category ?? prefillCategory ?? 'tecnologia')
+  const [name, setName] = useState(initial?.name ?? prefill?.name ?? '')
   const [price, setPrice] = useState(initial ? centsToInput(initial.priceCents) : '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [highlights, setHighlights] = useState(initial?.highlights.join('\n') ?? '')
-  const [tags, setTags] = useState(initial?.tags.join(', ') ?? '')
+  const [tags, setTags] = useState(initial?.tags.join(', ') ?? prefill?.tags ?? '')
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? '')
   const [imageAuthorized, setImageAuthorized] = useState(!!initial?.imageUrl)
   const [affiliateUrl, setAffiliateUrl] = useState(initial?.affiliateUrl ?? '')
@@ -64,7 +78,7 @@ export function ProductForm({ initial }: { initial: Initial }) {
   const [compareGroup, setCompareGroup] = useState(initial?.compareGroup ?? '')
   const [featured, setFeatured] = useState(initial?.featured ?? false)
   const [dealOfDay, setDealOfDay] = useState(initial?.dealOfDay ?? false)
-  const [published, setPublished] = useState(initial?.published ?? true)
+  const [published, setPublished] = useState(initial?.published ?? prefill?.rascunho !== '1')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)

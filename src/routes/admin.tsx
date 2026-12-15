@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect, useRouter } from '@tanstack/react-router'
-import { LayoutDashboard, LogOut, Package, Wallet } from 'lucide-react'
+import { LayoutDashboard, LogOut, Package, Radar, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { pageHead } from '@/lib/seo'
 import { getAdminSession, signOut } from '@/lib/data'
@@ -24,6 +24,7 @@ export const Route = createFileRoute('/admin')({
 
 const items = [
   { to: '/admin', label: 'Painel', icon: LayoutDashboard, exact: true },
+  { to: '/admin/radar', label: 'Radar de Promoções', icon: Radar, exact: false },
   { to: '/admin/produtos', label: 'Produtos e links', icon: Package, exact: false },
   { to: '/admin/comissoes', label: 'Comissões', icon: Wallet, exact: false },
 ] as const

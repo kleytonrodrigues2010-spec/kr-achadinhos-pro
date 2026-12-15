@@ -40,7 +40,7 @@ function AdminProducts() {
           <p className="text-muted-foreground">{products.length} produtos cadastrados</p>
         </div>
         <Button asChild>
-          <Link to="/admin/produtos/novo"><Plus /> Cadastrar produto</Link>
+          <Link to="/admin/produtos/novo" search={{}}><Plus /> Cadastrar produto</Link>
         </Button>
       </header>
 

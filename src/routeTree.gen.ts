@@ -22,6 +22,7 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RoteirosRouteImport } from './routes/roteiros'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminComissoesRouteImport } from './routes/admin.comissoes'
+import { Route as AdminRadarRouteImport } from './routes/admin.radar'
 import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as AdminProdutosIndexRouteImport } from './routes/admin.produtos.index'
 import { Route as AdminProdutosIdRouteImport } from './routes/admin.produtos.$id'
@@ -92,6 +93,11 @@ const AdminComissoesRoute = AdminComissoesRouteImport.update({
   path: '/comissoes',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRadarRoute = AdminRadarRouteImport.update({
+  id: '/radar',
+  path: '/radar',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ProdutoIdRoute = ProdutoIdRouteImport.update({
   id: '/produto/$id',
   path: '/produto/$id',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/roteiros': typeof RoteirosRoute
   '/admin/comissoes': typeof AdminComissoesRoute
+  '/admin/radar': typeof AdminRadarRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/produtos/$id': typeof AdminProdutosIdRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/roteiros': typeof RoteirosRoute
   '/admin/comissoes': typeof AdminComissoesRoute
+  '/admin/radar': typeof AdminRadarRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/produtos/$id': typeof AdminProdutosIdRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/roteiros': typeof RoteirosRoute
   '/admin/comissoes': typeof AdminComissoesRoute
+  '/admin/radar': typeof AdminRadarRoute
   '/produto/$id': typeof ProdutoIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/produtos/$id': typeof AdminProdutosIdRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/roteiros'
     | '/admin/comissoes'
+    | '/admin/radar'
     | '/produto/$id'
     | '/admin/'
     | '/admin/produtos/$id'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/roteiros'
     | '/admin/comissoes'
+    | '/admin/radar'
     | '/produto/$id'
     | '/admin'
     | '/admin/produtos/$id'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/roteiros'
     | '/admin/comissoes'
+    | '/admin/radar'
     | '/produto/$id'
     | '/admin/'
     | '/admin/produtos/$id'
@@ -337,6 +349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminComissoesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/radar': {
+      id: '/admin/radar'
+      path: '/radar'
+      fullPath: '/admin/radar'
+      preLoaderRoute: typeof AdminRadarRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/produto/$id': {
       id: '/produto/$id'
       path: '/produto/$id'
@@ -370,6 +389,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminComissoesRoute: typeof AdminComissoesRoute
+  AdminRadarRoute: typeof AdminRadarRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminProdutosIdRoute: typeof AdminProdutosIdRoute
   AdminProdutosNovoRoute: typeof AdminProdutosNovoRoute
@@ -378,6 +398,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminComissoesRoute: AdminComissoesRoute,
+  AdminRadarRoute: AdminRadarRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminProdutosIdRoute: AdminProdutosIdRoute,
   AdminProdutosNovoRoute: AdminProdutosNovoRoute,
