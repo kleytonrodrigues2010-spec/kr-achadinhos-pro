@@ -7,7 +7,7 @@ import type { Product } from '@/lib/types'
  * Não são fotos do produto: quando o Kleyton enviar a foto/print real e ela
  * for cadastrada no admin, a foto substitui a capa automaticamente.
  */
-type CoverKind = 'lampada' | 'esmaltes' | 'perfumes' | 'decant' | 'camiseta' | 'tamanco'
+type CoverKind = 'lampada' | 'esmaltes' | 'perfumes' | 'decant' | 'camiseta' | 'tamanco' | 'macaquinho' | 'shorts'
 
 const COVERS: { match: RegExp; kind: CoverKind; label: string; sub: string }[] = [
   { match: /lampada|luminaria/i, kind: 'lampada', label: 'Lâmpada LED', sub: 'sensor de movimento · USB' },
@@ -16,6 +16,8 @@ const COVERS: { match: RegExp; kind: CoverKind; label: string; sub: string }[] =
   { match: /perfume/i, kind: 'perfumes', label: 'Perfumes 25 ml', sub: 'Brand Collection' },
   { match: /camiseta/i, kind: 'camiseta', label: 'Camiseta Meme', sub: 'cantor Belo' },
   { match: /tamanco|sandalia|flatform/i, kind: 'tamanco', label: 'Tamanco Flatform', sub: 'feminino' },
+  { match: /macaquinho/i, kind: 'macaquinho', label: 'Macaquinho', sub: 'moda feminina' },
+  { match: /shorts/i, kind: 'shorts', label: 'Kit Shorts', sub: 'moda' },
 ]
 
 function coverFor(product: Product) {
@@ -30,6 +32,8 @@ const BG: Record<CoverKind, [string, string, string]> = {
   decant: ['#082f2e', '#0f766e', '#2dd4bf'],
   camiseta: ['#111827', '#7c2d12', '#fb923c'],
   tamanco: ['#500724', '#be185d', '#fda4af'],
+  macaquinho: ['#2e1065', '#7c3aed', '#f472b6'],
+  shorts: ['#082f49', '#0369a1', '#38bdf8'],
 }
 
 function Scene({ kind }: { kind: CoverKind }) {
@@ -127,6 +131,26 @@ function Scene({ kind }: { kind: CoverKind }) {
             <circle key={x} cx={x} cy="289" r="6" fill="#fda4af" opacity="0.8" />
           ))}
           <path d="M84 120 q18 -22 36 0 q-18 12 -36 0 M286 96 q18 -22 36 0 q-18 12 -36 0" fill="#fbcfe8" opacity="0.85" />
+        </g>
+      )
+    case 'macaquinho':
+      return (
+        <g>
+          <path d="M158 84 L128 150 L168 168 L158 236 L132 312 L188 312 L200 252 L212 312 L268 312 L242 236 L232 168 L272 150 L242 84 Q200 112 158 84 Z" fill="#f472b6" />
+          <path d="M158 84 L128 150 L168 168 L158 236 L132 312 L188 312 L200 252 L212 312 L268 312 L242 236 L232 168 L272 150 L242 84 Q200 112 158 84 Z" fill="url(#kr-shade)" opacity="0.3" />
+          <rect x="156" y="224" width="88" height="16" rx="8" fill="#111827" />
+          <circle cx="200" cy="232" r="9" fill="#fbbf24" />
+          <path d="M170 92 Q200 114 230 92" fill="none" stroke="#fbcfe8" strokeWidth="8" />
+        </g>
+      )
+    case 'shorts':
+      return (
+        <g>
+          <path d="M116 128 L284 128 L306 286 L216 286 L200 208 L184 286 L94 286 Z" fill="#38bdf8" />
+          <path d="M116 128 L284 128 L306 286 L216 286 L200 208 L184 286 L94 286 Z" fill="url(#kr-shade)" opacity="0.3" />
+          <rect x="116" y="128" width="168" height="34" fill="#111827" />
+          <circle cx="200" cy="145" r="9" fill="#fbbf24" />
+          <path d="M132 188 h44 M224 188 h44" stroke="#e0f2fe" strokeWidth="9" strokeLinecap="round" />
         </g>
       )
   }

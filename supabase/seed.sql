@@ -61,3 +61,38 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+
+-- 2 produtos Shopee cadastrados em 15/12/2026 (links s.shopee.com.br do Kleyton; foto real pendente, capa ilustrativa no site).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('macaquinho-shopee-9pgfwqkteo', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9pgfWQkteO', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
+  ('macaquinho-shopee-8po8kdih3w', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/8po8KdIh3w', '2026-12-15T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+
+-- Mais 3 produtos Shopee cadastrados em 15/12/2026 (links do Kleyton; foto real pendente).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('macaquinho-shopee-50bpld0vvf', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/50bPld0vvF', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
+  ('macaquinho-shopee-9fnfkfqq2v', 'Macaquinho', 'moda', 'shopee', 3990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9fNFKFQq2v', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
+  ('kit-shorts-shopee-6vqdytbc3h', 'Kit Shorts', 'moda', 'shopee', 5689, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/6VQDYTbc3H', '2026-12-15T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
