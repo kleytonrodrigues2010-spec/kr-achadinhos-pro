@@ -139,3 +139,20 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+
+-- Powerbank Baseus EnerFill FM11 (Shopee, 17/12/2026): link de afiliado enviado pelo Kleyton,
+-- foto real do anúncio (Baseus Oficial, Shopee Mall). Preço conferido na página em 17/12/2026.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('powerbank-baseus-enerfill-fm11-10000mah-shopee-5lekvqxkzw', 'Powerbank Baseus EnerFill FM11 10000mAh 22.5W Magnético', 'tecnologia', 'shopee', 25990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820ll-mo6hewu3puyp11', 'https://s.shopee.com.br/5LEKVQXkZW', '2026-12-17T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

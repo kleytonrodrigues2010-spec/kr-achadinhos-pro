@@ -641,5 +641,24 @@
     "dealOfDay": false,
     "isDemo": false,
     "updatedAt": "2026-12-17T00:00:00-03:00"
+  },
+  {
+    "id": "powerbank-baseus-enerfill-fm11-10000mah-shopee-5lekvqxkzw",
+    "name": "Powerbank Baseus EnerFill FM11 10000mAh 22.5W Magnético",
+    "category": "tecnologia",
+    "platform": "shopee",
+    "priceCents": 25990,
+    "description": "",
+    "highlights": [],
+    "tags": [],
+    "imageUrl": "https://down-br.img.susercontent.com/file/br-11134207-820ll-mo6hewu3puyp11",
+    "affiliateUrl": "https://s.shopee.com.br/5LEKVQXkZW",
+    "affiliateLinkCreatedAt": "2026-12-17T00:00:00-03:00",
+    "affiliateLinkExpiresAt": null,
+    "compareGroup": null,
+    "featured": false,
+    "dealOfDay": false,
+    "isDemo": false,
+    "updatedAt": "2026-12-17T00:00:00-03:00"
   }
 ]

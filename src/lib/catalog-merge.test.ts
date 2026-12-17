@@ -14,9 +14,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(37)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(37)
-    expect(mergeCatalog(seedProducts)).toHaveLength(37)
+    expect(merged).toHaveLength(38)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(38)
+    expect(mergeCatalog(seedProducts)).toHaveLength(38)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -46,13 +46,14 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 21 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 22 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(21)
+    expect(shopee).toHaveLength(22)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
-        p.id !== 'sofa-cama-flowin-shopee-5fraq39tzl',
+        p.id !== 'sofa-cama-flowin-shopee-5fraq39tzl' &&
+        p.id !== 'powerbank-baseus-enerfill-fm11-10000mah-shopee-5lekvqxkzw',
     )
     expect(novos).toHaveLength(10)
     expect(novos.map((p) => p.priceCents)).toEqual([
@@ -85,5 +86,16 @@ describe('catálogo Mercado Livre', () => {
     expect(sofa!.priceCents).toBe(334800)
     expect(sofa!.affiliateUrl).toBe('https://s.shopee.com.br/5frAQ39TzL')
     expect(sofa!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem o Powerbank Baseus com foto real e link enviado pelo Kleyton em 17/12', () => {
+    const pb = seedProducts.find(
+      (p) => p.id === 'powerbank-baseus-enerfill-fm11-10000mah-shopee-5lekvqxkzw',
+    )
+    expect(pb).toBeTruthy()
+    expect(pb!.platform).toBe('shopee')
+    expect(pb!.category).toBe('tecnologia')
+    expect(pb!.priceCents).toBe(25990)
+    expect(pb!.affiliateUrl).toBe('https://s.shopee.com.br/5LEKVQXkZW')
+    expect(pb!.imageUrl).toContain('img.susercontent.com')
   })
 })
