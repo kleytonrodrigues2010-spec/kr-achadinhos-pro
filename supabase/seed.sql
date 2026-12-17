@@ -96,3 +96,46 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+
+-- Mais 10 produtos Shopee cadastrados em 17/12/2026 (links gerados no painel de afiliados do Kleyton;
+-- foto real só onde confirmada, os demais usam capa ilustrativa KR no site).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('lencol-400-fios-shopee-9v3sykwh8h', 'Jogo de Lençol 400 Fios', 'casa', 'shopee', 3498, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9V3syKwH8h', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('percarbonato-calisul-1kg-shopee-6fjhbanroy', 'Percarbonato CaliSul 1kg', 'casa', 'shopee', 2899, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lf-mtpd95oj8lxc3a', 'https://s.shopee.com.br/6fjhbANROY', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('kit-elseve-oleo-extraordinario-shopee-1bol37cjad', 'Kit Elseve Óleo Extraordinário', 'beleza', 'shopee', 8999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1BOl37CJAD', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('fita-nanogel-5m-shopee-2qwz2ditin', 'Fita NanoGel 5m', 'casa', 'shopee', 1999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/2qWz2DitIN', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('power-bank-magnetico-basike-10000mah-shopee-3ltfdb02ra', 'Power Bank Magnético Basike 10000mAh', 'tecnologia', 'shopee', 16900, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3LTFdBO2Ra', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('potes-hermeticos-vidro-640ml-shopee-4fyddfvpoc', 'Potes Herméticos de Vidro 640ml', 'cozinha', 'shopee', 6866, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4fydDfvPOc', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('escova-secadora-britania-bec07r-shopee-907cnh02hh', 'Escova Secadora Britânia BEC07R', 'beleza', 'shopee', 17800, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-ly2l2mrpjuky4b', 'https://s.shopee.com.br/907cNh02hH', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('escova-limpeza-eletrica-9em1-shopee-4llmpackq9', 'Escova de Limpeza Elétrica 9 em 1', 'casa', 'shopee', 6999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4LLmpACKq9', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('garrafa-termica-inox-1l-soprano-shopee-9pgjnnbigv', 'Garrafa Térmica Inox 1L Soprano', 'cozinha', 'shopee', 7990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9pgjNNbIgV', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('omeleteira-eletrica-dupla-agratto-shopee-115krcpiir', 'Omeleteira Elétrica Dupla Agratto', 'cozinha', 'shopee', 11372, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/115KrCpIiR', '2026-12-17T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+
+-- Sofá Cama Flowin (Shopee, 17/12/2026): produto de ticket alto escolhido para Shopee Vídeo.
+-- Comissão exibida no painel é apenas potencial (Shopee Vídeo estimada R$ 217,62; total R$ 334,80) — não lançada como venda.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('sofa-cama-flowin-shopee-5fraq39tzl', 'Sofá Cama Flowin com Encosto e Apoio - Cotele', 'casa', 'shopee', 334800, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258p-mw1rwf7052j505', 'https://s.shopee.com.br/5frAQ39TzL', '2026-12-17T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

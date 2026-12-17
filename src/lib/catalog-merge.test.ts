@@ -6,15 +6,17 @@ describe('catálogo Mercado Livre', () => {
   it('tem 7 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
     expect(ml).toHaveLength(7)
-    expect(ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/'))).toBe(true)
+    expect(
+      ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
+    ).toBe(true)
     expect(ml.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(true)
   })
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(26)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(26)
-    expect(mergeCatalog(seedProducts)).toHaveLength(26)
+    expect(merged).toHaveLength(37)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(37)
+    expect(mergeCatalog(seedProducts)).toHaveLength(37)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -24,10 +26,18 @@ describe('catálogo Mercado Livre', () => {
     expect(novos.map((p) => p.priceCents)).toEqual([6199, 4090, 4997, 7990])
   })
   it('tem 5 novos Shopee moda com link e preço', () => {
-    const novos = seedProducts.filter((p) => p.id.startsWith('macaquinho-shopee-') || p.id.startsWith('kit-shorts-shopee-'))
+    const novos = seedProducts.filter(
+      (p) =>
+        p.id.startsWith('macaquinho-shopee-') ||
+        p.id.startsWith('kit-shorts-shopee-'),
+    )
     expect(novos).toHaveLength(5)
-    expect(novos.every((p) => p.platform === 'shopee' && p.category === 'moda')).toBe(true)
-    expect(novos.map((p) => p.priceCents)).toEqual([4890, 4890, 4890, 3990, 5689])
+    expect(
+      novos.every((p) => p.platform === 'shopee' && p.category === 'moda'),
+    ).toBe(true)
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      4890, 4890, 4890, 3990, 5689,
+    ])
     expect(novos.map((p) => p.affiliateUrl)).toEqual([
       'https://s.shopee.com.br/9pgfWQkteO',
       'https://s.shopee.com.br/8po8KdIh3w',
@@ -35,5 +45,45 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/9fNFKFQq2v',
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
+  })
+  it('tem 21 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+    const shopee = seedProducts.filter((p) => p.platform === 'shopee')
+    expect(shopee).toHaveLength(21)
+    const novos = shopee.filter(
+      (p) =>
+        p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
+        p.id !== 'sofa-cama-flowin-shopee-5fraq39tzl',
+    )
+    expect(novos).toHaveLength(10)
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      3498, 2899, 8999, 1999, 16900, 6866, 17800, 6999, 7990, 11372,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/9V3syKwH8h',
+      'https://s.shopee.com.br/6fjhbANROY',
+      'https://s.shopee.com.br/1BOl37CJAD',
+      'https://s.shopee.com.br/2qWz2DitIN',
+      'https://s.shopee.com.br/3LTFdBO2Ra',
+      'https://s.shopee.com.br/4fydDfvPOc',
+      'https://s.shopee.com.br/907cNh02hH',
+      'https://s.shopee.com.br/4LLmpACKq9',
+      'https://s.shopee.com.br/9pgjNNbIgV',
+      'https://s.shopee.com.br/115KrCpIiR',
+    ])
+    // Foto real só onde confirmada (percarbonato e escova Britânia); demais usam capa ilustrativa KR.
+    const comFoto = novos.filter((p) =>
+      p.imageUrl?.includes('img.susercontent.com'),
+    )
+    expect(comFoto).toHaveLength(2)
+  })
+  it('tem o Sofá Cama Flowin de ticket alto com foto e link de 17/12', () => {
+    const sofa = seedProducts.find(
+      (p) => p.id === 'sofa-cama-flowin-shopee-5fraq39tzl',
+    )
+    expect(sofa).toBeTruthy()
+    expect(sofa!.platform).toBe('shopee')
+    expect(sofa!.priceCents).toBe(334800)
+    expect(sofa!.affiliateUrl).toBe('https://s.shopee.com.br/5frAQ39TzL')
+    expect(sofa!.imageUrl).toContain('img.susercontent.com')
   })
 })
