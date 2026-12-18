@@ -152,4 +152,50 @@ test('configuração versionada mantém todas as permissões desligadas', async 
     assert.equal(config.vars[name], 'false')
   }
   assert.deepEqual(config.triggers.crons, ['7,37 * * * *'])
+  assert.equal(config.keep_vars, true)
 })
+
+test('health reconhece a nova chave sem expor credenciais nem ativar o bot', async () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only', BOT_ENABLED: 'false' }
+  const response = worker.fetch({ method: 'GET', url: 'https://bot.example/health' }, env)
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('Cache-Control'), 'no-store')
+  const result = await response.json()
+  assert.equal(result.storageConfigured, true)
+  assert.equal(result.enabled, false)
+  assert.equal(result.siteAutoPublish, false)
+  assert.equal(result.instagramAutoPublish, false)
+  assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
+  assert.deepEqual(await run(env, now, async () => assert.fail('chamada inesperada')), { status: 'pausado' })
+})
+
+test('chave nova tem prioridade e segue somente no cabeçalho apikey', async () => {
+  const env = { ...configured, SHOPEE_APP_ID: '', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
+  const result = await run(env, now, async (url, options) => {
+    assert.equal(url, 'https://test.supabase.co/rest/v1/rpc/kr_bot_expire_offers')
+    assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY)
+    assert.equal(options.headers.Authorization, undefined)
+    return Response.json(0)
+  })
+  assert.deepEqual(result, { expired: 0 })
+})
+
+test('fallback temporário mantém autenticação JWT legada', async () => {
+  const env = { ...configured, SHOPEE_APP_ID: '' }
+  assert.equal(status(env).storageConfigured, true)
+  await run(env, now, async (url, options) => {
+    assert.equal(options.headers.apikey, env.SUPABASE_SERVICE_ROLE_KEY)
+    assert.equal(options.headers.Authorization, `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`)
+    return Response.json(0)
+  })
+})
+
+test('health rejeita chave publicável, configuração incompleta e nome novo inválido', () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co' }
+  assert.equal(status(env).storageConfigured, false)
+  assert.equal(status({ SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }).storageConfigured, false)
+  assert.equal(status({ ...env, SUPABASE_SECRET_KEY: 'sb_publishable_mock' }).storageConfigured, false)
+  assert.equal(status({ ...env, SUPABASE_SECRET_KEY: 'invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-only' }).storageConfigured, false)
+  assert.equal(status({ ...env, SUPABASE_SECRET_KEY: '  ' }).storageConfigured, false)
+})
+

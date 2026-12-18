@@ -13,13 +13,13 @@ Um Worker independente do site React/GitHub Pages, com quatro módulos: radar, v
 | Nome | Origem |
 | --- | --- |
 | `SUPABASE_URL` | URL HTTPS do mesmo projeto Supabase do catálogo |
-| `SUPABASE_SERVICE_ROLE_KEY` (secret) | Chave JWT legada service_role, exclusiva do servidor |
+| `SUPABASE_SECRET_KEY` (secret) | Nova chave secreta do Supabase (`sb_secret_…`), exclusiva do servidor |
 | `SHOPEE_APP_ID` | [Portal Open API Shopee](https://affiliate.shopee.com.br/open_api) |
 | `SHOPEE_APP_SECRET` (secret) | Mesmo portal, depois da autorização |
 | `INSTAGRAM_USER_ID` | ID da conta profissional @krachadinhospro |
 | `INSTAGRAM_ACCESS_TOKEN` (secret) | Instagram Login, com instagram_business_basic e instagram_business_content_publishing; confirme a versão da API e o acesso no [Meta for Developers](https://developers.facebook.com/) |
 
-Nunca coloque segredos no código, em variáveis VITE, no GitHub ou em conversas. A rota /health informa presença de configuração, não validade dos tokens.
+Nunca coloque segredos no código, em variáveis VITE, no GitHub ou em conversas. A rota /health informa presença de configuração, não validade dos tokens nem conexão real. A chave nova tem prioridade e é enviada apenas no cabeçalho `apikey`; `SUPABASE_SERVICE_ROLE_KEY` (secret) é aceito temporariamente como fallback para instalações legadas. Não use a senha do banco nem a chave publicável. A configuração `keep_vars: true` preserva variáveis de texto adicionadas pelo painel em futuros deploys; as cinco flags de controle continuam explicitamente em `false` no arquivo. Confira o estado de produção após implantar.
 
 ## Validação real antes de publicar
 
@@ -40,3 +40,4 @@ Nunca coloque segredos no código, em variáveis VITE, no GitHub ou em conversas
 ## Testes
 
 Na raiz do repositório: `node --test bot/worker.test.mjs`. Os testes usam respostas simuladas, sem acessar contas ou publicar conteúdo. Para testes de agendamento local com o Wrangler: `npx wrangler dev --test-scheduled` no diretório bot. A migração SQL e credenciais devem ser testadas no ambiente autorizado; os testes Node não comprovam funcionamento real das APIs.
+

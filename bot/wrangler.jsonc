@@ -4,6 +4,7 @@
   "main": "worker.mjs",
   "workers_dev": true,
   "compatibility_date": "2026-12-01",
+  "keep_vars": true,
   "triggers": { "crons": ["7,37 * * * *"] },
   "vars": {
     "BOT_ENABLED": "false",
@@ -15,3 +16,4 @@
     "INSTAGRAM_MAX_PER_DAY": "3"
   }
 }
+

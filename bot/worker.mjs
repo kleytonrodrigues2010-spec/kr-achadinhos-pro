@@ -130,12 +130,23 @@ export async function discoverShopee(env, now, fetcher = fetch) {
   return [...byId.values()].sort((a, b) => b.commission - a.commission || b.discount - a.discount).slice(0, 5)
 }
 
+function supabaseCredential(env) {
+  const secret = typeof env.SUPABASE_SECRET_KEY === 'string' ? env.SUPABASE_SECRET_KEY.trim() : ''
+  if (secret) return secret.startsWith('sb_secret_') ? { key: secret, legacy: false } : null
+  // Compatibilidade temporária com instalações que ainda usam a chave JWT legada.
+  const legacy = typeof env.SUPABASE_SERVICE_ROLE_KEY === 'string' ? env.SUPABASE_SERVICE_ROLE_KEY.trim() : ''
+  if (!legacy || legacy.startsWith('sb_publishable_')) return null
+  return { key: legacy, legacy: !legacy.startsWith('sb_secret_') }
+}
+
 function database(env, fetcher) {
   const url = new URL(env.SUPABASE_URL)
   if (!allowedHttps(url.href, ['supabase.co']) || url.pathname !== '/' || url.search || url.hash) {
     throw new Error('URL do Supabase inválida')
   }
   const origin = url.origin
+  const credential = supabaseCredential(env)
+  if (!credential) throw new Error('Credencial do Supabase ausente ou incompatível')
   return {
     origin,
     async rpc(name, args = {}) {
@@ -143,8 +154,9 @@ function database(env, fetcher) {
       return jsonRequest(`${origin}/rest/v1/rpc/${name}`, {
         method: 'POST',
         headers: {
-          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          apikey: credential.key,
+          // As chaves sb_secret_ não são JWTs e não devem ser enviadas como Bearer.
+          ...(credential.legacy ? { Authorization: `Bearer ${credential.key}` } : {}),
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(args),
@@ -255,7 +267,7 @@ export function status(env) {
   return {
     bot: 'KR Achadinhos BOT PRO',
     enabled: enabled(env.BOT_ENABLED),
-    storageConfigured: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
+    storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     siteAutoPublish: enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
@@ -312,3 +324,4 @@ export default {
     }))
   },
 }
+
