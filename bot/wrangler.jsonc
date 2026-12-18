@@ -7,7 +7,9 @@
   "vars": {
     "BOT_ENABLED": "false",
     "AUTO_PUBLISH_SITE": "false",
+    "SHOPEE_VALIDATED": "false",
     "AUTO_PUBLISH_INSTAGRAM": "false",
+    "INSTAGRAM_VALIDATED": "false",
     "INSTAGRAM_API_VERSION": "v25.0",
     "INSTAGRAM_MAX_PER_DAY": "3"
   }
