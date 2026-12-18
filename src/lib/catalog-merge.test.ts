@@ -23,6 +23,24 @@ const LEVA_17_IDS = [
   'capacete-ebf-opium-attack-feminino-shopee-3g67axsxtt',
 ]
 
+/** Leva de 14 produtos de moda de 18/12/2026 (7 femininos + 7 masculinos). */
+const LEVA_14_MODA_IDS = [
+  'tenis-vizzano-feminino-casual-shopee-auwrkvoiir',
+  'vestido-3-marias-longo-cinto-shopee-3qpxohnhio',
+  'tenis-modare-sneaker-feminino-conforto-shopee-2qx0cqiiaj',
+  'vestido-ombro-unico-shopee-3qpxoj8ojn',
+  'combo-2-vestidos-femininos-shopee-6vqizdkayt',
+  'vestido-longo-florido-babado-shopee-7viqb1zeix',
+  'kit-2-vestidos-midi-manga-princesa-shopee-20xtcvpoli',
+  'tenis-ranclafe-eco-09-nexus-masculino-shopee-2vuadtd0gm',
+  'tenis-ranclafe-eco-11-orbit-masculino-shopee-aajblyjqsm',
+  'camiseta-boston-estampada-algodao-shopee-50bvcvkk6n',
+  'camiseta-masculina-coqueiros-algodao-shopee-7afzmwguwq',
+  'kit-regata-bermuda-tactel-masculino-shopee-4vfebclmca',
+  'camiseta-paris-torre-listras-algodao-shopee-5qacc37y5y',
+  'tenis-9060-masculino-casual-esportivo-shopee-7pvgzhilgs',
+]
+
 describe('catálogo Mercado Livre', () => {
   it('tem 7 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
@@ -35,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(61)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(61)
-    expect(mergeCatalog(seedProducts)).toHaveLength(61)
+    expect(merged).toHaveLength(75)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(75)
+    expect(mergeCatalog(seedProducts)).toHaveLength(75)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -67,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 45 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 59 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(45)
+    expect(shopee).toHaveLength(59)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -116,7 +134,8 @@ describe('catálogo Mercado Livre', () => {
           'boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r' &&
         p.id !== 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg' &&
         p.id !== 'kit-carregador-usb-c-140w-shopee-8vbnjdsevi' &&
-        !LEVA_17_IDS.includes(p.id),
+        !LEVA_17_IDS.includes(p.id) &&
+        !LEVA_14_MODA_IDS.includes(p.id),
     )
     expect(novos).toHaveLength(3)
     expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
@@ -228,6 +247,34 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/1gL3Cp1pWm',
       'https://s.shopee.com.br/5LELZa9SvZ',
       'https://s.shopee.com.br/3g67aXSXLt',
+    ])
+    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
+    expect(novos.every((p) => p.imageUrl === null)).toBe(true)
+  })
+  it('tem 14 Shopee de moda de 18/12 (7 fem + 7 masc) em moda, sem foto real', () => {
+    const novos = seedProducts.filter((p) => LEVA_14_MODA_IDS.includes(p.id))
+    expect(novos).toHaveLength(14)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    expect(novos.every((p) => p.category === 'moda')).toBe(true)
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      18990, 10500, 16454, 13700, 15000, 9315, 11960, 18999, 18990, 8990, 8990,
+      7992, 7990, 7890,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/AUwRkVOiIR',
+      'https://s.shopee.com.br/3qPXoHnHiO',
+      'https://s.shopee.com.br/2qX0cQIIaJ',
+      'https://s.shopee.com.br/3qPXoJ8oJn',
+      'https://s.shopee.com.br/6VQIzDKaYt',
+      'https://s.shopee.com.br/7VIqB1zeix',
+      'https://s.shopee.com.br/20xtcvpOLI',
+      'https://s.shopee.com.br/2VuADtD0gm',
+      'https://s.shopee.com.br/AAJbLyJQSM',
+      'https://s.shopee.com.br/50bVCVkk6N',
+      'https://s.shopee.com.br/7AfzmWgUwQ',
+      'https://s.shopee.com.br/4VfEbcLmcA',
+      'https://s.shopee.com.br/5qAcC37y5y',
+      'https://s.shopee.com.br/7pvgZhIlGS',
     ])
     // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
     expect(novos.every((p) => p.imageUrl === null)).toBe(true)

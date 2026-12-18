@@ -550,3 +550,241 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Tênis Vizzano Feminino Casual (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Point Break Plus. Comissão do painel: extra 32%; Vídeo ≈ R$ 63,62 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('tenis-vizzano-feminino-casual-shopee-auwrkvoiir', 'Tênis Vizzano Feminino Casual', 'moda', 'shopee', 18990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/AUwRkVOiIR', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Vestido 3 Marias Longo c/ Cinto (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Yudis Modas. Comissão do painel: extra 56%; Vídeo ≈ R$ 60,38 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('vestido-3-marias-longo-cinto-shopee-3qpxohnhio', 'Vestido 3 Marias Longo c/ Cinto', 'moda', 'shopee', 10500, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3qPXoHnHiO', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Tênis Modare Sneaker Feminino Conforto (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja NewShoes Ecommerce. Comissão do painel: extra 35%; Vídeo ≈ R$ 60,06 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('tenis-modare-sneaker-feminino-conforto-shopee-2qx0cqiiaj', 'Tênis Modare Sneaker Feminino Conforto', 'moda', 'shopee', 16454, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/2qX0cQIIaJ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Vestido Ombro Único (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Cabide Encantadu. Comissão do painel: extra 40%; Vídeo ≈ R$ 56,86 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('vestido-ombro-unico-shopee-3qpxoj8ojn', 'Vestido Ombro Único', 'moda', 'shopee', 13700, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3qPXoJ8oJn', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Combo 2 Vestidos Femininos (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Vicio Fatal Oficial. Comissão do painel: extra 35%; Vídeo ≈ R$ 54,75 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('combo-2-vestidos-femininos-shopee-6vqizdkayt', 'Combo 2 Vestidos Femininos', 'moda', 'shopee', 15000, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/6VQIzDKaYt', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Vestido Longo Florido Babado (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Yudis Modas. Comissão do painel: extra 56%; Vídeo ≈ R$ 53,56 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('vestido-longo-florido-babado-shopee-7viqb1zeix', 'Vestido Longo Florido Babado', 'moda', 'shopee', 9315, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7VIqB1zeix', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Kit 2 Vestidos Midi Manga Princesa (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja GOZYNF STORE. Comissão do painel: extra 41%; Vídeo ≈ R$ 50,83 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-2-vestidos-midi-manga-princesa-shopee-20xtcvpoli', 'Kit 2 Vestidos Midi Manga Princesa', 'moda', 'shopee', 11960, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/20xtcvpOLI', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Tênis Ranclafe Eco 09 Nexus Masculino (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Base Urbana. Comissão do painel: extra 47%; Vídeo ≈ R$ 92,15 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('tenis-ranclafe-eco-09-nexus-masculino-shopee-2vuadtd0gm', 'Tênis Ranclafe Eco 09 Nexus Masculino', 'moda', 'shopee', 18999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/2VuADtD0gm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Tênis Ranclafe Eco 11 Orbit Masculino (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Base Urbana. Comissão do painel: extra 47%; Vídeo ≈ R$ 92,10 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('tenis-ranclafe-eco-11-orbit-masculino-shopee-aajblyjqsm', 'Tênis Ranclafe Eco 11 Orbit Masculino', 'moda', 'shopee', 18990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/AAJbLyJQSM', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Camiseta Boston Estampada Algodão (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Latzi. Comissão do painel: extra 45%; Vídeo ≈ R$ 41,80 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('camiseta-boston-estampada-algodao-shopee-50bvcvkk6n', 'Camiseta Boston Estampada Algodão', 'moda', 'shopee', 8990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/50bVCVkk6N', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Camiseta Masculina Coqueiros Algodão (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Latzi. Comissão do painel: extra 45%; Vídeo ≈ R$ 41,80 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('camiseta-masculina-coqueiros-algodao-shopee-7afzmwguwq', 'Camiseta Masculina Coqueiros Algodão', 'moda', 'shopee', 8990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7AfzmWgUwQ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Kit Regata + Bermuda Tactel Masculino (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Latzi. Comissão do painel: extra 45%; Vídeo ≈ R$ 37,16 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-regata-bermuda-tactel-masculino-shopee-4vfebclmca', 'Kit Regata + Bermuda Tactel Masculino', 'moda', 'shopee', 7992, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4VfEbcLmcA', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Camiseta Paris Torre Listras Algodão (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Latzi. Comissão do painel: extra 45%; Vídeo ≈ R$ 37,15 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('camiseta-paris-torre-listras-algodao-shopee-5qacc37y5y', 'Camiseta Paris Torre Listras Algodão', 'moda', 'shopee', 7990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5qAcC37y5y', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Tênis 9060 Masculino Casual Esportivo (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Luana_Calçados. Comissão do painel: extra 42%; Vídeo ≈ R$ 34,32 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('tenis-9060-masculino-casual-esportivo-shopee-7pvgzhilgs', 'Tênis 9060 Masculino Casual Esportivo', 'moda', 'shopee', 7890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7pvgZhIlGS', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
