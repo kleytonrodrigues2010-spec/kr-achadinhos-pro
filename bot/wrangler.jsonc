@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kr-achadinhos-bot",
   "main": "worker.mjs",
+  "workers_dev": true,
   "compatibility_date": "2026-12-01",
   "triggers": { "crons": ["7,37 * * * *"] },
   "vars": {
