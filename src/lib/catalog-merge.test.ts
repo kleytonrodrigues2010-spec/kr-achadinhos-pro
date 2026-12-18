@@ -14,9 +14,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(38)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(38)
-    expect(mergeCatalog(seedProducts)).toHaveLength(38)
+    expect(merged).toHaveLength(41)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(41)
+    expect(mergeCatalog(seedProducts)).toHaveLength(41)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -46,9 +46,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 22 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 25 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(22)
+    expect(shopee).toHaveLength(25)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -86,6 +86,22 @@ describe('catálogo Mercado Livre', () => {
     expect(sofa!.priceCents).toBe(334800)
     expect(sofa!.affiliateUrl).toBe('https://s.shopee.com.br/5frAQ39TzL')
     expect(sofa!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem 3 Shopee de comissão extra de 18/12 com link e preço do painel, sem foto real', () => {
+    const novos = seedProducts.filter((p) =>
+      p.affiliateLinkCreatedAt?.startsWith('2026-12-18'),
+    )
+    expect(novos).toHaveLength(3)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    expect(novos.every((p) => p.category === 'beleza')).toBe(true)
+    expect(novos.map((p) => p.priceCents)).toEqual([19990, 4990, 2790])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/AKd0tCvmGd',
+      'https://s.shopee.com.br/4qI4L6yiEH',
+      'https://s.shopee.com.br/5qAbWxcplg',
+    ])
+    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
+    expect(novos.every((p) => p.imageUrl === null)).toBe(true)
   })
   it('tem o Powerbank Baseus com foto real e link enviado pelo Kleyton em 17/12', () => {
     const pb = seedProducts.find(

@@ -156,3 +156,26 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+
+-- 3 produtos Shopee de comissão extra alta + baixa concorrência (18/12/2026):
+-- escolhidos no painel de afiliados pelo critério comissão extra + poucas vendas
+-- (kit pentes extra 63%, body splash extra 60%, porta-escova extra 63%).
+-- Comissão é potencial do painel — NÃO lançada como venda. Páginas da Shopee
+-- bloquearam a leitura da foto real; entram com capa ilustrativa KR (image_url null)
+-- até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-pente-escova-reta-jacare-shopee-akd0tcvmgd', 'Kit 240, 180, 150 ou 120 Pente Escova Reta Jacaré, Ideal Para Revenda, Cabeleireiro', 'beleza', 'shopee', 19990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/AKd0tCvmGd', '2026-12-18T00:00:00-03:00', null, null, false, false, true),
+  ('body-splash-sweet-reign-golden-grace-shopee-4qi4l6yieh', 'Body Splash Sweet Reign – Golden & Grace - Body Splash Feminino - 200ML', 'beleza', 'shopee', 4990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4qI4L6yiEH', '2026-12-18T00:00:00-03:00', null, null, false, false, true),
+  ('kit-30-porta-escova-de-dente-portatil-shopee-5qabwxcplg', 'Kit 30 Porta Escova de Dente Portátil – Capa Plástica Higiênica para Escovas, Viagens e Academia', 'beleza', 'shopee', 2790, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5qAbWxcplg', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
