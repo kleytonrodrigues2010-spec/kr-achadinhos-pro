@@ -179,3 +179,47 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+
+-- O Boticário Clash Extreme (18/12/2026): link enviado pelo Kleyton, produto da
+-- loja FELD PRESENTES. Preço R$ 172,48 (R$ 163,86 no Pix). Comissão do painel:
+-- extra 5%; total por canal: Lives 10% (≈ R$ 17,25), social 8% (≈ R$ 13,80),
+-- Vídeo 6,5% (≈ R$ 11,21). Comissão é potencial do painel — NÃO lançada como
+-- venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r', 'O Boticário Clash Extreme Desodorante Colônia 100ml', 'beleza', 'shopee', 17248, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/8fUnUOeK4R', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+
+-- Conjunto de ferramentas Bomvink (18/12/2026): link enviado pelo Kleyton,
+-- produto da loja 3K.Vendas. Preço de referência R$ 90,99 (Kit 3 sai a
+-- R$ 84,72 no Pix com cupom; kits variam de R$ 104 a R$ 166). Comissão do
+-- painel: SEM extra; total por canal: Lives 5% (≈ R$ 4,55), social 3%
+-- (≈ R$ 2,73), Vídeo 1,5% (≈ R$ 1,36), calculada sobre R$ 90,99. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura
+-- da foto real; entra com capa ilustrativa KR (image_url null) até o Kleyton
+-- enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg', 'Conjunto Ferramentas De Aperto Chaves Alicates Pressão Grifo Martelo', 'ferramentas', 'shopee', 9099, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/W95lUBSQg', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

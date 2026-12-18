@@ -717,5 +717,43 @@
     "dealOfDay": false,
     "isDemo": false,
     "updatedAt": "2026-12-18T00:00:00-03:00"
+  },
+  {
+    "id": "boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r",
+    "name": "O Boticário Clash Extreme Desodorante Colônia 100ml",
+    "category": "beleza",
+    "platform": "shopee",
+    "priceCents": 17248,
+    "description": "",
+    "highlights": [],
+    "tags": [],
+    "imageUrl": null,
+    "affiliateUrl": "https://s.shopee.com.br/8fUnUOeK4R",
+    "affiliateLinkCreatedAt": "2026-12-18T00:00:00-03:00",
+    "affiliateLinkExpiresAt": null,
+    "compareGroup": null,
+    "featured": false,
+    "dealOfDay": false,
+    "isDemo": false,
+    "updatedAt": "2026-12-18T00:00:00-03:00"
+  },
+  {
+    "id": "conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg",
+    "name": "Conjunto Ferramentas De Aperto Chaves Alicates Pressão Grifo Martelo",
+    "category": "ferramentas",
+    "platform": "shopee",
+    "priceCents": 9099,
+    "description": "",
+    "highlights": [],
+    "tags": [],
+    "imageUrl": null,
+    "affiliateUrl": "https://s.shopee.com.br/W95lUBSQg",
+    "affiliateLinkCreatedAt": "2026-12-18T00:00:00-03:00",
+    "affiliateLinkExpiresAt": null,
+    "compareGroup": null,
+    "featured": false,
+    "dealOfDay": false,
+    "isDemo": false,
+    "updatedAt": "2026-12-18T00:00:00-03:00"
   }
 ]

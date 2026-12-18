@@ -14,9 +14,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(41)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(41)
-    expect(mergeCatalog(seedProducts)).toHaveLength(41)
+    expect(merged).toHaveLength(43)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(43)
+    expect(mergeCatalog(seedProducts)).toHaveLength(43)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -46,9 +46,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 25 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 27 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(25)
+    expect(shopee).toHaveLength(27)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -88,8 +88,12 @@ describe('catálogo Mercado Livre', () => {
     expect(sofa!.imageUrl).toContain('img.susercontent.com')
   })
   it('tem 3 Shopee de comissão extra de 18/12 com link e preço do painel, sem foto real', () => {
-    const novos = seedProducts.filter((p) =>
-      p.affiliateLinkCreatedAt?.startsWith('2026-12-18'),
+    const novos = seedProducts.filter(
+      (p) =>
+        p.affiliateLinkCreatedAt?.startsWith('2026-12-18') &&
+        p.id !==
+          'boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r' &&
+        p.id !== 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg',
     )
     expect(novos).toHaveLength(3)
     expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
@@ -102,6 +106,32 @@ describe('catálogo Mercado Livre', () => {
     ])
     // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
     expect(novos.every((p) => p.imageUrl === null)).toBe(true)
+  })
+  it('tem o Boticário Clash Extreme com link enviado pelo Kleyton em 18/12, sem foto real', () => {
+    const boticario = seedProducts.find(
+      (p) =>
+        p.id ===
+        'boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r',
+    )
+    expect(boticario).toBeTruthy()
+    expect(boticario!.platform).toBe('shopee')
+    expect(boticario!.category).toBe('beleza')
+    expect(boticario!.priceCents).toBe(17248)
+    expect(boticario!.affiliateUrl).toBe('https://s.shopee.com.br/8fUnUOeK4R')
+    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
+    expect(boticario!.imageUrl).toBeNull()
+  })
+  it('tem o Conjunto Ferramentas Bomvink com link enviado pelo Kleyton em 18/12, sem foto real', () => {
+    const kit = seedProducts.find(
+      (p) => p.id === 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg',
+    )
+    expect(kit).toBeTruthy()
+    expect(kit!.platform).toBe('shopee')
+    expect(kit!.category).toBe('ferramentas')
+    expect(kit!.priceCents).toBe(9099)
+    expect(kit!.affiliateUrl).toBe('https://s.shopee.com.br/W95lUBSQg')
+    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
+    expect(kit!.imageUrl).toBeNull()
   })
   it('tem o Powerbank Baseus com foto real e link enviado pelo Kleyton em 17/12', () => {
     const pb = seedProducts.find(
