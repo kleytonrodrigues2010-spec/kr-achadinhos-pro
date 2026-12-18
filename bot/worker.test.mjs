@@ -5,9 +5,9 @@ import { test } from 'node:test'
 import worker, { discoverShopee, normalizeShopeeOffer, run, shopeeAuthorization, status, instagramCaption } from './worker.mjs'
 
 const now = Date.parse('2026-12-18T15:07:00Z')
-const search = { keyword: 'garrafa t�rmica', category: 'academia' }
+const search = { keyword: 'garrafa térmica', category: 'academia' }
 const node = {
-  itemId: 123, shopId: 456, productName: 'Garrafa t�rmica',
+  itemId: 123, shopId: 456, productName: 'Garrafa térmica',
   priceMin: '30.99', priceMax: '30.99', priceDiscountRate: 15,
   commissionRate: '0.10', imageUrl: 'https://down-br.img.susercontent.com/test',
   offerLink: 'https://s.shopee.com.br/test', periodEndTime: now / 1000 + 3600,
@@ -17,7 +17,7 @@ const configured = {
   SUPABASE_SERVICE_ROLE_KEY: 'test-only', SHOPEE_APP_ID: '123', SHOPEE_APP_SECRET: 'test-only',
 }
 
-test('normaliza apenas uma oferta real com pre�o �nico, link da API e prazo', () => {
+test('normaliza apenas uma oferta real com preço único, link da API e prazo', () => {
   const offer = normalizeShopeeOffer(node, search, now)
   assert.equal(offer.id, 'krbot-shopee-456-123')
   assert.equal(offer.price_cents, 3099)
@@ -31,14 +31,14 @@ test('normaliza apenas uma oferta real com pre�o �nico, link da API e prazo'
   ]) assert.equal(normalizeShopeeOffer({ ...node, ...invalid }, search, now), null)
 })
 
-test('assinatura Shopee depende do corpo JSON exato, hor�rio e segredo', async () => {
+test('assinatura Shopee depende do corpo JSON exato, horário e segredo', async () => {
   const body = '{"query":"teste"}'
   const signature = createHash('sha256').update(`123456${body}secret`).digest('hex')
   assert.equal(await shopeeAuthorization('123', 'secret', body, 456),
     `SHA256 Credential=123, Timestamp=456, Signature=${signature}`)
 })
 
-test('busca assinada elimina duplicatas e ofertas fora dos crit�rios', async () => {
+test('busca assinada elimina duplicatas e ofertas fora dos critérios', async () => {
   const offers = await discoverShopee(configured, now, async (url, options) => {
     assert.equal(url, 'https://open-api.affiliate.shopee.com.br/graphql')
     assert.match(options.headers.Authorization, /^SHA256 Credential=123,/)
@@ -48,16 +48,16 @@ test('busca assinada elimina duplicatas e ofertas fora dos crit�rios', async (
   assert.equal(offers[0].affiliate_url, node.offerLink)
 })
 
-test('modo pausado n�o consulta nem publica; status p�blico omite segredos', async () => {
+test('modo pausado não consulta nem publica; status público omite segredos', async () => {
   const env = { ...configured, BOT_ENABLED: 'false', INSTAGRAM_ACCESS_TOKEN: 'sensitive' }
-  const never = async () => { throw new Error('n�o deveria fazer chamada') }
+  const never = async () => { throw new Error('não deveria fazer chamada') }
   assert.deepEqual(await run(env, now, never), { status: 'pausado' })
   const result = JSON.stringify(status(env))
   assert.ok(!result.includes('sensitive') && !result.includes('test-only'))
   assert.equal(worker.fetch({ method: 'POST', url: 'https://bot.example/health' }, env).status, 404)
 })
 
-test('execu��o importa rascunhos sem enviar nada ao Instagram', async () => {
+test('execução importa rascunhos sem enviar nada ao Instagram', async () => {
   const calls = []
   const result = await run(configured, now, async (url, options) => {
     calls.push(url)
@@ -73,7 +73,7 @@ test('execu��o importa rascunhos sem enviar nada ao Instagram', async () => 
   assert.equal(calls.length, 3)
 })
 
-test('legenda informa comiss�o, pre�o e destino no perfil', () => {
+test('legenda informa comissão, preço e destino no perfil', () => {
   const caption = instagramCaption({ platform: 'shopee', name: 'Garrafa', price_cents: 3099 })
   assert.match(caption, /R\$ 30,99/)
   assert.match(caption, /#publi/)
@@ -81,7 +81,7 @@ test('legenda informa comiss�o, pre�o e destino no perfil', () => {
 })
 
 test('Instagram confirma o perfil antes de reservar a fila', async () => {
-  const env = { ...configured, SHOPEE_APP_ID: '', AUTO_PUBLISH_INSTAGRAM: 'true', INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'test-only' }
+  const env = { ...configured, SHOPEE_APP_ID: '', AUTO_PUBLISH_INSTAGRAM: 'true', INSTAGRAM_VALIDATED: 'true', INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'test-only' }
   const calls = []
   const result = await run(env, now, async (url) => {
     calls.push(url)
@@ -90,6 +90,66 @@ test('Instagram confirma o perfil antes de reservar a fila', async () => {
     assert.equal(parsed.hostname, 'graph.instagram.com')
     return Response.json({ id: '123', username: 'outra_conta' })
   })
-  assert.match(result.instagram, /indispon�vel/)
+  assert.match(result.instagram, /indisponível/)
   assert.equal(calls.length, 2)
+})
+
+test('rejeita datas inválidas e identificadores numéricos imprecisos', () => {
+  for (const invalid of [
+    { periodEndTime: 'desconhecido' }, { periodStartTime: -1 },
+    { itemId: Number.MAX_SAFE_INTEGER + 1 }, { periodEndTime: true },
+  ]) assert.equal(normalizeShopeeOffer({ ...node, ...invalid }, search, now), null)
+  assert.ok(normalizeShopeeOffer({ ...node, itemId: '12345678901234567890' }, search, now))
+})
+
+test('flags de publicação não bastam sem validação independente', async () => {
+  const env = { ...configured, AUTO_PUBLISH_SITE: 'true', AUTO_PUBLISH_INSTAGRAM: 'true',
+    INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'test-only' }
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+  let profileChecked = false
+  const result = await run(env, now, async (url, options) => {
+    if (url.endsWith('graphql')) return Response.json({ data: { productOfferV2: { nodes: [node] } } })
+    if (url.endsWith('kr_bot_expire_offers')) return Response.json(0)
+    if (url.endsWith('kr_bot_ingest_shopee')) {
+      assert.equal(JSON.parse(options.body).p_publish, false)
+      return Response.json(1)
+    }
+    assert.equal(options.method, 'GET')
+    assert.equal(new URL(url).hostname, 'graph.instagram.com')
+    profileChecked = true
+    return Response.json({ id: '123', username: 'krachadinhospro' })
+  })
+  assert.ok(profileChecked)
+  assert.equal(result.instagram, 'perfil confirmado; publicação bloqueada')
+})
+
+test('modo pausado prevalece mesmo com todas as permissões configuradas', async () => {
+  const env = { ...configured, BOT_ENABLED: 'false', AUTO_PUBLISH_SITE: 'true',
+    AUTO_PUBLISH_INSTAGRAM: 'true', SHOPEE_VALIDATED: 'true', INSTAGRAM_VALIDATED: 'true' }
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+  assert.deepEqual(await run(env, now, async () => assert.fail('chamada inesperada')), { status: 'pausado' })
+})
+
+test('Instagram recusa ID diferente mesmo com nome de perfil correto', async () => {
+  const env = { ...configured, SHOPEE_APP_ID: '', AUTO_PUBLISH_INSTAGRAM: 'true',
+    INSTAGRAM_VALIDATED: 'true', INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'test-only' }
+  const calls = []
+  const result = await run(env, now, async (url) => {
+    calls.push(url)
+    if (url.endsWith('kr_bot_expire_offers')) return Response.json(0)
+    return Response.json({ id: '456', username: 'krachadinhospro' })
+  })
+  assert.match(result.instagram, /indisponível/)
+  assert.equal(calls.length, 2)
+})
+
+test('configuração versionada mantém todas as permissões desligadas', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const config = JSON.parse(await readFile(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))
+  for (const name of ['BOT_ENABLED', 'AUTO_PUBLISH_SITE', 'AUTO_PUBLISH_INSTAGRAM', 'SHOPEE_VALIDATED', 'INSTAGRAM_VALIDATED']) {
+    assert.equal(config.vars[name], 'false')
+  }
+  assert.deepEqual(config.triggers.crons, ['7,37 * * * *'])
 })
