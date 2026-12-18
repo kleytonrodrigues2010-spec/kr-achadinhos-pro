@@ -14,9 +14,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(43)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(43)
-    expect(mergeCatalog(seedProducts)).toHaveLength(43)
+    expect(merged).toHaveLength(44)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(44)
+    expect(mergeCatalog(seedProducts)).toHaveLength(44)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -46,9 +46,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 27 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 28 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(27)
+    expect(shopee).toHaveLength(28)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -93,7 +93,8 @@ describe('catálogo Mercado Livre', () => {
         p.affiliateLinkCreatedAt?.startsWith('2026-12-18') &&
         p.id !==
           'boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r' &&
-        p.id !== 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg',
+        p.id !== 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg' &&
+        p.id !== 'kit-carregador-usb-c-140w-shopee-8vbnjdsevi',
     )
     expect(novos).toHaveLength(3)
     expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
@@ -132,6 +133,17 @@ describe('catálogo Mercado Livre', () => {
     expect(kit!.affiliateUrl).toBe('https://s.shopee.com.br/W95lUBSQg')
     // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
     expect(kit!.imageUrl).toBeNull()
+  })
+  it('tem o Kit Carregador USB-C 140W com foto real e link enviado pelo Kleyton em 18/12', () => {
+    const kit = seedProducts.find(
+      (p) => p.id === 'kit-carregador-usb-c-140w-shopee-8vbnjdsevi',
+    )
+    expect(kit).toBeTruthy()
+    expect(kit!.platform).toBe('shopee')
+    expect(kit!.category).toBe('tecnologia')
+    expect(kit!.priceCents).toBe(4399)
+    expect(kit!.affiliateUrl).toBe('https://s.shopee.com.br/8VBNJdSEVi')
+    expect(kit!.imageUrl).toContain('img.susercontent.com')
   })
   it('tem o Powerbank Baseus com foto real e link enviado pelo Kleyton em 17/12', () => {
     const pb = seedProducts.find(

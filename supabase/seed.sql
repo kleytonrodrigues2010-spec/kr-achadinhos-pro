@@ -223,3 +223,24 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+
+-- Kit Carregador USB-C 140W (18/12/2026): link enviado pelo Kleyton, produto
+-- da loja EletroTop Store. Preço R$ 43,99 (de R$ 89,00, −51%; cores fixas
+-- R$ 45,99). Comissão do painel: extra 1%; total por canal: Lives 6%
+-- (≈ R$ 2,64), social 4% (≈ R$ 1,76), Vídeo 2,5% (≈ R$ 1,10). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal
+-- confirmada na página do produto (image_url direta da Shopee).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-carregador-usb-c-140w-shopee-8vbnjdsevi', 'Kit Carregador USB-C 140W com Cabo, Proteção de Bateria, Desligamento Físico e Ejeção Automática', 'tecnologia', 'shopee', 4399, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258c-muj0xhgqtnuo13', 'https://s.shopee.com.br/8VBNJdSEVi', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
