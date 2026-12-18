@@ -1,11 +1,11 @@
-/* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console */
+/* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DISCOVERY_INTERVAL = 30 * 60 * 1000
 const MAX_OFFER_AGE = 12 * 60 * 60 * 1000
 const SEARCHES = [
-  { keyword: 'jogo de len�ol', category: 'casa' },
+  { keyword: 'jogo de lençol', category: 'casa' },
   { keyword: 'escova secadora', category: 'beleza' },
-  { keyword: 'garrafa t�rmica', category: 'academia' },
+  { keyword: 'garrafa térmica', category: 'cozinha' },
   { keyword: 'air fryer', category: 'cozinha' },
   { keyword: 'suporte celular moto', category: 'automotivo' },
   { keyword: 'fone bluetooth', category: 'tecnologia' },
@@ -44,6 +44,13 @@ function imageAllowed(value, supabaseOrigin) {
   }
 }
 
+function timestampSeconds(value) {
+  if (value === undefined || value === null || value === 0 || value === '0') return 0
+  if (typeof value !== 'string' && typeof value !== 'number') return NaN
+  if (!/^\d{1,12}$/.test(String(value))) return NaN
+  return Number(value) * 1000
+}
+
 function cents(value) {
   if (typeof value !== 'string' && typeof value !== 'number') return null
   const normalized = String(value).trim()
@@ -54,13 +61,15 @@ function cents(value) {
 
 export function normalizeShopeeOffer(node, search, now) {
   if (!node || typeof node !== 'object') return null
+  // IDs numéricos fora da precisão segura devem vir como strings da API.
+  if ([node.itemId, node.shopId].some((id) => typeof id === 'number' && !Number.isSafeInteger(id))) return null
   const itemId = String(node.itemId ?? '')
   const shopId = String(node.shopId ?? '')
   if (!/^\d{1,20}$/.test(itemId) || !/^\d{1,20}$/.test(shopId)) return null
   if (typeof node.productName !== 'string' || !node.productName.trim()) return null
   const low = cents(node.priceMin)
   const high = cents(node.priceMax)
-  // O cat�logo existente exibe um pre�o �nico. Importar uma faixa como pre�o
+  // O catálogo existente exibe um preço único. Importar uma faixa como preço
   // fixo poderia induzir o comprador ao erro.
   if (!low || low !== high) return null
   const discount = Number(node.priceDiscountRate)
@@ -68,16 +77,17 @@ export function normalizeShopeeOffer(node, search, now) {
   if (!Number.isFinite(discount) || discount < 10 || discount > 100 ||
       !Number.isFinite(commission) || commission <= 0 || commission > 1) return null
   if (!allowedHttps(node.offerLink, LINK_HOSTS.shopee) || !allowedHttps(node.imageUrl, ['susercontent.com'])) return null
-  const periodStart = Number(node.periodStartTime) * 1000
-  const periodEnd = Number(node.periodEndTime) * 1000
-  if (periodStart > now || (periodEnd > 0 && periodEnd <= now)) return null
+  const periodStart = timestampSeconds(node.periodStartTime)
+  const periodEnd = timestampSeconds(node.periodEndTime)
+  if (!Number.isFinite(periodStart) || !Number.isFinite(periodEnd) ||
+      periodStart > now || (periodEnd > 0 && (periodEnd <= now || periodEnd < periodStart))) return null
   const expiresAt = Math.min(now + MAX_OFFER_AGE, periodEnd > 0 ? periodEnd : Infinity)
   return {
     id: `krbot-shopee-${shopId}-${itemId}`,
     name: node.productName.trim().slice(0, 240),
     category: search.category,
     price_cents: low,
-    description: 'Oferta consultada na API de afiliados da Shopee. Confira o pre�o e a disponibilidade na loja.',
+    description: 'Oferta consultada na API de afiliados da Shopee. Confira o preço e a disponibilidade na loja.',
     tags: [search.keyword, 'oferta'],
     image_url: node.imageUrl,
     affiliate_url: node.offerLink,
@@ -96,7 +106,7 @@ export async function shopeeAuthorization(appId, secret, body, timestamp) {
 }
 
 async function jsonRequest(url, options, fetcher) {
-  const response = await fetcher(url, { ...options, redirect: 'error' })
+  const response = await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(10000) })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return response.json()
 }
@@ -111,7 +121,7 @@ export async function discoverShopee(env, now, fetcher = fetch) {
   const data = await jsonRequest(SHOPEE_ENDPOINT, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
   }, fetcher)
-  if (data.errors?.length || !Array.isArray(data.data?.productOfferV2?.nodes)) throw new Error('Resposta da Shopee inv�lida ou acesso n�o autorizado')
+  if (data.errors?.length || !Array.isArray(data.data?.productOfferV2?.nodes)) throw new Error('Resposta da Shopee inválida ou acesso não autorizado')
   const byId = new Map()
   for (const node of data.data.productOfferV2.nodes) {
     const offer = normalizeShopeeOffer(node, search, now)
@@ -123,13 +133,13 @@ export async function discoverShopee(env, now, fetcher = fetch) {
 function database(env, fetcher) {
   const url = new URL(env.SUPABASE_URL)
   if (!allowedHttps(url.href, ['supabase.co']) || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error('URL do Supabase inv�lida')
+    throw new Error('URL do Supabase inválida')
   }
   const origin = url.origin
   return {
     origin,
     async rpc(name, args = {}) {
-      // A chave privilegia o c�digo no servidor. Nunca � enviada ao navegador.
+      // A chave privilegia o código no servidor. Nunca é enviada ao navegador.
       return jsonRequest(`${origin}/rest/v1/rpc/${name}`, {
         method: 'POST',
         headers: {
@@ -146,11 +156,11 @@ function database(env, fetcher) {
 export function instagramCaption(product) {
   const price = (product.price_cents / 100).toFixed(2).replace('.', ',')
   return [
-    '? Achadinho do dia - KR Achadinhos PRO',
+    'Achadinho do dia - KR Achadinhos PRO',
     product.name.slice(0, 240),
-    `?? R$ ${price} � ${PLATFORM_LABEL[product.platform]}`,
-    '?? Confira o produto no site, pelo link da bio.',
-    '#publi � Link de afiliado: posso receber comiss�o pela compra. Pre�o e disponibilidade podem mudar.',
+    `R$ ${price} — ${PLATFORM_LABEL[product.platform]}`,
+    'Confira o produto no site, pelo link da bio.',
+    '#publi — Link de afiliado: posso receber comissão pela compra. Preço e disponibilidade podem mudar.',
     '#KRAchadinhosPRO #achadinhos #promocao',
   ].join('\n\n')
 }
@@ -158,7 +168,7 @@ export function instagramCaption(product) {
 function instagramApi(env, fetcher) {
   const version = env.INSTAGRAM_API_VERSION || 'v25.0'
   const userId = env.INSTAGRAM_USER_ID
-  if (!/^v\d+[.]\d+$/.test(version) || !/^\d+$/.test(userId)) throw new Error('Configura��o do Instagram inv�lida')
+  if (!/^v\d+[.]\d+$/.test(version) || !/^\d+$/.test(userId)) throw new Error('Configuração do Instagram inválida')
   const base = `https://graph.instagram.com/${version}`
   const headers = { Authorization: `Bearer ${env.INSTAGRAM_ACCESS_TOKEN}` }
   return {
@@ -168,50 +178,57 @@ function instagramApi(env, fetcher) {
       const result = await jsonRequest(method === 'GET' ? `${url}?${query}` : url, {
         method, headers, ...(method === 'POST' ? { body: query } : {}),
       }, fetcher)
-      if (result.error) throw new Error('Instagram recusou a solicita��o')
+      if (result.error) throw new Error('Instagram recusou a solicitação')
       return result
     },
     userId,
   }
 }
 
-async function publishInstagram(env, db, fetcher, now) {
+async function verifiedInstagram(env, fetcher) {
   const api = instagramApi(env, fetcher)
   const profile = await api.call(api.userId, { fields: 'id,username' }, 'GET')
-  if (profile.username?.toLowerCase() !== 'krachadinhospro') throw new Error('Perfil do Instagram n�o confirmado')
+  if (String(profile.id) !== api.userId || profile.username?.toLowerCase() !== 'krachadinhospro') {
+    throw new Error('Perfil do Instagram não confirmado')
+  }
+  return api
+}
+
+async function publishInstagram(env, db, fetcher, now) {
+  const api = await verifiedInstagram(env, fetcher)
   const limit = Math.max(1, Math.min(4, Number.parseInt(env.INSTAGRAM_MAX_PER_DAY || '3', 10) || 3))
   const jobs = await db.rpc('kr_bot_claim_instagram', { p_daily_limit: limit })
   const job = jobs?.[0]
-  if (!job) return 'sem oferta eleg�vel'
-  const update = (state, container = null, media = null) => db.rpc('kr_bot_update_instagram', {
-    p_product_id: job.product_id,
-    p_state: state,
-    p_container_id: container,
-    p_media_id: media,
-  })
+  if (!job) return 'sem oferta elegível'
+  const update = async (state, container = null, media = null) => {
+    const updated = await db.rpc('kr_bot_update_instagram', {
+      p_product_id: job.product_id, p_state: state, p_container_id: container, p_media_id: media,
+    })
+    if (updated !== true) throw new Error('Reserva da fila não confirmada')
+  }
   if (!LINK_HOSTS[job.platform] || !allowedHttps(job.affiliate_url, LINK_HOSTS[job.platform]) ||
       !imageAllowed(job.image_url, db.origin) || !Number.isInteger(job.price_cents) || job.price_cents <= 0 ||
       (job.affiliate_link_expires_at && Date.parse(job.affiliate_link_expires_at) <= now)) {
     await update('review')
-    return 'oferta requer revis�o'
+    return 'oferta requer revisão'
   }
   let container = job.container_id
   try {
     if (!container) {
-      // O formato de imagem aceito por esta publica��o � JPEG. Usar somente
-      // a imagem p�blica oficial do produto evita gerar arte fict�cia.
-      const photo = await fetcher(job.image_url, { method: 'HEAD', redirect: 'error' })
+      // O formato de imagem aceito por esta publicação é JPEG. Usar somente
+      // a imagem pública oficial do produto evita gerar arte fictícia.
+      const photo = await fetcher(job.image_url, { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(10000) })
       if (!photo.ok || !/^image\/jpeg\b/i.test(photo.headers.get('content-type') || '')) {
         await update('review')
-        return 'imagem precisa de revis�o'
+        return 'imagem precisa de revisão'
       }
       const result = await api.call(`${api.userId}/media`, { image_url: job.image_url, caption: instagramCaption(job) })
       container = String(result.id ?? '')
-      if (!/^\d+$/.test(container)) throw new Error('Instagram n�o retornou o cont�iner')
+      if (!/^\d+$/.test(container)) throw new Error('Instagram não retornou o contêiner')
       await update('ready', container)
       return 'imagem enviada; aguardando processamento'
     }
-    if (!/^\d+$/.test(container)) throw new Error('Cont�iner inv�lido')
+    if (!/^\d+$/.test(container)) throw new Error('Contêiner inválido')
     const result = await api.call(container, { fields: 'status_code' }, 'GET')
     if (result.status_code === 'IN_PROGRESS') {
       await update('ready', container)
@@ -219,18 +236,18 @@ async function publishInstagram(env, db, fetcher, now) {
     }
     if (result.status_code !== 'FINISHED') {
       await update('review', container)
-      return 'cont�iner requer revis�o'
+      return 'contêiner requer revisão'
     }
-    // O trabalho j� foi reservado no banco. Uma resposta incerta nunca
+    // O trabalho já foi reservado no banco. Uma resposta incerta nunca
     // volta para a fila automaticamente, evitando dois posts do mesmo produto.
     const published = await api.call(`${api.userId}/media_publish`, { creation_id: container })
     const mediaId = String(published.id ?? '')
-    if (!/^\d+$/.test(mediaId)) throw new Error('Instagram n�o confirmou a publica��o')
+    if (!/^\d+$/.test(mediaId)) throw new Error('Instagram não confirmou a publicação')
     await update('published', container, mediaId)
     return 'publicado'
   } catch {
     await update('review', container || null)
-    return 'publica��o requer revis�o'
+    return 'publicação requer revisão'
   }
 }
 
@@ -241,20 +258,20 @@ export function status(env) {
     storageConfigured: !!(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
-    siteAutoPublish: enabled(env.AUTO_PUBLISH_SITE),
-    instagramAutoPublish: enabled(env.AUTO_PUBLISH_INSTAGRAM),
+    siteAutoPublish: enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
+    instagramAutoPublish: enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
     mercadoLivre: 'cadastro pelo painel',
-    tiktokShop: 'aguardando valida��o de acesso',
+    tiktokShop: 'aguardando validação de acesso',
   }
 }
 
 export async function run(env, now = Date.now(), fetcher = fetch) {
   const config = status(env)
   if (!config.enabled) return { status: 'pausado' }
-  if (!config.storageConfigured) return { status: 'configura��o do banco pendente' }
+  if (!config.storageConfigured) return { status: 'configuração do banco pendente' }
   const db = database(env, fetcher)
   const results = {}
-  // A limpeza n�o depende das APIs das lojas: ofertas antigas s�o ocultadas.
+  // A limpeza não depende das APIs das lojas: ofertas antigas são ocultadas.
   results.expired = await db.rpc('kr_bot_expire_offers')
   if (config.shopeeConfigured) {
     try {
@@ -267,11 +284,15 @@ export async function run(env, now = Date.now(), fetcher = fetch) {
       results.shopee = 'falha na descoberta ou no armazenamento; confira as credenciais e o banco'
     }
   }
-  if (config.instagramConfigured && config.instagramAutoPublish) {
+  if (config.instagramConfigured) {
     try {
-      results.instagram = await publishInstagram(env, db, fetcher, now)
+      if (config.instagramAutoPublish) results.instagram = await publishInstagram(env, db, fetcher, now)
+      else {
+        await verifiedInstagram(env, fetcher)
+        results.instagram = 'perfil confirmado; publicação bloqueada'
+      }
     } catch {
-      results.instagram = 'fila indispon�vel; confira as credenciais e o banco'
+      results.instagram = 'fila indisponível; confira as credenciais e o banco'
     }
   }
   return results
@@ -287,7 +308,7 @@ export default {
   },
   scheduled(event, env, ctx) {
     ctx.waitUntil(run(env, event.scheduledTime).then((result) => console.log(JSON.stringify(result))).catch(() => {
-      console.error('KR BOT: execu��o interrompida; confira o servi�o de banco e a configura��o.')
+      console.error('KR BOT: execução interrompida; confira o serviço de banco e a configuração.')
     }))
   },
 }
