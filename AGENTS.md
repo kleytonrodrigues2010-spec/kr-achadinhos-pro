@@ -35,7 +35,7 @@ src/
 - **Nunca invente** preços, descontos, avaliações, comissões ou links de afiliado. Produtos de exemplo têm `isDemo: true`, `affiliateUrl: null`, recebem o selo "Demonstrativo", "Valor ilustrativo" e `noindex`.
 - `AffiliateButton` ("Comprar na Shopee/no Mercado Livre/no TikTok Shop") fica desativado quando `affiliateUrl` é nulo ou o link venceu; links reais usam `rel="sponsored noopener noreferrer"`. No Marco 4 ele deve apontar para a rota de redirecionamento com contagem de cliques.
 - Páginas públicas leem produtos via `getCatalog()` no loader (reais publicados + demonstrativos). Nunca importe `products` de `fixtures.ts` em rotas.
-- Sem coleta automática (scraping) de preços: tudo é cadastrado manualmente no admin.
+- Sem scraping de preços. O cadastro é manual ou feito pelo KR Achadinhos BOT via API oficial autorizada. Os segredos do bot ficam no Cloudflare Workers.
 - Textos gerados sempre incluem o aviso de link de afiliado.
 - Filtros do catálogo vivem na URL (`validateSearch`), para serem compartilháveis e indexáveis.
 - Imagens são URLs diretas (CDNs oficiais ou bucket product-images do Supabase Storage), sem CDN de imagens do Netlify.

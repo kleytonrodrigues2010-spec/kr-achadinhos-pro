@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kr-achadinhos-bot",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "triggers": { "crons": ["7,37 * * * *"] },
+  "vars": {
+    "BOT_ENABLED": "false",
+    "AUTO_PUBLISH_SITE": "false",
+    "AUTO_PUBLISH_INSTAGRAM": "false",
+    "INSTAGRAM_API_VERSION": "v25.0",
+    "INSTAGRAM_MAX_PER_DAY": "3"
+  }
+}
