@@ -1,11 +1,11 @@
--- Importa��o autom�tica e controle de publica��o para o KR Achadinhos BOT.
+-- Importação automática e controle de publicação para o KR Achadinhos BOT.
 -- Execute depois de 20261211000000_init.sql. Pode ser executado novamente.
 
 alter table public.products add column if not exists bot_checked_at timestamptz;
 alter table public.products add column if not exists bot_expires_at timestamptz;
 alter table public.products add column if not exists bot_expired boolean not null default false;
 
--- Ofertas expiradas ficam indispon�veis ao p�blico ainda que o worker pare.
+-- Ofertas expiradas ficam indisponíveis ao público ainda que o worker pare.
 drop policy if exists products_public_read on public.products;
 create policy products_public_read on public.products
   for select to anon, authenticated
@@ -48,8 +48,8 @@ declare
   imported integer := 0;
   affected integer;
 begin
-  if jsonb_typeof(p_offers) <> 'array' or jsonb_array_length(p_offers) > 5 then
-    raise exception 'Lote inv�lido';
+  if p_offers is null or jsonb_typeof(p_offers) <> 'array' or jsonb_array_length(p_offers) > 5 then
+    raise exception 'Lote inválido';
   end if;
   perform pg_advisory_xact_lock(824191, 1);
   for offer in select * from jsonb_to_recordset(p_offers) as x(
@@ -59,6 +59,7 @@ begin
   ) loop
     if offer.id is null or offer.id !~ '^krbot-shopee-[0-9]{1,20}-[0-9]{1,20}$'
       or offer.name is null or char_length(offer.name) not between 1 and 240
+      or offer.category is null or offer.category not in ('tecnologia','casa','cozinha','beleza','moda','academia','ferramentas','automotivo')
       or offer.price_cents is null or offer.price_cents <= 0
       or offer.affiliate_url is null or offer.affiliate_url !~ '^https://([a-zA-Z0-9-]+\.)*(shopee\.com\.br|shope\.ee)/'
       or offer.image_url is null or offer.image_url !~ '^https://([a-zA-Z0-9-]+\.)*susercontent\.com/'
@@ -68,7 +69,7 @@ begin
       or offer.expires_at > offer.checked_at + interval '12 hours' then
       continue;
     end if;
-    -- N�o duplica um link de afiliado que j� foi cadastrado pelo administrador.
+    -- Não duplica um link de afiliado que já foi cadastrado pelo administrador.
     if exists (select 1 from public.products p where p.affiliate_url = offer.affiliate_url and p.id <> offer.id) then
       continue;
     end if;
@@ -101,8 +102,8 @@ begin
 end;
 $$;
 
--- Um produto s� entra na fila uma vez. Reservas incertas exigem revis�o
--- manual, evitando a publica��o duplicada quando o Instagram demora a responder.
+-- Um produto só entra na fila uma vez. Reservas incertas exigem revisão
+-- manual, evitando a publicação duplicada quando o Instagram demora a responder.
 create or replace function public.kr_bot_claim_instagram(p_daily_limit integer)
 returns table (
   product_id text, name text, platform text, price_cents integer,
@@ -160,7 +161,7 @@ create or replace function public.kr_bot_update_instagram(
 declare
   affected integer;
 begin
-  if p_state not in ('ready', 'published', 'review') then raise exception 'Estado inv�lido'; end if;
+  if p_state is null or p_state not in ('ready', 'published', 'review') then raise exception 'Estado inválido'; end if;
   update public.kr_bot_instagram_posts j
     set state = p_state, container_id = coalesce(p_container_id, j.container_id),
         media_id = coalesce(p_media_id, j.media_id), updated_at = now()
@@ -170,7 +171,7 @@ begin
 end;
 $$;
 
--- Fun��es privadas do worker: o site continua usando sua chave p�blica e RLS.
+-- Funções privadas do worker: o site continua usando sua chave pública e RLS.
 revoke all on function public.kr_bot_expire_offers() from public, anon, authenticated;
 revoke all on function public.kr_bot_ingest_shopee(jsonb, boolean) from public, anon, authenticated;
 revoke all on function public.kr_bot_claim_instagram(integer) from public, anon, authenticated;
