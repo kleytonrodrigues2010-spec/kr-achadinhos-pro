@@ -788,3 +788,19 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Garrafa Térmica Gocase Flip Pro 750ml Inox (18/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja cmstoreslz.oficial. Preço no Pix R$ 133,00 (R$ 139,99 em outros meios). Comissão do painel: 5% sem extra — Lives até R$ 7,00 por venda; social 3%. Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada na página do produto.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('garrafa-termica-gocase-flip-pro-750ml-shopee-5lelihozzu', 'Garrafa Térmica Gocase Flip Pro 750ml Inox', 'cozinha', 'shopee', 13300, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134201-820m2-mudznco1byf440', 'https://s.shopee.com.br/5LELiHOzZu', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

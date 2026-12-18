@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(75)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(75)
-    expect(mergeCatalog(seedProducts)).toHaveLength(75)
+    expect(merged).toHaveLength(76)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(76)
+    expect(mergeCatalog(seedProducts)).toHaveLength(76)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 59 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 60 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(59)
+    expect(shopee).toHaveLength(60)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -134,6 +134,7 @@ describe('catálogo Mercado Livre', () => {
           'boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r' &&
         p.id !== 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg' &&
         p.id !== 'kit-carregador-usb-c-140w-shopee-8vbnjdsevi' &&
+        p.id !== 'garrafa-termica-gocase-flip-pro-750ml-shopee-5lelihozzu' &&
         !LEVA_17_IDS.includes(p.id) &&
         !LEVA_14_MODA_IDS.includes(p.id),
     )
@@ -278,5 +279,16 @@ describe('catálogo Mercado Livre', () => {
     ])
     // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
     expect(novos.every((p) => p.imageUrl === null)).toBe(true)
+  })
+  it('tem a Garrafa Térmica Gocase Flip Pro 750ml com foto real e link enviado pelo Kleyton em 18/12', () => {
+    const garrafa = seedProducts.find(
+      (p) => p.id === 'garrafa-termica-gocase-flip-pro-750ml-shopee-5lelihozzu',
+    )
+    expect(garrafa).toBeTruthy()
+    expect(garrafa!.platform).toBe('shopee')
+    expect(garrafa!.category).toBe('cozinha')
+    expect(garrafa!.priceCents).toBe(13300)
+    expect(garrafa!.affiliateUrl).toBe('https://s.shopee.com.br/5LELiHOzZu')
+    expect(garrafa!.imageUrl).toContain('img.susercontent.com')
   })
 })
