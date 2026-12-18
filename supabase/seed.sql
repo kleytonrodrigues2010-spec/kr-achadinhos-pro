@@ -244,3 +244,309 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Tablet Lenovo Idea Tab com Capa Teclado e Caneta 8GB RAM 128GB 11 Android 15 MediaTek Dimensity 6300 Wi-Fi (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja Magalu. Comissão do painel: extra 1%; Vídeo total 2,5% (≈ R$ 44,23). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada (image_url direta da Shopee, vinda
+-- do link compartilhado pelo Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('tablet-lenovo-idea-tab-capa-teclado-caneta-8gb-128gb-shopee-5lelzslxnh', 'Tablet Lenovo Idea Tab com Capa Teclado e Caneta 8GB RAM 128GB 11 Android 15 MediaTek Dimensity 6300 Wi-Fi', 'tecnologia', 'shopee', 176900, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8259z-mu23ic9vvmrp3d', 'https://s.shopee.com.br/5LELZSlxnH', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Lavadora de Alta Pressão 1400W 1500PSI WL-1820 127V Cinza e Amarela WAP (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja Deend. Comissão do painel: extra 4%; Vídeo total 5,5% (≈ R$ 21,34). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada (image_url direta da Shopee, vinda
+-- do link compartilhado pelo Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('lavadora-alta-pressao-wap-wl-1820-1400w-shopee-6ansz432l0', 'Lavadora de Alta Pressão 1400W 1500PSI WL-1820 127V Cinza e Amarela WAP', 'ferramentas', 'shopee', 38801, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-825b9-mto6hx8k8g78db', 'https://s.shopee.com.br/6AnSZ432L0', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Agenda 2027 Diária Capa Dura Datada Solid Glitter Brilho Elegante (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja ISCOOL OFICIAL. Comissão do painel: SEM extra; Vídeo total 1,5% (≈ R$ 1,03). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada (image_url direta da Shopee, vinda
+-- do link compartilhado pelo Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('agenda-2027-diaria-capa-dura-solid-glitter-shopee-w95ogj3gw', 'Agenda 2027 Diária Capa Dura Datada Solid Glitter Brilho Elegante', 'papelaria', 'shopee', 6890, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lv-mp7ztmoeld6uc4', 'https://s.shopee.com.br/W95ogJ3gW', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Cooktop Itatiaia Essencial 5 Bocas Preto Bivolt 127V/220V com Acendimento Automático (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja BESTBYBRASILGOLD. Comissão do painel: extra 1%; Vídeo total 4% (≈ R$ 16,41). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada (image_url direta da Shopee, vinda
+-- do link compartilhado pelo Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('cooktop-itatiaia-essencial-5-bocas-preto-shopee-1cpdmueka', 'Cooktop Itatiaia Essencial 5 Bocas Preto Bivolt 127V/220V com Acendimento Automático', 'cozinha', 'shopee', 41016, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m9aj2vda8dmqe3', 'https://s.shopee.com.br/1CpDmuEkA', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Body Splash Feminino Árabe Ayra 100ml Primacial Perfume Floral (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja Primacial. Comissão do painel: extra até 30,25%; Vídeo total 33,25% (≈ R$ 5,89). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada (image_url direta da Shopee, vinda
+-- do link compartilhado pelo Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('body-splash-feminino-arabe-ayra-100ml-shopee-115mpdgkgi', 'Body Splash Feminino Árabe Ayra 100ml Primacial Perfume Floral', 'beleza', 'shopee', 1770, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m1-mukoqlfdn280c5', 'https://s.shopee.com.br/115MPdgkGI', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Macacão Longo Plus Size Zero Transparência Fitness Premium Feminino Academia Treino Bojo Removível (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja Femmy.Oficial. Comissão do painel: extra 6,5%; Vídeo total 9,5% (≈ R$ 6,65). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada (image_url direta da Shopee, vinda
+-- do link compartilhado pelo Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('macacao-longo-plus-size-fitness-premium-shopee-3qpxmrjecj', 'Macacão Longo Plus Size Zero Transparência Fitness Premium Feminino Academia Treino Bojo Removível', 'academia', 'shopee', 6999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-maobnky2tgxlb5', 'https://s.shopee.com.br/3qPXmrjEcj', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Eudora Club 6 Voyage Deo Colônia Masculino 95ml (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja Sieno. Comissão do painel: SEM extra; Vídeo total 1,5% (≈ R$ 1,75). Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada (image_url direta da Shopee, vinda
+-- do link compartilhado pelo Kleyton).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('eudora-club-6-voyage-deo-colonia-95ml-shopee-70mzyhjpzh', 'Eudora Club 6 Voyage Deo Colônia Masculino 95ml', 'beleza', 'shopee', 11699, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-lo5lh01shlm199', 'https://s.shopee.com.br/70MZYhjpzH', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Bauleto Traseiro Moto Alumínio Roncar Top Case 56 Litros Universal (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja Master_Racing. Comissão do painel: extra 16%; Vídeo ≈ R$ 301,00 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bauleto-roncar-top-case-56l-aluminio-shopee-4fyemdxend', 'Bauleto Traseiro Moto Alumínio Roncar Top Case 56 Litros Universal', 'automotivo', 'shopee', 172000, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4fyemDXEnd', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Baú Universal de Alumínio para Motos 45 Litros Removível Honda Yamaha BMW Kawasaki Branco (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja AFT MOTO PEÇAS. Comissão do painel: extra 16,77%; Vídeo ≈ R$ 294,12 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bau-aluminio-motos-45l-branco-aft-shopee-1cpdekghq', 'Baú Universal de Alumínio para Motos 45 Litros Removível Honda Yamaha BMW Kawasaki Branco', 'automotivo', 'shopee', 160983, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1CpDekGhq', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Baú Bauleto de Alumínio para Motos 45 Litros Honda Yamaha BMW Kawasaki Preto (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja AFT MOTO PEÇAS. Comissão do painel: extra 16,77%; Vídeo ≈ R$ 293,27 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bau-aluminio-motos-45l-preto-aft-shopee-5frby5sd6z', 'Baú Bauleto de Alumínio para Motos 45 Litros Honda Yamaha BMW Kawasaki Preto', 'automotivo', 'shopee', 160519, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5frBy5SD6z', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Baú Moto GP Tech Traseiro Alumínio Polido 65 Litros Universal (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja GP TECH. Comissão do painel: extra 20%; Vídeo ≈ R$ 279,29 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bau-gp-tech-aluminio-polido-65l-shopee-9kkukqebyk', 'Baú Moto GP Tech Traseiro Alumínio Polido 65 Litros Universal', 'automotivo', 'shopee', 129900, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9KkUKqEByk', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Baú Moto GP Tech Traseiro Alumínio Preto 65 Litros Universal (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja GP TECH. Comissão do painel: extra 20%; Vídeo ≈ R$ 257,79 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bau-gp-tech-aluminio-preto-65l-shopee-1bombqnpmu', 'Baú Moto GP Tech Traseiro Alumínio Preto 65 Litros Universal', 'automotivo', 'shopee', 119900, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1BOmbqnPmU', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Baú Moto GP Tech Traseiro Alumínio 45 Litros Universal (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja GP TECH. Comissão do painel: extra 20%; Vídeo ≈ R$ 247,25 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bau-gp-tech-aluminio-45l-shopee-7fcgloocgm', 'Baú Moto GP Tech Traseiro Alumínio 45 Litros Universal', 'automotivo', 'shopee', 114999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7fcGLoOCGm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Baú Moto GP Tech Traseiro Alumínio Polido 45 Litros Universal (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja GP TECH. Comissão do painel: extra 20%; Vídeo ≈ R$ 214,98 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bau-gp-tech-aluminio-polido-45l-shopee-lpfcm2uw6', 'Baú Moto GP Tech Traseiro Alumínio Polido 45 Litros Universal', 'automotivo', 'shopee', 99990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/LpfcM2Uw6', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Aro Roda (Par) Moto CG 125 Today Titan 95/99 + Kit Rolamento (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja ky Moto Parts. Comissão do painel: extra 20%; Vídeo ≈ R$ 125,56 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('aro-roda-par-cg-125-titan-rolamento-shopee-1gl3cp1pwm', 'Aro Roda (Par) Moto CG 125 Today Titan 95/99 + Kit Rolamento', 'automotivo', 'shopee', 58399, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1gL3Cp1pWm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Fone de Ouvido Bluetooth com Microfone para Capacete de Moto (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja XQW ELETRÔNICOS E VARIEDADES. Comissão do painel: extra 20%; Vídeo ≈ R$ 118,68 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('fone-bluetooth-microfone-capacete-moto-shopee-5lelza9svz', 'Fone de Ouvido Bluetooth com Microfone para Capacete de Moto', 'automotivo', 'shopee', 55200, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5LELZa9SvZ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Capacete Moto Feminino EBF Opium Attack Preto Cinza (18/12/2026): link de afiliado gerado no painel
+-- do Kleyton, produto da loja CIADAMOTOOFICIAL. Comissão do painel: extra 25%; Vídeo ≈ R$ 92,72 por venda. Comissão é
+-- potencial do painel — NÃO lançada como venda. A Shopee bloqueou a leitura da foto real; entra com capa ilustrativa
+-- KR (image_url null) até o Kleyton enviar a foto/print real.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('capacete-ebf-opium-attack-feminino-shopee-3g67axsxtt', 'Capacete Moto Feminino EBF Opium Attack Preto Cinza', 'automotivo', 'shopee', 34990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3g67aXSXLt', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

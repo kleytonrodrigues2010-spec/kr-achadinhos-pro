@@ -25,6 +25,7 @@ export const categories: Category[] = [
   { id: 'academia', label: 'Academia', description: 'Treino, fitness e bem-estar' },
   { id: 'ferramentas', label: 'Ferramentas', description: 'Manutenção e faça você mesmo' },
   { id: 'automotivo', label: 'Automotivo', description: 'Acessórios e cuidados com o carro' },
+  { id: 'papelaria', label: 'Papelaria', description: 'Agendas, cadernos e escritório' },
 ]
 
 export const platforms: Platform[] = [

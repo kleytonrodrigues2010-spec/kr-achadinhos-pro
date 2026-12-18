@@ -2,6 +2,27 @@ import { describe, expect, it } from 'vitest'
 import { seedProducts } from '@/data/seed-products'
 import { mergeCatalog } from '@/lib/data'
 
+/** Leva de 17 produtos de 18/12/2026 (7 enviados por ele + 10 de moto). */
+const LEVA_17_IDS = [
+  'tablet-lenovo-idea-tab-capa-teclado-caneta-8gb-128gb-shopee-5lelzslxnh',
+  'lavadora-alta-pressao-wap-wl-1820-1400w-shopee-6ansz432l0',
+  'agenda-2027-diaria-capa-dura-solid-glitter-shopee-w95ogj3gw',
+  'cooktop-itatiaia-essencial-5-bocas-preto-shopee-1cpdmueka',
+  'body-splash-feminino-arabe-ayra-100ml-shopee-115mpdgkgi',
+  'macacao-longo-plus-size-fitness-premium-shopee-3qpxmrjecj',
+  'eudora-club-6-voyage-deo-colonia-95ml-shopee-70mzyhjpzh',
+  'bauleto-roncar-top-case-56l-aluminio-shopee-4fyemdxend',
+  'bau-aluminio-motos-45l-branco-aft-shopee-1cpdekghq',
+  'bau-aluminio-motos-45l-preto-aft-shopee-5frby5sd6z',
+  'bau-gp-tech-aluminio-polido-65l-shopee-9kkukqebyk',
+  'bau-gp-tech-aluminio-preto-65l-shopee-1bombqnpmu',
+  'bau-gp-tech-aluminio-45l-shopee-7fcgloocgm',
+  'bau-gp-tech-aluminio-polido-45l-shopee-lpfcm2uw6',
+  'aro-roda-par-cg-125-titan-rolamento-shopee-1gl3cp1pwm',
+  'fone-bluetooth-microfone-capacete-moto-shopee-5lelza9svz',
+  'capacete-ebf-opium-attack-feminino-shopee-3g67axsxtt',
+]
+
 describe('catálogo Mercado Livre', () => {
   it('tem 7 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
@@ -14,9 +35,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(44)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(44)
-    expect(mergeCatalog(seedProducts)).toHaveLength(44)
+    expect(merged).toHaveLength(61)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(61)
+    expect(mergeCatalog(seedProducts)).toHaveLength(61)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -46,9 +67,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 28 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 45 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(28)
+    expect(shopee).toHaveLength(45)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -94,7 +115,8 @@ describe('catálogo Mercado Livre', () => {
         p.id !==
           'boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r' &&
         p.id !== 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg' &&
-        p.id !== 'kit-carregador-usb-c-140w-shopee-8vbnjdsevi',
+        p.id !== 'kit-carregador-usb-c-140w-shopee-8vbnjdsevi' &&
+        !LEVA_17_IDS.includes(p.id),
     )
     expect(novos).toHaveLength(3)
     expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
@@ -155,5 +177,59 @@ describe('catálogo Mercado Livre', () => {
     expect(pb!.priceCents).toBe(25990)
     expect(pb!.affiliateUrl).toBe('https://s.shopee.com.br/5LEKVQXkZW')
     expect(pb!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem 7 Shopee de 18/12 enviados por ele com foto real e preço do painel', () => {
+    const novos = seedProducts.filter((p) => LEVA_17_IDS.slice(0, 7).includes(p.id))
+    expect(novos).toHaveLength(7)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      176900, 38801, 6890, 41016, 1770, 6999, 11699,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/5LELZSlxnH',
+      'https://s.shopee.com.br/6AnSZ432L0',
+      'https://s.shopee.com.br/W95ogJ3gW',
+      'https://s.shopee.com.br/1CpDmuEkA',
+      'https://s.shopee.com.br/115MPdgkGI',
+      'https://s.shopee.com.br/3qPXmrjEcj',
+      'https://s.shopee.com.br/70MZYhjpzH',
+    ])
+    // Foto real principal confirmada na URL direta da Shopee de cada link.
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual([
+      'tecnologia',
+      'ferramentas',
+      'papelaria',
+      'cozinha',
+      'beleza',
+      'academia',
+      'beleza',
+    ])
+  })
+  it('tem 10 Shopee de moto de 18/12 em automotivo, sem foto real', () => {
+    const novos = seedProducts.filter((p) => LEVA_17_IDS.slice(7).includes(p.id))
+    expect(novos).toHaveLength(10)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    expect(novos.every((p) => p.category === 'automotivo')).toBe(true)
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      172000, 160983, 160519, 129900, 119900, 114999, 99990, 58399, 55200,
+      34990,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/4fyemDXEnd',
+      'https://s.shopee.com.br/1CpDekGhq',
+      'https://s.shopee.com.br/5frBy5SD6z',
+      'https://s.shopee.com.br/9KkUKqEByk',
+      'https://s.shopee.com.br/1BOmbqnPmU',
+      'https://s.shopee.com.br/7fcGLoOCGm',
+      'https://s.shopee.com.br/LpfcM2Uw6',
+      'https://s.shopee.com.br/1gL3Cp1pWm',
+      'https://s.shopee.com.br/5LELZa9SvZ',
+      'https://s.shopee.com.br/3g67aXSXLt',
+    ])
+    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
+    expect(novos.every((p) => p.imageUrl === null)).toBe(true)
   })
 })

@@ -4,6 +4,7 @@ import {
   Dumbbell,
   Home,
   Laptop,
+  NotebookPen,
   Shirt,
   Sparkles,
   Wrench,
@@ -20,6 +21,7 @@ export const categoryIcons: Record<CategoryId, LucideIcon> = {
   academia: Dumbbell,
   ferramentas: Wrench,
   automotivo: Car,
+  papelaria: NotebookPen,
 }
 
 /** Gradientes por categoria usados como arte enquanto não há imagem cadastrada. */
@@ -32,4 +34,5 @@ export const categoryGradients: Record<CategoryId, string> = {
   academia: 'from-emerald-400/30 via-teal-400/10 to-transparent',
   ferramentas: 'from-yellow-400/35 via-amber-500/10 to-transparent',
   automotivo: 'from-slate-300/30 via-cyan-400/10 to-transparent',
+  papelaria: 'from-rose-300/30 via-orange-300/10 to-transparent',
 }

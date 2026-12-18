@@ -474,6 +474,7 @@ const GENERIC_BG: Record<Product['category'], [string, string, string]> = {
   academia: ['#101827', '#14532d', '#4ade80'],
   ferramentas: ['#101827', '#713f12', '#fbbf24'],
   automotivo: ['#101827', '#7f1d1d', '#f87171'],
+  papelaria: ['#101827', '#881337', '#fda4af'],
 }
 
 /** Capa ilustrativa genérica KR (preto/dourado) para produto real sem foto e sem capa própria. */

@@ -15,6 +15,7 @@ export type CategoryId =
   | 'academia'
   | 'ferramentas'
   | 'automotivo'
+  | 'papelaria'
 
 export interface Product {
   id: string

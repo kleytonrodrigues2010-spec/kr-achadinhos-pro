@@ -9,7 +9,8 @@ describe('capas dos produtos sem foto', () => {
     expect(semFoto.length).toBeGreaterThan(0)
     for (const p of semFoto) {
       const { unmount } = render(<ProductVisual product={p} />)
-      expect(screen.getByRole('img', { name: new RegExp(p.name.slice(0, 12), 'i') })).toBeTruthy()
+      const trecho = p.name.slice(0, 12).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      expect(screen.getByRole('img', { name: new RegExp(trecho, 'i') })).toBeTruthy()
       expect(screen.getByText(/arte ilustrativa/i)).toBeTruthy()
       unmount()
     }
