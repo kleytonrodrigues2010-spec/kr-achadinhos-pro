@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.dealOfDay && (
             <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[0.7rem] font-bold text-gold-foreground">
               <Zap className="size-3 fill-current" aria-hidden />
-              Oferta do dia
+              Promoção do dia
             </span>
           )}
         </div>

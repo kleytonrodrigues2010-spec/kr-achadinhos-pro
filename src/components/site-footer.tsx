@@ -38,7 +38,7 @@ export function SiteFooter() {
             <h2 className="mb-3 text-sm font-semibold">Navegação</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/catalogo" search={{}} className="hover:text-foreground">Catálogo</Link></li>
-              <li><Link to="/ofertas" className="hover:text-foreground">Ofertas do dia</Link></li>
+              <li><Link to="/ofertas" className="hover:text-foreground">Promoções do Dia</Link></li>
               <li><Link to="/favoritos" className="hover:text-foreground">Favoritos</Link></li>
               <li><Link to="/comparador" className="hover:text-foreground">Comparador de preços</Link></li>
               <li><Link to="/gerador" className="hover:text-foreground">Gerador de textos</Link></li>

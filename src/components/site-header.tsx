@@ -18,7 +18,7 @@ import { useTheme } from '@/hooks/use-theme'
 const nav = [
   { to: '/', label: 'Início' },
   { to: '/catalogo', label: 'Catálogo' },
-  { to: '/ofertas', label: 'Ofertas do dia' },
+  { to: '/ofertas', label: 'Promoções do Dia' },
   { to: '/comparador', label: 'Comparador' },
   { to: '/gerador', label: 'Textos' },
   { to: '/roteiros', label: 'Roteiros' },

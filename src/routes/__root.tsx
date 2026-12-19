@@ -13,7 +13,7 @@ import { SITE_NAME, SITE_SLOGAN } from '@/lib/seo'
 import '../styles.css'
 
 const siteDescription =
-  'Catálogo de achadinhos da Shopee, do Mercado Livre e do TikTok Shop com busca inteligente, filtros por categoria e preço, comparador de preços, ofertas do dia e favoritos. Achados inteligentes, economia de verdade.'
+  'Catálogo de achadinhos da Shopee, do Mercado Livre e do TikTok Shop com busca inteligente, filtros por categoria e preço, comparador de preços, promoções do dia e favoritos. Achados inteligentes, economia de verdade.'
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',

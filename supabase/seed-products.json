@@ -75,7 +75,8 @@
     "affiliate_link_created_at": "2026-12-10T00:00:00-03:00",
     "affiliate_link_expires_at": "2027-03-20T00:00:00-03:00",
     "published": true,
-    "confirmed_commission_per_sale_cents": 330
+    "confirmed_commission_per_sale_cents": 330,
+    "deal_of_day": true
   },
   {
     "id": "parafusadeira-furadeira-25v-nakasaki",
@@ -114,7 +115,8 @@
     "affiliate_link_created_at": "2026-12-10T00:00:00-03:00",
     "affiliate_link_expires_at": null,
     "published": true,
-    "confirmed_commission_per_sale_cents": null
+    "confirmed_commission_per_sale_cents": null,
+    "deal_of_day": true
   },
   {
     "id": "fone-ouvido-sem-fio-bluetooth-pop-up",
@@ -127,7 +129,8 @@
     "affiliate_link_created_at": "2026-12-10T00:00:00-03:00",
     "affiliate_link_expires_at": null,
     "published": true,
-    "confirmed_commission_per_sale_cents": null
+    "confirmed_commission_per_sale_cents": null,
+    "deal_of_day": true
   },
   {
     "id": "bolsa-carteira-feminina-selten-17tt9sb",
@@ -296,7 +299,7 @@
     "affiliateLinkExpiresAt": "2027-03-24T00:00:00-03:00",
     "compareGroup": null,
     "featured": false,
-    "dealOfDay": false,
+    "dealOfDay": true,
     "isDemo": false,
     "updatedAt": "2026-12-15T00:00:00-03:00"
   },
@@ -771,7 +774,7 @@
     "affiliateLinkExpiresAt": null,
     "compareGroup": null,
     "featured": false,
-    "dealOfDay": false,
+    "dealOfDay": true,
     "isDemo": false,
     "updatedAt": "2026-12-18T00:00:00-03:00"
   },
@@ -1398,7 +1401,7 @@
     "affiliateLinkExpiresAt": null,
     "compareGroup": null,
     "featured": false,
-    "dealOfDay": false,
+    "dealOfDay": true,
     "isDemo": false,
     "updatedAt": "2026-12-19T00:00:00-03:00"
   },
@@ -1417,7 +1420,26 @@
     "affiliateLinkExpiresAt": "2027-03-29T00:00:00-03:00",
     "compareGroup": null,
     "featured": false,
-    "dealOfDay": false,
+    "dealOfDay": true,
+    "isDemo": false,
+    "updatedAt": "2026-12-19T00:00:00-03:00"
+  },
+  {
+    "id": "travesseiro-ortopedico-borboleta-cervical-shopee-4qi5ru6jss",
+    "name": "Travesseiro Ortopédico formato borboleta Cervical, Alivia Dores na Coluna e Dor de Cabeça",
+    "category": "casa",
+    "platform": "shopee",
+    "priceCents": 9880,
+    "description": "",
+    "highlights": [],
+    "tags": [],
+    "imageUrl": "https://down-br.img.susercontent.com/file/br-11134207-820ll-mu1hmnh3fvgh7f",
+    "affiliateUrl": "https://s.shopee.com.br/4qI5rU6jSs",
+    "affiliateLinkCreatedAt": "2026-12-19T00:00:00-03:00",
+    "affiliateLinkExpiresAt": null,
+    "compareGroup": null,
+    "featured": false,
+    "dealOfDay": true,
     "isDemo": false,
     "updatedAt": "2026-12-19T00:00:00-03:00"
   }

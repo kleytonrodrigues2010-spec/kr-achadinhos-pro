@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(78)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(78)
-    expect(mergeCatalog(seedProducts)).toHaveLength(78)
+    expect(merged).toHaveLength(79)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(79)
+    expect(mergeCatalog(seedProducts)).toHaveLength(79)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 61 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 62 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(61)
+    expect(shopee).toHaveLength(62)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -326,6 +326,36 @@ describe('catálogo Mercado Livre', () => {
     expect(ventilador!.id).not.toBe('ventilador-teto-luz-controle-remoto-ovqiv')
     const tiktok = seedProducts.filter((p) => p.platform === 'tiktok-shop')
     expect(tiktok).toHaveLength(10)
+  })
+  it('tem o Travesseiro Ortopédico Borboleta Cervical com foto real e link gerado no painel dele em 19/12', () => {
+    const travesseiro = seedProducts.find(
+      (p) =>
+        p.id === 'travesseiro-ortopedico-borboleta-cervical-shopee-4qi5ru6jss',
+    )
+    expect(travesseiro).toBeTruthy()
+    expect(travesseiro!.platform).toBe('shopee')
+    expect(travesseiro!.category).toBe('casa')
+    // R$ 98,80 no Pix com cupom (R$ 112,00 em outros meios; original R$ 169,00).
+    expect(travesseiro!.priceCents).toBe(9880)
+    expect(travesseiro!.affiliateUrl).toBe('https://s.shopee.com.br/4qI5rU6jSs')
+    expect(travesseiro!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem 8 produtos nas Promoções do Dia de 19/12 (maiores descontos verificados + obrigatórios)', () => {
+    const deals = seedProducts.filter((p) => p.dealOfDay)
+    expect(deals.map((p) => p.id).sort()).toEqual(
+      [
+        'camiseta-cantor-belo-meme',
+        'carregador-veicular-87-5w-led-turbo-hmaston-shopee-40iyqr6rdr',
+        'copo-termico-360ml-monster-8szqd',
+        'cortina-led-fada-300-leds-usb',
+        'fone-ouvido-sem-fio-bluetooth-pop-up',
+        'kit-carregador-usb-c-140w-shopee-8vbnjdsevi',
+        'travesseiro-ortopedico-borboleta-cervical-shopee-4qi5ru6jss',
+        'ventilador-mesa-electrolux-40cm-6-pas-efd40-mt2tv',
+      ].sort(),
+    )
+    // Nenhuma promoção é demonstrativa: todas têm link real de afiliado.
+    expect(deals.every((p) => !p.isDemo && p.affiliateUrl)).toBe(true)
   })
   it('só a lâmpada noturna do TikTok segue sem foto real (capa ilustrativa KR)', () => {
     // Foto dela não é exposta fora do app do TikTok (link direto de produto,

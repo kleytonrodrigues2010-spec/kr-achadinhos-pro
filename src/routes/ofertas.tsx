@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { MessageCircle, Zap } from 'lucide-react'
+import { Flame, MessageCircle, Zap } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { AffiliateDisclosure, DemoNotice } from '@/components/demo-notice'
 import { ProductGrid } from '@/components/product-card'
@@ -11,8 +11,8 @@ import { getCatalog } from '@/lib/data'
 export const Route = createFileRoute('/ofertas')({
   head: () =>
     pageHead({
-      title: 'Ofertas do dia',
-      description: 'Os achadinhos da Shopee, do Mercado Livre e do TikTok Shop selecionados para hoje.',
+      title: 'Promoções do Dia',
+      description: 'As promoções do dia da Shopee, do Mercado Livre e do TikTok Shop selecionadas para hoje.',
       path: '/ofertas',
     }),
   loader: () => getCatalog(),
@@ -37,8 +37,11 @@ function Ofertas() {
         <p className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-gold capitalize" suppressHydrationWarning>
           <Zap className="size-4 fill-current" aria-hidden /> {today}
         </p>
-        <h1 className="text-3xl font-extrabold sm:text-5xl">
-          Ofertas do <span className="text-neon text-glow">dia</span>
+        <h1 className="inline-flex items-center gap-3 text-3xl font-extrabold sm:text-5xl">
+          <Flame className="size-8 fill-gold text-gold sm:size-11" aria-hidden />
+          <span>
+            Promoções do <span className="text-neon text-glow">Dia</span>
+          </span>
         </h1>
         <p className="mt-3 max-w-xl text-slate-300">
           A seleção de hoje, escolhida pela curadoria. Confira sempre o preço
@@ -47,11 +50,11 @@ function Ofertas() {
         {deals.length > 0 && (
           <Button asChild className="mt-5 bg-emerald-500 font-semibold text-white hover:bg-emerald-600">
             <a
-              href={whatsappUrl(generateDealsListText(deals, 'Ofertas do dia', origin))}
+              href={whatsappUrl(generateDealsListText(deals, 'Promoções do Dia', origin))}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle /> Compartilhar ofertas no WhatsApp
+              <MessageCircle /> Compartilhar promoções no WhatsApp
             </a>
           </Button>
         )}
@@ -61,7 +64,7 @@ function Ofertas() {
         <ProductGrid products={deals} />
       ) : (
         <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
-          Nenhuma oferta do dia cadastrada no momento. Volte mais tarde!
+          Nenhuma promoção do dia cadastrada no momento. Volte mais tarde!
         </p>
       )}
       <AffiliateDisclosure className="mt-8" />

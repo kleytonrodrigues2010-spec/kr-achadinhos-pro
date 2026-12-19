@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
-import { ArrowRight, Clapperboard, Heart, MessageCircle, Scale, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import { ArrowRight, Clapperboard, Flame, Heart, MessageCircle, Scale, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react'
 import { categoryIcons } from '@/components/category-icon'
 import { AffiliateDisclosure, DemoNotice } from '@/components/demo-notice'
 import { PlatformMark } from '@/components/platform-badge'
@@ -18,7 +18,7 @@ export const Route = createFileRoute('/')({
     pageHead({
       title: SITE_NAME,
       description:
-        'Achadinhos selecionados da Shopee, do Mercado Livre e do TikTok Shop: ofertas em destaque, ofertas do dia, comparador de preços, busca inteligente e filtros por categoria e preço.',
+        'Achadinhos selecionados da Shopee, do Mercado Livre e do TikTok Shop: ofertas em destaque, promoções do dia, comparador de preços, busca inteligente e filtros por categoria e preço.',
       path: '/',
     }),
   loader: () => getCatalog(),
@@ -173,16 +173,16 @@ function Home() {
           <ProductGrid products={featured} />
         </section>
 
-        {/* Ofertas do dia — só aparece com produto real marcado no admin */}
+        {/* Promoções do dia — só aparece com produto real marcado no admin */}
         {deals.length > 0 && (
           <section aria-labelledby="ofertas-do-dia" className="rounded-3xl border border-gold/30 bg-gradient-to-br from-gold/10 via-transparent to-neon/10 p-5 sm:p-8">
             <SectionHeading
               id="ofertas-do-dia"
-              title={<span className="inline-flex items-center gap-2"><Zap className="size-6 fill-gold text-gold" aria-hidden /> Ofertas do dia</span>}
+              title={<span className="inline-flex items-center gap-2"><Flame className="size-6 fill-gold text-gold" aria-hidden /> Promoções do Dia</span>}
               subtitle="Os achadinhos escolhidos para hoje"
               action={<Link to="/ofertas" className="text-sm font-semibold text-highlight hover:underline">Ver todas</Link>}
             />
-            <ProductGrid products={deals.slice(0, 4)} />
+            <ProductGrid products={deals.slice(0, 8)} />
           </section>
         )}
 

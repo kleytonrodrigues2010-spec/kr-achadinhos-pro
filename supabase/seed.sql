@@ -13,11 +13,11 @@ values
   ('kit-esmaltes-mais-vendidos-risque', 'Kit Esmaltes Mais Vendidos Risqué', 'beleza', 'tiktok-shop', 3190, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1a2ce61b55c947b481a824f9bd7495fe~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95WhdL42t7T-9As2b/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
   ('perfumes-brand-collection-25ml', 'Perfumes Brand Collection 25 ml', 'beleza', 'tiktok-shop', 5512, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/92baee5acda7419b818ca155368b0915~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95Wh8sUKaSD-nkWnc/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
   ('kit-decant-os-mais-vendidos', 'KIT DECANT - OS MAIS VENDIDOS', 'beleza', 'tiktok-shop', 10000, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6e5486f5e30844ee941bb5ccacede15f~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95WhYP5cL4n-ZoGHG/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
-  ('camiseta-cantor-belo-meme', 'Camiseta Cantor Belo Meme', 'moda', 'tiktok-shop', 3299, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/9a7c0d1c76f5408185815bb7f1c8e2fb~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95Whk8KQ3PB-ePH7z/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
+  ('camiseta-cantor-belo-meme', 'Camiseta Cantor Belo Meme', 'moda', 'tiktok-shop', 3299, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/9a7c0d1c76f5408185815bb7f1c8e2fb~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95Whk8KQ3PB-ePH7z/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, true, true),
   ('parafusadeira-furadeira-25v-nakasaki', 'Parafusadeira Furadeira 25V Nakasaki Kit com Maleta', 'ferramentas', 'shopee', 9120, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m5-mv3iib53t4owb4', 'https://s.shopee.com.br/8AYKfdoAy5', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
   ('tamanco-feminino-flatform-gigil', 'Tamanco Feminino Flatform GiGiL', 'moda', 'shopee', 7132, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mdm5eeq08fcp4b', 'https://s.shopee.com.br/BW39Mm8eM', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
-  ('cortina-led-fada-300-leds-usb', 'Cortina de LED Fada 300 LEDs 3m x 3m USB', 'casa', 'shopee', 2690, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lt-mrgksh5fvchz8d', 'https://s.shopee.com.br/907Rg5BBvQ', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
-  ('fone-ouvido-sem-fio-bluetooth-pop-up', 'Fone de Ouvido Sem Fio Bluetooth Pop-Up', 'tecnologia', 'shopee', 4289, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rfgq-m4f5wr636fsz75', 'https://s.shopee.com.br/6VQ6htsC9m', '2026-12-10T00:00:00-03:00', null, null, false, false, true)
+  ('cortina-led-fada-300-leds-usb', 'Cortina de LED Fada 300 LEDs 3m x 3m USB', 'casa', 'shopee', 2690, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lt-mrgksh5fvchz8d', 'https://s.shopee.com.br/907Rg5BBvQ', '2026-12-10T00:00:00-03:00', null, null, false, true, true),
+  ('fone-ouvido-sem-fio-bluetooth-pop-up', 'Fone de Ouvido Sem Fio Bluetooth Pop-Up', 'tecnologia', 'shopee', 4289, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rfgq-m4f5wr636fsz75', 'https://s.shopee.com.br/6VQ6htsC9m', '2026-12-10T00:00:00-03:00', null, null, false, true, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -51,7 +51,7 @@ insert into public.products
    compare_group, featured, deal_of_day, published)
 values
   ('ventilador-teto-luz-controle-remoto-ovqiv', 'Ventilador Teto Com Luz 80W/60W 120W Integrada Silencioso Branco 6 Pás Com Controle Remoto', 'casa', 'tiktok-shop', 6199, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/240ef4afa99a68dc699830bff44da0dce6fbd5a05fe3464b0d54168e3e662a10-1797236449~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYL4mMe3k3-Ovqiv/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true),
-  ('copo-termico-360ml-monster-8szqd', 'Copo Térmico 360ml Com Tampa Energético Monster Unissex Bebida', 'cozinha', 'tiktok-shop', 4090, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/b418cd6e674e754435dc2954f00f78781a4701616c5554c34d2bfb50bb933a4a~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYLnbMs7C2-8SzQd/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true),
+  ('copo-termico-360ml-monster-8szqd', 'Copo Térmico 360ml Com Tampa Energético Monster Unissex Bebida', 'cozinha', 'tiktok-shop', 4090, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/b418cd6e674e754435dc2954f00f78781a4701616c5554c34d2bfb50bb933a4a~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYLnbMs7C2-8SzQd/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, true, true),
   ('copo-porta-lata-monster-3d-5swlh', 'COPO PORTA LATA MONSTER 3D PERSONALIZADO COM CHAVEIRO E TAMPA', 'cozinha', 'tiktok-shop', 4997, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/460e6922d87852dbdb504215c9d2155c327ef2c27c7b05abc74752689bf2b2fd~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYLctwGUue-5swLH/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true),
   ('monster-copo-porta-lata-473ml-cc0ne', 'Monster Copo Porta Lata 473ml com Alça Tampa e chaveiro Abridor', 'cozinha', 'tiktok-shop', 7990, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/05fd92c6744f7fd5edb1d88c54df99972cd73d3e5ea182afc7cc4a7a5da4a30c~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9aYNdGnHNYV-Cc0Ne/', '2026-12-14T00:00:00-03:00', '2027-03-24T00:00:00-03:00', null, false, false, true)
 on conflict (id) do update set
@@ -236,7 +236,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('kit-carregador-usb-c-140w-shopee-8vbnjdsevi', 'Kit Carregador USB-C 140W com Cabo, Proteção de Bateria, Desligamento Físico e Ejeção Automática', 'tecnologia', 'shopee', 4399, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258c-muj0xhgqtnuo13', 'https://s.shopee.com.br/8VBNJdSEVi', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('kit-carregador-usb-c-140w-shopee-8vbnjdsevi', 'Kit Carregador USB-C 140W com Cabo, Proteção de Bateria, Desligamento Físico e Ejeção Automática', 'tecnologia', 'shopee', 4399, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258c-muj0xhgqtnuo13', 'https://s.shopee.com.br/8VBNJdSEVi', '2026-12-18T00:00:00-03:00', null, null, false, true, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -812,7 +812,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('carregador-veicular-87-5w-led-turbo-hmaston-shopee-40iyqr6rdr', 'Carregador Veicular 87.5W com LED Turbo 2 Entradas USB e Tipo-C Carregamento Rápido Hmaston', 'automotivo', 'shopee', 2999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l7-mwppjmbb43y863', 'https://s.shopee.com.br/40iyqr6RDR', '2026-12-19T00:00:00-03:00', null, null, false, false, true)
+  ('carregador-veicular-87-5w-led-turbo-hmaston-shopee-40iyqr6rdr', 'Carregador Veicular 87.5W com LED Turbo 2 Entradas USB e Tipo-C Carregamento Rápido Hmaston', 'automotivo', 'shopee', 2999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l7-mwppjmbb43y863', 'https://s.shopee.com.br/40iyqr6RDR', '2026-12-19T00:00:00-03:00', null, null, false, true, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -827,7 +827,23 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('ventilador-mesa-electrolux-40cm-6-pas-efd40-mt2tv', 'Ventilador de Mesa Electrolux 40cm 6 Pás Efficient DuoForce Air+ Cinza (EFD40)', 'casa', 'tiktok-shop', 29990, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/eb60a0a5447c4d099d0050f13441ca52~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS9aac6J6H457-Mt2tV/', '2026-12-19T00:00:00-03:00', '2027-03-29T00:00:00-03:00', null, false, false, true)
+  ('ventilador-mesa-electrolux-40cm-6-pas-efd40-mt2tv', 'Ventilador de Mesa Electrolux 40cm 6 Pás Efficient DuoForce Air+ Cinza (EFD40)', 'casa', 'tiktok-shop', 29990, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/eb60a0a5447c4d099d0050f13441ca52~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS9aac6J6H457-Mt2tV/', '2026-12-19T00:00:00-03:00', '2027-03-29T00:00:00-03:00', null, false, true, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Travesseiro Ortopédico Borboleta Cervical (19/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja VelozEletro Stor. Preço R$ 98,80 no Pix com cupom (R$ 112,00 em outros meios; preço original R$ 169,00, desconto de 34% no produto), nota 4,9 e +3 mil vendidos na página. Comissão do painel: sem extra; Shopee Lives 5% (R$ 5,60), social 3% (R$ 3,36), Vídeo 1,5% (R$ 1,68) — potencial do painel, NÃO lançada como venda. Foto real principal confirmada na página do produto. Estrela das Promoções do Dia de 19/12/2026 (produto com vídeo).
+-- Promoções do Dia (19/12/2026): deal_of_day marcado também em fone Bluetooth Pop-Up (de R$ 199,00), camiseta Belo meme (de R$ 79,90), cortina de LED fada (de R$ 59,90), kit carregador USB-C 140W (de R$ 89,00), copo térmico Monster (de R$ 79,80), carregador veicular Hmaston e ventilador de mesa Electrolux EFD40 — descontos verificados nos cadastros/páginas, sem inventar valores.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('travesseiro-ortopedico-borboleta-cervical-shopee-4qi5ru6jss', 'Travesseiro Ortopédico formato borboleta Cervical, Alivia Dores na Coluna e Dor de Cabeça', 'casa', 'shopee', 9880, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820ll-mu1hmnh3fvgh7f', 'https://s.shopee.com.br/4qI5rU6jSs', '2026-12-19T00:00:00-03:00', null, null, false, true, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
