@@ -919,3 +919,27 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 5 produtos da Shopee (noite de 19/12/2026): links curtos de afiliado que o Kleyton mandou, dados lidos das páginas dos anúncios na mesma noite. Comissões NÃO exibidas no painel — ficam "a confirmar", nada lançado como venda.
+-- (1) TOYADENT Pasta Espuma Muda de Cor 90g (loja Toya Corp): R$ 19,90, de R$ 39,90; nota 4,8 e +100 mil vendidos. Foto real principal confirmada na página do produto.
+-- (2) Shorts Cinta Modelador Levanta Bumbum (loja L # Y MODAS ATACADO): R$ 24,49 com cupom (R$ 24,99 sem cupom); nota 4,9 e +80 mil vendidos. SEM foto real por enquanto — a mídia principal do anúncio é vídeo; entra com capa ilustrativa KR própria até a foto real chegar.
+-- (3) Blusa Regata Feminina Gola Boba Drapeada (loja Tamara Doce): R$ 18,99, de R$ 49,00; nota 4,6 e +10 mil vendidos. Foto real principal confirmada na página do produto.
+-- (4) Creatina Monohidratada Growth Supplements (Loja Oficial GROWTH SUPPLEMENTS): R$ 32,90; nota 5,0 e +70 mil vendidos. SEM foto real por enquanto — a mídia principal do anúncio é vídeo; entra com capa ilustrativa KR própria. Produto DIFERENTE da Creatina Dark Lab já cadastrada (outra marca/anúncio).
+-- (5) Kit 3 Lâmpadas LED Empalux 30W E27 6500K (loja NUTRIWORLD): R$ 24,99, de R$ 49,90; nota 4,7 e +20 mil vendidos. SEM foto real por enquanto — a mídia principal do anúncio é vídeo; entra com capa ilustrativa KR própria. Produto DIFERENTE da luminária/lâmpada LED com sensor já cadastrada (este é kit com 3 lâmpadas de rosca E27).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('pasta-espuma-toyadent-muda-de-cor-90g-shopee-5auxycbr4', 'TOYADENT Pasta Espuma Muda de Cor, Refresca o Hálito, 90g', 'beleza', 'shopee', 1990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m6-mqr76qfkkmpv2d', 'https://s.shopee.com.br/5AuxYyCbR4', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw', 'Shorts Cinta Modelador Levanta Empina Bumbum Feminina Alta Compressão Shortinho', 'moda', 'shopee', 2449, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9fNMvHL8CW', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('blusa-regata-feminina-gola-boba-drapeada-shopee-8krzkqybpo', 'Blusa Regata Feminina Gola Boba Drapeada Suplex Elegante Social Casual Verão', 'moda', 'shopee', 1899, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820ld-mv91tfezp1qb13', 'https://s.shopee.com.br/8KrzKqYBpO', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('creatina-monohidratada-growth-supplements-shopee-akd3ifixee', 'Creatina Monohidratada - Growth Supplements - Sem sabor em pó', 'academia', 'shopee', 3290, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/AKd3ifIXeE', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3', 'Kit 3 Lâmpadas LED Empalux 30W E27 6500K Branco Frio', 'casa', 'shopee', 2499, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9pgn7ltEq3', '2026-12-19T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

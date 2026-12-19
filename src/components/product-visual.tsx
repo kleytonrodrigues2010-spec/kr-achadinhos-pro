@@ -9,6 +9,9 @@ import type { Product } from '@/lib/types'
  */
 type CoverKind =
   | 'lampada'
+  | 'lampadas-kit'
+  | 'cinta'
+  | 'creatina'
   | 'esmaltes'
   | 'perfumes'
   | 'decant'
@@ -20,10 +23,28 @@ type CoverKind =
 const COVERS: { match: RegExp; kind: CoverKind; label: string; sub: string }[] =
   [
     {
+      match: /empalux/i,
+      kind: 'lampadas-kit',
+      label: 'Kit 3 Lâmpadas LED',
+      sub: '30W · E27 · branco frio',
+    },
+    {
       match: /lampada|luminaria/i,
       kind: 'lampada',
       label: 'Lâmpada LED',
       sub: 'sensor de movimento · USB',
+    },
+    {
+      match: /creatina/i,
+      kind: 'creatina',
+      label: 'Creatina',
+      sub: 'monohidratada · em pó',
+    },
+    {
+      match: /cinta|modelador/i,
+      kind: 'cinta',
+      label: 'Shorts Cinta',
+      sub: 'modelador · alta compressão',
     },
     {
       match: /esmalte/i,
@@ -71,6 +92,9 @@ function coverFor(product: Product) {
 
 const BG: Record<CoverKind, [string, string, string]> = {
   lampada: ['#0b2a4a', '#155e75', '#f59e0b'],
+  'lampadas-kit': ['#0b2a4a', '#1d4ed8', '#fde68a'],
+  creatina: ['#052e16', '#166534', '#4ade80'],
+  cinta: ['#2e1065', '#9d174d', '#f9a8d4'],
   esmaltes: ['#3b0764', '#86198f', '#f472b6'],
   perfumes: ['#1e1b4b', '#6d28d9', '#fbbf24'],
   decant: ['#082f2e', '#0f766e', '#2dd4bf'],
@@ -82,6 +106,83 @@ const BG: Record<CoverKind, [string, string, string]> = {
 
 function Scene({ kind }: { kind: CoverKind }) {
   switch (kind) {
+    case 'lampadas-kit':
+      return (
+        <g>
+          {[104, 200, 296].map((cx, i) => (
+            <g key={cx} transform={`translate(0 ${i === 1 ? -18 : 0})`}>
+              <circle cx={cx} cy="196" r="62" fill="#fef9c3" opacity="0.16" />
+              <rect x={cx - 15} y="98" width="30" height="11" rx="3" fill="#d1d5db" />
+              <rect x={cx - 12} y="111" width="24" height="10" rx="3" fill="#9ca3af" />
+              <path
+                d={`M${cx - 20} 124 L${cx + 20} 124 L${cx + 11} 144 L${cx - 11} 144 z`}
+                fill="#e5e7eb"
+              />
+              <circle cx={cx} cy="192" r="47" fill="#fefce8" />
+              <circle cx={cx} cy="192" r="47" fill="url(#kr-shade)" opacity="0.18" />
+              <circle cx={cx - 15} cy="176" r="12" fill="#ffffff" opacity="0.85" />
+            </g>
+          ))}
+          <path
+            d="M64 292 q136 24 272 0"
+            stroke="#fde68a"
+            strokeWidth="6"
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+        </g>
+      )
+    case 'creatina':
+      return (
+        <g>
+          <rect x="104" y="88" width="192" height="28" rx="12" fill="#052e16" />
+          <rect x="104" y="88" width="192" height="28" rx="12" fill="none" stroke="#4ade80" strokeWidth="3" />
+          <path
+            d="M96 132 q0 -16 16 -16 h176 q16 0 16 16 v150 q0 22 -22 22 h-164 q-22 0 -22 -22 z"
+            fill="#1f2937"
+          />
+          <rect x="122" y="152" width="156" height="102" rx="12" fill="#052e16" />
+          <rect x="122" y="152" width="156" height="102" rx="12" fill="none" stroke="#4ade80" strokeWidth="3" />
+          <rect x="142" y="176" width="116" height="16" rx="8" fill="#4ade80" />
+          <rect x="142" y="204" width="88" height="12" rx="6" fill="#bbf7d0" opacity="0.8" />
+          <rect x="142" y="224" width="100" height="12" rx="6" fill="#bbf7d0" opacity="0.55" />
+          <path d="M120 304 q80 -34 160 0 z" fill="#f8fafc" opacity="0.9" />
+        </g>
+      )
+    case 'cinta':
+      return (
+        <g>
+          <rect x="106" y="96" width="188" height="26" rx="10" fill="#f9a8d4" />
+          <path
+            d="M106 122 h188 v74 l-72 10 -22 -54 -22 54 -72 -10 z"
+            fill="#7c3aed"
+          />
+          <path
+            d="M106 122 h188 v74 l-72 10 -22 -54 -22 54 -72 -10 z"
+            fill="url(#kr-shade)"
+            opacity="0.25"
+          />
+          <path
+            d="M122 140 q78 18 156 0"
+            stroke="#f9a8d4"
+            strokeWidth="6"
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+          <path
+            d="M126 236 q74 30 148 0"
+            stroke="#f472b6"
+            strokeWidth="6"
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.6"
+          />
+          <path d="M318 108 l7 16 16 7 -16 7 -7 16 -7 -16 -16 -7 16 -7 z" fill="#fde68a" />
+          <path d="M84 190 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#fde68a" opacity="0.85" />
+        </g>
+      )
     case 'lampada':
       return (
         <g>

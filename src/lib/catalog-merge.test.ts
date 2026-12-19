@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(91)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(91)
-    expect(mergeCatalog(seedProducts)).toHaveLength(91)
+    expect(merged).toHaveLength(96)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(96)
+    expect(mergeCatalog(seedProducts)).toHaveLength(96)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 74 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 79 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(74)
+    expect(shopee).toHaveLength(79)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -443,12 +443,17 @@ describe('catálogo Mercado Livre', () => {
     const halter = novos.find((p) => p.id.includes('halter-emborrachado'))
     expect(halter!.name).toContain('unidade')
   })
-  it('só a lâmpada noturna do TikTok segue sem foto real (capa ilustrativa KR)', () => {
-    // Foto dela não é exposta fora do app do TikTok (link direto de produto,
-    // sem og:image); os demais 47 sem foto ganharam a foto real em 19/12.
+  it('sem foto real só a lâmpada do TikTok e os 3 da leva de 19/12 à noite (capa ilustrativa KR)', () => {
+    // Foto da lâmpada não é exposta fora do app do TikTok (link direto de
+    // produto, sem og:image); os demais 47 sem foto ganharam a foto real em
+    // 19/12. Os 3 novos (shorts cinta, creatina Growth e kit Empalux) têm
+    // vídeo como mídia principal do anúncio — sem foto real por enquanto.
     const semFoto = seedProducts.filter((p) => !p.imageUrl)
     expect(semFoto.map((p) => p.id)).toEqual([
       'lampada-noturna-led-sensor-usb',
+      'shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw',
+      'creatina-monohidratada-growth-supplements-shopee-akd3ifixee',
+      'kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3',
     ])
     const tiktokComFoto = seedProducts.filter(
       (p) => p.platform === 'tiktok-shop' && p.imageUrl,
@@ -458,5 +463,41 @@ describe('catálogo Mercado Livre', () => {
         /ibyteimg\.com|tiktokcdn/.test(p.imageUrl ?? ''),
       ),
     ).toBe(true)
+  })
+  it('tem os 5 da Shopee da noite de 19/12 com link dele e preço lido do anúncio', () => {
+    const LEVA_NOITE_IDS = [
+      'pasta-espuma-toyadent-muda-de-cor-90g-shopee-5auxycbr4',
+      'shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw',
+      'blusa-regata-feminina-gola-boba-drapeada-shopee-8krzkqybpo',
+      'creatina-monohidratada-growth-supplements-shopee-akd3ifixee',
+      'kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_NOITE_IDS.includes(p.id))
+    expect(novos).toHaveLength(5)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      1990, 2449, 1899, 3290, 2499,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/5AuxYyCbR4',
+      'https://s.shopee.com.br/9fNMvHL8CW',
+      'https://s.shopee.com.br/8KrzKqYBpO',
+      'https://s.shopee.com.br/AKd3ifIXeE',
+      'https://s.shopee.com.br/9pgn7ltEq3',
+    ])
+    // TOYADENT e regata têm foto real do anúncio; os outros 3 (mídia
+    // principal em vídeo) seguem com capa ilustrativa KR.
+    const comFoto = novos.filter((p) => p.imageUrl)
+    expect(comFoto.map((p) => p.id)).toEqual([
+      'pasta-espuma-toyadent-muda-de-cor-90g-shopee-5auxycbr4',
+      'blusa-regata-feminina-gola-boba-drapeada-shopee-8krzkqybpo',
+    ])
+    expect(
+      comFoto.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    // O kit Empalux é outro produto: não confunde com a lâmpada do TikTok.
+    const empalux = novos.find((p) => p.id.includes('empalux'))
+    expect(empalux!.category).toBe('casa')
+    expect(empalux!.name).toContain('Kit 3')
   })
 })
