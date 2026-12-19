@@ -213,7 +213,7 @@ test('diagnóstico do catálogo confirma conexão sem alterar dados nem publicar
     assert.equal(options.body, undefined)
     assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY)
     assert.equal(options.headers.Authorization, undefined)
-    assert.equal(options.redirect, 'error')
+    assert.equal(options.redirect, 'manual')
     return new Response(null, { status: 200 })
   })
   assert.equal(result, 'connected')
@@ -224,7 +224,7 @@ test('diagnóstico do catálogo confirma conexão sem alterar dados nem publicar
 
 test('diagnóstico diferencia credencial recusada, tabela ausente e falha de rede', async () => {
   const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
-  for (const [http, expected] of [[401, 'unauthorized'], [403, 'unauthorized'], [404, 'catalog_missing'], [400, 'catalog_incompatible'], [429, 'rate_limited'], [500, 'unavailable']]) {
+  for (const [http, expected] of [[302, 'unexpected_redirect'], [401, 'unauthorized'], [403, 'unauthorized'], [404, 'catalog_missing'], [400, 'catalog_incompatible'], [429, 'rate_limited'], [500, 'unavailable']]) {
     assert.equal(await checkStorage(env, async () => new Response(null, { status: http })), expected)
   }
   assert.equal(await checkStorage(env, async () => { throw new Error('segredo não deve aparecer') }), 'request_failed')
@@ -370,7 +370,38 @@ test('diagnóstico distingue timeout, erro de cabeçalho e normaliza URL sem exp
   assert.equal(await checkStorage(env, async () => { throw new DOMException('timeout', 'TimeoutError') }), 'request_timeout')
   assert.equal(await checkStorage({...env, SUPABASE_SECRET_KEY: 'sb_secret_bad\nkey'}, async () => assert.fail('chamada inesperada')), 'configuration_invalid')
   const result = await worker.fetch({method:'GET',url:'https://bot.example/health'}, env).json()
-  assert.equal(result.revision,'storage-diagnostic-v3')
+  assert.equal(result.revision,'storage-diagnostic-v4')
   assert.equal(result.storageMode,'dedicated')
   assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
+})
+
+
+test('rota de saúde utiliza fetch compatível com Workers e não segue redirecionamentos', async () => {
+  const original = globalThis.fetch
+  const env = { BOT_STORAGE_MODE: 'dedicated', SUPABASE_URL: 'https://askkhthpplwfzvmmsztj.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
+  let calls = 0
+  try {
+    globalThis.fetch = async function(url, options) {
+      assert.equal(this, globalThis)
+      assert.equal(options.redirect, 'manual')
+      assert.equal(new URL(url).origin, env.SUPABASE_URL)
+      calls++
+      return new Response(null, {status: 302, headers:{Location:'https://other.example/'}})
+    }
+    const response = await worker.fetch({method:'GET', url:'https://bot.example/health/storage'}, env)
+    assert.equal(response.status, 503)
+    const result = await response.json()
+    assert.equal(result.storageConnection, 'unexpected_redirect')
+    assert.equal(result.revision, 'storage-diagnostic-v4')
+    assert.equal(calls, 1)
+    assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
+    globalThis.fetch = async function(url, options) {
+      assert.equal(this, globalThis)
+      assert.equal(options.redirect, 'manual')
+      return Response.json([])
+    }
+    const success = await worker.fetch({method:'GET', url:'https://bot.example/health/storage'}, env)
+    assert.equal(success.status, 200)
+    assert.equal((await success.json()).storageConnection, 'connected')
+  } finally { globalThis.fetch = original }
 })

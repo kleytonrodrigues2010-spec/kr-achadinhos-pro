@@ -1,10 +1,13 @@
 /* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
-const REVISION = 'storage-diagnostic-v3'
+const REVISION = 'storage-diagnostic-v4'
 function dedicatedStorage(env) {
   try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
 }
+// Cloudflare compatibility dates before 2026-12-22 may reject redirect:'error'.
+// Manual mode never follows redirects, keeping credentials on the approved origin.
+const runtimeFetch = (url, options) => globalThis.fetch(url, options)
 const DISCOVERY_INTERVAL = 30 * 60 * 1000
 const MAX_OFFER_AGE = 12 * 60 * 60 * 1000
 const SEARCHES = [
@@ -111,12 +114,12 @@ export async function shopeeAuthorization(appId, secret, body, timestamp) {
 }
 
 async function jsonRequest(url, options, fetcher) {
-  const response = await fetcher(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(10000) })
+  const response = await fetcher(url, { ...options, redirect: 'manual', signal: AbortSignal.timeout(10000) })
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return response.json()
 }
 
-export async function discoverShopee(env, now, fetcher = fetch) {
+export async function discoverShopee(env, now, fetcher = runtimeFetch) {
   const search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
   const body = JSON.stringify({
     query: `query { productOfferV2(keyword: ${JSON.stringify(search.keyword)}, sortType: 5, page: 1, limit: 12) { nodes { itemId shopId productName priceMin priceMax priceDiscountRate commissionRate imageUrl offerLink periodStartTime periodEndTime } } }`,
@@ -167,9 +170,10 @@ function database(env, fetcher) {
       // Distingue falhas de rede de respostas do gateway sem expor detalhes.
       const table = dedicatedStorage(env) ? 'kr_bot_drafts' : 'products'
       const response = await fetcher(`${origin}/rest/v1/${table}?select=id&limit=0`, {
-        method: 'GET', headers, redirect: 'error', signal: AbortSignal.timeout(10000),
+        method: 'GET', headers, redirect: 'manual', signal: AbortSignal.timeout(10000),
       })
       if (response.ok) return 'connected'
+      if (response.status >= 300 && response.status < 400) return 'unexpected_redirect'
       if (response.status === 401 || response.status === 403) return 'unauthorized'
       if (response.status === 404) return 'catalog_missing'
       if (response.status === 400) return 'catalog_incompatible'
@@ -190,7 +194,7 @@ function database(env, fetcher) {
   }
 }
 
-export async function checkStorage(env, fetcher = fetch) {
+export async function checkStorage(env, fetcher = runtimeFetch) {
   if (!status(env).storageConfigured) return 'not_configured'
   let db
   try { db = database(env, fetcher) } catch { return 'configuration_invalid' }
@@ -265,7 +269,7 @@ async function publishInstagram(env, db, fetcher, now) {
     if (!container) {
       // O formato de imagem aceito por esta publicação é JPEG. Usar somente
       // a imagem pública oficial do produto evita gerar arte fictícia.
-      const photo = await fetcher(job.image_url, { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(10000) })
+      const photo = await fetcher(job.image_url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(10000) })
       if (!photo.ok || !/^image\/jpeg\b/i.test(photo.headers.get('content-type') || '')) {
         await update('review')
         return 'imagem precisa de revisão'
@@ -315,7 +319,7 @@ export function status(env) {
   }
 }
 
-export async function run(env, now = Date.now(), fetcher = fetch) {
+export async function run(env, now = Date.now(), fetcher = runtimeFetch) {
   const config = status(env)
   if (!config.enabled) return { status: 'pausado' }
   if (!config.storageConfigured) return { status: 'configuração do banco pendente' }

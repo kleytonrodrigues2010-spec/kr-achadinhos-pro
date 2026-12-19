@@ -69,3 +69,7 @@ A URL `https://askkhthpplwfzvmmsztj.supabase.co` seleciona automaticamente o arm
 ### Diagnóstico de conexão v3
 
 A configuração versionada fixa o endereço público do projeto exclusivo e o modo `dedicated`, impedindo que uma URL de outro projeto receba a credencial. O segredo `SUPABASE_SECRET_KEY` continua exclusivamente na Cloudflare, não no repositório. `GET /health/storage` durante a pausa inclui a revisão `storage-diagnostic-v3`, o modo de armazenamento e um estado: `connected`, `not_configured`, `configuration_invalid`, `request_timeout`, `request_failed`, `unauthorized`, `catalog_missing`, `catalog_incompatible`, `rate_limited` ou `unavailable`. Não retorna os valores de configuração ou mensagens internas. Nunca habilite o agendamento nem publicações apenas por visualizar a revisão; confirme primeiro `connected`.
+
+### Diagnóstico v4 — compatibilidade Cloudflare
+
+O Worker usa `redirect: manual` para não seguir redirecionamentos e invoca o fetch global no contexto correto. A revisão v4 retorna `unexpected_redirect` se o banco redirecionar a solicitação, sem transmitir a chave ao destino do redirecionamento. A data de compatibilidade fica inalterada. Aguarde `storageConnection: connected` antes de qualquer ativação.
