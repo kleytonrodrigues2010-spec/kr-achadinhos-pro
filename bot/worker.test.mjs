@@ -1,0 +1,306 @@
+/* global Response, URL */
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { test } from 'node:test'
+import worker, { discoverShopee, normalizeShopeeOffer, run, shopeeAuthorization, status, instagramCaption, checkStorage } from './worker.mjs'
+
+const now = Date.parse('2026-12-18T15:07:00Z')
+const search = { keyword: 'garrafa térmica', category: 'academia' }
+const node = {
+  itemId: 123, shopId: 456, productName: 'Garrafa térmica',
+  priceMin: '30.99', priceMax: '30.99', priceDiscountRate: 15,
+  commissionRate: '0.10', imageUrl: 'https://down-br.img.susercontent.com/test',
+  offerLink: 'https://s.shopee.com.br/test', periodEndTime: now / 1000 + 3600,
+}
+const configured = {
+  BOT_ENABLED: 'true', AUTO_PUBLISH_SITE: 'false', SUPABASE_URL: 'https://test.supabase.co',
+  SUPABASE_SERVICE_ROLE_KEY: 'test-only', SHOPEE_APP_ID: '123', SHOPEE_APP_SECRET: 'test-only',
+}
+
+test('normaliza apenas uma oferta real com preço único, link da API e prazo', () => {
+  const offer = normalizeShopeeOffer(node, search, now)
+  assert.equal(offer.id, 'krbot-shopee-456-123')
+  assert.equal(offer.price_cents, 3099)
+  assert.equal(offer.affiliate_url, node.offerLink)
+  assert.equal(offer.expires_at, new Date(now + 3600000).toISOString())
+  for (const invalid of [
+    { priceMax: '50' }, { priceDiscountRate: 0 }, { commissionRate: '0' },
+    { offerLink: 'https://shopee.com.br.example.org/x' }, { offerLink: null },
+    { imageUrl: 'https://unknown.example/image.jpg' }, { periodEndTime: now / 1000 - 1 },
+    { periodStartTime: now / 1000 + 120 }, { priceMin: '30.99abc' },
+  ]) assert.equal(normalizeShopeeOffer({ ...node, ...invalid }, search, now), null)
+})
+
+test('assinatura Shopee depende do corpo JSON exato, horário e segredo', async () => {
+  const body = '{"query":"teste"}'
+  const signature = createHash('sha256').update(`123456${body}secret`).digest('hex')
+  assert.equal(await shopeeAuthorization('123', 'secret', body, 456),
+    `SHA256 Credential=123, Timestamp=456, Signature=${signature}`)
+})
+
+test('busca assinada elimina duplicatas e ofertas fora dos critérios', async () => {
+  const offers = await discoverShopee(configured, now, async (url, options) => {
+    assert.equal(url, 'https://open-api.affiliate.shopee.com.br/graphql')
+    assert.match(options.headers.Authorization, /^SHA256 Credential=123,/)
+    return Response.json({ data: { productOfferV2: { nodes: [node, node, { ...node, itemId: 124, commissionRate: 0 }] } } })
+  })
+  assert.equal(offers.length, 1)
+  assert.equal(offers[0].affiliate_url, node.offerLink)
+})
+
+test('modo pausado não consulta nem publica; status público omite segredos', async () => {
+  const env = { ...configured, BOT_ENABLED: 'false', INSTAGRAM_ACCESS_TOKEN: 'sensitive' }
+  const never = async () => { throw new Error('não deveria fazer chamada') }
+  assert.deepEqual(await run(env, now, never), { status: 'pausado' })
+  const result = JSON.stringify(status(env))
+  assert.ok(!result.includes('sensitive') && !result.includes('test-only'))
+  assert.equal(worker.fetch({ method: 'POST', url: 'https://bot.example/health' }, env).status, 404)
+})
+
+test('execução importa rascunhos sem enviar nada ao Instagram', async () => {
+  const calls = []
+  const result = await run(configured, now, async (url, options) => {
+    calls.push(url)
+    if (url.endsWith('graphql')) return Response.json({ data: { productOfferV2: { nodes: [node] } } })
+    if (url.endsWith('kr_bot_expire_offers')) return Response.json(0)
+    assert.ok(url.endsWith('kr_bot_ingest_shopee'))
+    const body = JSON.parse(options.body)
+    assert.equal(body.p_publish, false)
+    assert.equal(body.p_offers.length, 1)
+    return Response.json(1)
+  })
+  assert.deepEqual(result, { expired: 0, shopee: 1 })
+  assert.equal(calls.length, 3)
+})
+
+test('legenda informa comissão, preço e destino no perfil', () => {
+  const caption = instagramCaption({ platform: 'shopee', name: 'Garrafa', price_cents: 3099 })
+  assert.match(caption, /R\$ 30,99/)
+  assert.match(caption, /#publi/)
+  assert.match(caption, /link da bio/)
+})
+
+test('Instagram confirma o perfil antes de reservar a fila', async () => {
+  const env = { ...configured, SHOPEE_APP_ID: '', AUTO_PUBLISH_INSTAGRAM: 'true', INSTAGRAM_VALIDATED: 'true', INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'test-only' }
+  const calls = []
+  const result = await run(env, now, async (url) => {
+    calls.push(url)
+    if (url.endsWith('kr_bot_expire_offers')) return Response.json(0)
+    const parsed = new URL(url)
+    assert.equal(parsed.hostname, 'graph.instagram.com')
+    return Response.json({ id: '123', username: 'outra_conta' })
+  })
+  assert.match(result.instagram, /indisponível/)
+  assert.equal(calls.length, 2)
+})
+
+test('rejeita datas inválidas e identificadores numéricos imprecisos', () => {
+  for (const invalid of [
+    { periodEndTime: 'desconhecido' }, { periodStartTime: -1 },
+    { itemId: Number.MAX_SAFE_INTEGER + 1 }, { periodEndTime: true },
+  ]) assert.equal(normalizeShopeeOffer({ ...node, ...invalid }, search, now), null)
+  assert.ok(normalizeShopeeOffer({ ...node, itemId: '12345678901234567890' }, search, now))
+})
+
+test('flags de publicação não bastam sem validação independente', async () => {
+  const env = { ...configured, AUTO_PUBLISH_SITE: 'true', AUTO_PUBLISH_INSTAGRAM: 'true',
+    INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'test-only' }
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+  let profileChecked = false
+  const result = await run(env, now, async (url, options) => {
+    if (url.endsWith('graphql')) return Response.json({ data: { productOfferV2: { nodes: [node] } } })
+    if (url.endsWith('kr_bot_expire_offers')) return Response.json(0)
+    if (url.endsWith('kr_bot_ingest_shopee')) {
+      assert.equal(JSON.parse(options.body).p_publish, false)
+      return Response.json(1)
+    }
+    assert.equal(options.method, 'GET')
+    assert.equal(new URL(url).hostname, 'graph.instagram.com')
+    profileChecked = true
+    return Response.json({ id: '123', username: 'krachadinhospro' })
+  })
+  assert.ok(profileChecked)
+  assert.equal(result.instagram, 'perfil confirmado; publicação bloqueada')
+})
+
+test('modo pausado prevalece mesmo com todas as permissões configuradas', async () => {
+  const env = { ...configured, BOT_ENABLED: 'false', AUTO_PUBLISH_SITE: 'true',
+    AUTO_PUBLISH_INSTAGRAM: 'true', SHOPEE_VALIDATED: 'true', INSTAGRAM_VALIDATED: 'true' }
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+  assert.deepEqual(await run(env, now, async () => assert.fail('chamada inesperada')), { status: 'pausado' })
+})
+
+test('Instagram recusa ID diferente mesmo com nome de perfil correto', async () => {
+  const env = { ...configured, SHOPEE_APP_ID: '', AUTO_PUBLISH_INSTAGRAM: 'true',
+    INSTAGRAM_VALIDATED: 'true', INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'test-only' }
+  const calls = []
+  const result = await run(env, now, async (url) => {
+    calls.push(url)
+    if (url.endsWith('kr_bot_expire_offers')) return Response.json(0)
+    return Response.json({ id: '456', username: 'krachadinhospro' })
+  })
+  assert.match(result.instagram, /indisponível/)
+  assert.equal(calls.length, 2)
+})
+
+test('configuração versionada mantém todas as permissões desligadas', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const config = JSON.parse(await readFile(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))
+  for (const name of ['BOT_ENABLED', 'AUTO_PUBLISH_SITE', 'AUTO_PUBLISH_INSTAGRAM', 'SHOPEE_VALIDATED', 'INSTAGRAM_VALIDATED']) {
+    assert.equal(config.vars[name], 'false')
+  }
+  assert.deepEqual(config.triggers.crons, ['7,37 * * * *'])
+  assert.equal(config.keep_vars, true)
+})
+
+test('health reconhece a nova chave sem expor credenciais nem ativar o bot', async () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only', BOT_ENABLED: 'false' }
+  const response = worker.fetch({ method: 'GET', url: 'https://bot.example/health' }, env)
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('Cache-Control'), 'no-store')
+  const result = await response.json()
+  assert.equal(result.storageConfigured, true)
+  assert.equal(result.enabled, false)
+  assert.equal(result.siteAutoPublish, false)
+  assert.equal(result.instagramAutoPublish, false)
+  assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
+  assert.deepEqual(await run(env, now, async () => assert.fail('chamada inesperada')), { status: 'pausado' })
+})
+
+test('chave nova tem prioridade e segue somente no cabeçalho apikey', async () => {
+  const env = { ...configured, SHOPEE_APP_ID: '', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
+  const result = await run(env, now, async (url, options) => {
+    assert.equal(url, 'https://test.supabase.co/rest/v1/rpc/kr_bot_expire_offers')
+    assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY)
+    assert.equal(options.headers.Authorization, undefined)
+    return Response.json(0)
+  })
+  assert.deepEqual(result, { expired: 0 })
+})
+
+test('fallback temporário mantém autenticação JWT legada', async () => {
+  const env = { ...configured, SHOPEE_APP_ID: '' }
+  assert.equal(status(env).storageConfigured, true)
+  await run(env, now, async (url, options) => {
+    assert.equal(options.headers.apikey, env.SUPABASE_SERVICE_ROLE_KEY)
+    assert.equal(options.headers.Authorization, `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`)
+    return Response.json(0)
+  })
+})
+
+test('health rejeita chave publicável, configuração incompleta e nome novo inválido', () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co' }
+  assert.equal(status(env).storageConfigured, false)
+  assert.equal(status({ SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }).storageConfigured, false)
+  assert.equal(status({ ...env, SUPABASE_SECRET_KEY: 'sb_publishable_mock' }).storageConfigured, false)
+  assert.equal(status({ ...env, SUPABASE_SECRET_KEY: 'invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-only' }).storageConfigured, false)
+  assert.equal(status({ ...env, SUPABASE_SECRET_KEY: '  ' }).storageConfigured, false)
+})
+
+
+
+test('diagnóstico do catálogo confirma conexão sem alterar dados nem publicar', async () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only', BOT_ENABLED: 'false' }
+  let calls = 0
+  const result = await checkStorage(env, async (url, options) => {
+    calls++
+    assert.equal(url, 'https://test.supabase.co/rest/v1/products?select=id&limit=0')
+    assert.equal(options.method, 'GET')
+    assert.equal(options.body, undefined)
+    assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY)
+    assert.equal(options.headers.Authorization, undefined)
+    assert.equal(options.redirect, 'error')
+    return new Response(null, { status: 200 })
+  })
+  assert.equal(result, 'connected')
+  assert.equal(calls, 1)
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+})
+
+test('diagnóstico diferencia credencial recusada, tabela ausente e falha de rede', async () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
+  for (const [http, expected] of [[401, 'unauthorized'], [403, 'unauthorized'], [404, 'catalog_missing'], [400, 'catalog_incompatible'], [429, 'rate_limited'], [500, 'unavailable']]) {
+    assert.equal(await checkStorage(env, async () => new Response(null, { status: http })), expected)
+  }
+  assert.equal(await checkStorage(env, async () => { throw new Error('segredo não deve aparecer') }), 'request_failed')
+  assert.equal(await checkStorage({}, async () => assert.fail('chamada inesperada')), 'not_configured')
+  assert.equal(await checkStorage({ ...env, SUPABASE_URL: 'https://other.example' }, async () => assert.fail('chamada inesperada')), 'request_failed')
+})
+
+test('diagnóstico não oferece rota quando o robô está ativo', () => {
+  const response = worker.fetch({ method: 'GET', url: 'https://bot.example/health/storage' }, { BOT_ENABLED: 'true' })
+  assert.equal(response.status, 404)
+})
+
+test('Growth gera sete rascunhos educativos datados sem prometer alcance', async () => {
+  const { createGrowthPlan } = await import('./growth.mjs')
+  const plan = createGrowthPlan({ startDate: '2026-12-29' })
+  assert.equal(plan.autoPublish, false)
+  assert.equal(plan.days.length, 7)
+  assert.equal(plan.days[0].date, '2026-12-29')
+  assert.equal(plan.days[6].date, '2027-01-04')
+  assert.equal(plan.analysis.strongestFormat, null)
+  assert.equal(new Set(plan.days.map(x => x.category)).size, 7)
+  for (const item of plan.days) {
+    assert.equal(item.state, 'draft')
+    assert.match(item.disclosure, /comissão/)
+    assert.ok(item.review.length)
+  }
+})
+test('Growth usa dados reais agregados e exige amostra de comparação', async () => {
+  const { summarizeGrowth, createGrowthPlan } = await import('./growth.mjs')
+  const sample = (format, i, saves) => ({ postId: format + i, format, reach: 100, saves, shares: 5, profileVisits: 3, linkClicks: 1 })
+  const metrics = Array.from({ length: 3 }, (_, i) => [sample('carrossel', i, 20), sample('reel', i, 5)]).flat()
+  assert.equal(summarizeGrowth(metrics.slice(0, 1)).strongestFormat, null)
+  assert.equal(summarizeGrowth(metrics).strongestFormat, 'carrossel')
+  assert.equal(createGrowthPlan({ startDate: '2026-12-19', metrics }).days[6].format, 'carrossel')
+  assert.equal(summarizeGrowth([]).formats[0].interactionsPer100Reached, null)
+  assert.throws(() => summarizeGrowth([metrics[0], metrics[0]]))
+  assert.throws(() => summarizeGrowth([{ ...metrics[0], reach: -1 }]))
+  assert.equal(summarizeGrowth([{ ...metrics[0], linkClicks: null }]).formats.find(x => x.format === metrics[0].format).linkClicks, null)
+  assert.throws(() => summarizeGrowth([{ ...metrics[0], linkClicks: -1 }]))
+  assert.throws(() => createGrowthPlan({ startDate: '2026-02-30' }))
+})
+
+test('Insights lê somente conta própria, mídia compatível e métricas inteiras', async () => {
+  const { collectGrowthInsights } = await import('./growth-insights.mjs')
+  const env = { INSTAGRAM_INSIGHTS_ACCESS_TOKEN: 'mock-only', INSTAGRAM_USER_ID: '123', INSTAGRAM_API_VERSION: 'v25.0' }
+  const requests = []
+  const result = await collectGrowthInsights(env, async (url, options) => {
+    const u = new URL(url)
+    requests.push(u.pathname)
+    assert.equal(u.hostname, 'graph.instagram.com')
+    assert.equal(options.method, 'GET')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.headers.Authorization, 'Bearer mock-only')
+    assert.ok(!url.includes('mock-only'))
+    if (u.pathname.endsWith('/123')) return Response.json({ id: '123', username: 'krachadinhospro' })
+    if (u.pathname.endsWith('/media')) return Response.json({ data: [
+      { id: '456', media_type: 'VIDEO', media_product_type: 'REELS', timestamp: '2026-12-10T00:00:00Z' },
+      { id: '789', media_type: 'CAROUSEL_ALBUM', media_product_type: 'FEED', timestamp: '2026-12-10T00:00:00Z' },
+      { id: '999', media_type: 'VIDEO', media_product_type: 'STORY', timestamp: '2026-12-10T00:00:00Z' },
+    ], paging: { next: 'https://other.example/secret' } })
+    if (u.pathname.includes('/456/')) return Response.json({ data: [{ name: 'reach', values: [{value: 100}] }, { name: 'saved', values: [{value: 0}] }, { name: 'shares', values: [{value: 5}] }] })
+    return Response.json({ data: [] })
+  }, now)
+  assert.deepEqual(requests, ['/v25.0/123', '/v25.0/123/media', '/v25.0/456/insights', '/v25.0/789/insights'])
+  assert.deepEqual(result.metrics, [{ postId: '456', format: 'reel', reach: 100, saves: 0, shares: 5, profileVisits: null, linkClicks: null }])
+  assert.equal(result.skipped, 2)
+  assert.equal(result.truncated, true)
+  const { summarizeGrowth } = await import('./growth.mjs')
+  assert.equal(summarizeGrowth(result.metrics).formats[0].linkClicks, null)
+})
+
+test('Insights bloqueia configuração incompleta, conta divergente e erro de transporte', async () => {
+  const { collectGrowthInsights } = await import('./growth-insights.mjs')
+  const env = { INSTAGRAM_INSIGHTS_ACCESS_TOKEN: 'mock-only', INSTAGRAM_USER_ID: '123', INSTAGRAM_API_VERSION: 'v25.0' }
+  await assert.rejects(collectGrowthInsights({}, async () => assert.fail('rede inesperada'), now), /Configuração/)
+  let count = 0
+  await assert.rejects(collectGrowthInsights(env, async () => { count++; return Response.json({ id: '123', username: 'other' }) }, now), /Conta Instagram/)
+  assert.equal(count, 1)
+  await assert.rejects(collectGrowthInsights(env, async () => { throw new Error('mock-only') }, now), /Falha de transporte/)
+  await assert.rejects(collectGrowthInsights(env, async () => new Response(null, {status: 403}), now), /HTTP 403/)
+})
