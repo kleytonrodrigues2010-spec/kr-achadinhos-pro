@@ -10,6 +10,7 @@
     "SUPABASE_URL": "https://askkhthpplwfzvmmsztj.supabase.co",
     "BOT_STORAGE_MODE": "dedicated",
     "BOT_ENABLED": "false",
+    "BOT_VALIDATE_INTEGRATIONS": "false",
     "AUTO_PUBLISH_SITE": "false",
     "SHOPEE_VALIDATED": "false",
     "AUTO_PUBLISH_INSTAGRAM": "false",

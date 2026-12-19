@@ -1,7 +1,7 @@
 /* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
-const REVISION = 'storage-diagnostic-v4'
+const REVISION = 'integration-validation-v1'
 function dedicatedStorage(env) {
   try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
 }
@@ -309,6 +309,7 @@ export function status(env) {
     revision: REVISION,
     storageMode: dedicatedStorage(env) ? 'dedicated' : env.BOT_STORAGE_MODE === 'dedicated' ? 'project_mismatch' : 'legacy_or_unconfigured',
     enabled: enabled(env.BOT_ENABLED),
+    integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
@@ -317,6 +318,33 @@ export function status(env) {
     mercadoLivre: 'cadastro pelo painel',
     tiktokShop: 'aguardando validação de acesso',
   }
+}
+
+// Only the scheduled event can opt into validation; never expose a public trigger.
+export async function validateIntegrations(env, now = Date.now(), fetcher = runtimeFetch) {
+  const config = status(env)
+  if (!config.integrationValidationEnabled || config.storageMode !== 'dedicated') return { status: 'validação desativada' }
+  const results = { status: 'validation_only', storage: await checkStorage(env, fetcher), shopee: 'not_configured', instagram: 'not_configured' }
+  if (results.storage === 'connected') {
+    try {
+      // Empty validated batch: checks RPC authorization but cannot insert rows.
+      results.storageRpc = await database(env, fetcher).rpc('kr_bot_stage_shopee', { p_offers: [] }) === 0 ? 'connected' : 'unexpected_response'
+    } catch { results.storageRpc = 'failed' }
+  }
+  if (config.shopeeConfigured) {
+    try {
+      const offers = await discoverShopee(env, now, fetcher)
+      results.shopee = offers.length ? 'offers_validated' : 'api_connected_no_eligible_offers'
+      results.eligibleOffers = offers.length
+    } catch { results.shopee = 'validation_failed' }
+  }
+  if (config.instagramConfigured) {
+    try {
+      await verifiedInstagram(env, fetcher)
+      results.instagram = 'profile_verified'
+    } catch { results.instagram = 'validation_failed' }
+  }
+  return results
 }
 
 export async function run(env, now = Date.now(), fetcher = runtimeFetch) {
@@ -380,7 +408,7 @@ export default {
     return Response.json(status(env), { headers: { 'Cache-Control': 'no-store' } })
   },
   scheduled(event, env, ctx) {
-    ctx.waitUntil(run(env, event.scheduledTime).then((result) => console.log(JSON.stringify(result))).catch(() => {
+    ctx.waitUntil((status(env).integrationValidationEnabled ? validateIntegrations(env, event.scheduledTime) : run(env, event.scheduledTime)).then((result) => console.log(JSON.stringify(result))).catch(() => {
       console.error('KR BOT: execução interrompida; confira o serviço de banco e a configuração.')
     }))
   },

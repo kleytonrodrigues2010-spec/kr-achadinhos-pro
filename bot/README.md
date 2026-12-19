@@ -73,3 +73,7 @@ A configuração versionada fixa o endereço público do projeto exclusivo e o m
 ### Diagnóstico v4 — compatibilidade Cloudflare
 
 O Worker usa `redirect: manual` para não seguir redirecionamentos e invoca o fetch global no contexto correto. A revisão v4 retorna `unexpected_redirect` se o banco redirecionar a solicitação, sem transmitir a chave ao destino do redirecionamento. A data de compatibilidade fica inalterada. Aguarde `storageConnection: connected` antes de qualquer ativação.
+
+## Validação programada das integrações (sem publicação)
+
+Com o bot **pausado**, configure as credenciais reais nos segredos de execução da Cloudflare somente depois da autorização oficial. A variável `BOT_VALIDATE_INTEGRATIONS` permanece `false` no GitHub. Após configurar as credenciais, pode ser ligada temporariamente no painel para executar no próximo agendamento, mantendo `BOT_ENABLED=false` e todas as permissões de publicação desligadas. Não existe rota pública para disparar essa validação. O cron registra apenas resultados agregados no log: `storage`, `storageRpc` (lote vazio, sem gravar dados), `shopee` (consulta assinada e quantidade de ofertas elegíveis) e `instagram` (somente verifica ID/nome do perfil). A confirmação de perfil não prova permissão de publicar nem acessar Insights. Não grava ofertas, não publica, não altera validações automaticamente. Desabilite a variável após conferir os resultados. A tabela exclusiva foi testada em transação com rollback (inserção, duplicata de ID/link e recusa de vencido); nenhum registro de teste persistiu.

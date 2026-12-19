@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import worker, { discoverShopee, normalizeShopeeOffer, run, shopeeAuthorization, status, instagramCaption, checkStorage } from './worker.mjs'
+import worker, { discoverShopee, normalizeShopeeOffer, run, shopeeAuthorization, status, instagramCaption, checkStorage, validateIntegrations } from './worker.mjs'
 
 const now = Date.parse('2026-12-18T15:07:00Z')
 const search = { keyword: 'garrafa térmica', category: 'academia' }
@@ -148,7 +148,7 @@ test('Instagram recusa ID diferente mesmo com nome de perfil correto', async () 
 test('configuração versionada mantém todas as permissões desligadas', async () => {
   const { readFile } = await import('node:fs/promises')
   const config = JSON.parse(await readFile(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))
-  for (const name of ['BOT_ENABLED', 'AUTO_PUBLISH_SITE', 'AUTO_PUBLISH_INSTAGRAM', 'SHOPEE_VALIDATED', 'INSTAGRAM_VALIDATED']) {
+  for (const name of ['BOT_ENABLED', 'BOT_VALIDATE_INTEGRATIONS', 'AUTO_PUBLISH_SITE', 'AUTO_PUBLISH_INSTAGRAM', 'SHOPEE_VALIDATED', 'INSTAGRAM_VALIDATED']) {
     assert.equal(config.vars[name], 'false')
   }
   assert.deepEqual(config.triggers.crons, ['7,37 * * * *'])
@@ -370,7 +370,7 @@ test('diagnóstico distingue timeout, erro de cabeçalho e normaliza URL sem exp
   assert.equal(await checkStorage(env, async () => { throw new DOMException('timeout', 'TimeoutError') }), 'request_timeout')
   assert.equal(await checkStorage({...env, SUPABASE_SECRET_KEY: 'sb_secret_bad\nkey'}, async () => assert.fail('chamada inesperada')), 'configuration_invalid')
   const result = await worker.fetch({method:'GET',url:'https://bot.example/health'}, env).json()
-  assert.equal(result.revision,'storage-diagnostic-v4')
+  assert.equal(result.revision,'integration-validation-v1')
   assert.equal(result.storageMode,'dedicated')
   assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
 })
@@ -392,7 +392,7 @@ test('rota de saúde utiliza fetch compatível com Workers e não segue redireci
     assert.equal(response.status, 503)
     const result = await response.json()
     assert.equal(result.storageConnection, 'unexpected_redirect')
-    assert.equal(result.revision, 'storage-diagnostic-v4')
+    assert.equal(result.revision, 'integration-validation-v1')
     assert.equal(calls, 1)
     assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
     globalThis.fetch = async function(url, options) {
@@ -404,4 +404,35 @@ test('rota de saúde utiliza fetch compatível com Workers e não segue redireci
     assert.equal(success.status, 200)
     assert.equal((await success.json()).storageConnection, 'connected')
   } finally { globalThis.fetch = original }
+})
+
+
+test('validação programada pausada consulta somente perfil e ofertas, RPC vazio, sem publicar', async () => {
+  const env = { BOT_STORAGE_MODE: 'dedicated', SUPABASE_URL: 'https://askkhthpplwfzvmmsztj.supabase.co',
+    SUPABASE_SECRET_KEY: 'sb_secret_mock_only', BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true',
+    SHOPEE_APP_ID:'mock', SHOPEE_APP_SECRET:'mock', INSTAGRAM_USER_ID:'123', INSTAGRAM_ACCESS_TOKEN:'mock',
+    AUTO_PUBLISH_SITE:'true', AUTO_PUBLISH_INSTAGRAM:'true', SHOPEE_VALIDATED:'true', INSTAGRAM_VALIDATED:'true' }
+  const hits = []
+  const result = await validateIntegrations(env, now, async (url, options) => {
+    const u = new URL(url)
+    hits.push(u.pathname)
+    if (u.pathname.endsWith('/kr_bot_drafts')) { assert.equal(options.method,'GET'); return Response.json([]) }
+    if (u.pathname.endsWith('/kr_bot_stage_shopee')) { assert.deepEqual(JSON.parse(options.body),{p_offers:[]}); return Response.json(0) }
+    if (u.hostname === 'open-api.affiliate.shopee.com.br') return Response.json({data:{productOfferV2:{nodes:[node]}}})
+    assert.equal(u.hostname,'graph.instagram.com'); assert.equal(options.method,'GET'); assert.ok(u.pathname.endsWith('/123'))
+    return Response.json({id:'123',username:'krachadinhospro'})
+  })
+  assert.deepEqual(result,{status:'validation_only',storage:'connected',storageRpc:'connected',shopee:'offers_validated',eligibleOffers:1,instagram:'profile_verified'})
+  assert.deepEqual(hits,['/rest/v1/kr_bot_drafts','/rest/v1/rpc/kr_bot_stage_shopee','/graphql','/v25.0/123'])
+  assert.equal(status(env).siteAutoPublish,false)
+  assert.equal(status(env).instagramAutoPublish,false)
+  assert.deepEqual(await run(env,now,async()=>assert.fail('run não deve chamar API')),{status:'pausado'})
+  assert.equal(worker.fetch({method:'GET',url:'https://bot.example/validate'},env).status,404)
+})
+
+test('validação não roda sem autorização explícita ou no banco incorreto', async () => {
+  const never=async()=>assert.fail('chamada indevida')
+  assert.deepEqual(await validateIntegrations({},now,never),{status:'validação desativada'})
+  assert.deepEqual(await validateIntegrations({...configured,BOT_VALIDATE_INTEGRATIONS:'true'},now,never),{status:'validação desativada'})
+  assert.deepEqual(await validateIntegrations({...configured,BOT_ENABLED:'false',BOT_VALIDATE_INTEGRATIONS:'true'},now,never),{status:'validação desativada'})
 })
