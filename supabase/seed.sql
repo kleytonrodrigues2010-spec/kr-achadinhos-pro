@@ -851,3 +851,41 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Creatina Monohidratada Pura Refil 1Kg Dark Lab (19/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja Dark Lab Oficial. Preço R$ 87,90 no painel. Comissão do painel: extra 25%; Shopee Lives total R$ 27,25 por venda — potencial do painel, NÃO lançada como venda. Foto real principal extraída do og:image do próprio link de afiliado dele (confirmada pelo og:title do anúncio). Item da leva de academia de 19/12/2026 (os demais 9 itens entram em cadastro paralelo).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('creatina-monohidratada-pura-refil-1kg-dark-lab-shopee-907etfjmib', 'Creatina Monohidratada Pura Refil 1Kg Dark Lab', 'academia', 'shopee', 8790, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m6-ms0du9lcp7ut42', 'https://s.shopee.com.br/907etFJmIb', '2026-12-19T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Leva Academia (19/12/2026): 9 produtos da Shopee escolhidos pelo Kleyton da lista de 18 itens de academia (critério extra + baixa concorrência); links de afiliado gerados no painel dele. Comissões do painel (potenciais, NÃO lançadas como venda): (1) Kit Whey One + Creatina + Coqueteleira Dark Lab — extra 25%, Lives total R$ 29,97; (2) Kit Treino Funcional Halteres/Barra/Kettlebell BEST JESSY — sem extra, Lives 5% (R$ 9,99); (3) Kit 20 Itens Treino em Casa CeFEO — extra 15%, Lives total R$ 10,90; (4) Tapete de Yoga NBR Linda casa casa — sem extra, Lives 5% (R$ 3,48); (5) Bola Pilates Suíça 55cm Tudo Barato Brasil_ — extra 5%, Lives total R$ 4,99; (6) Halter Emborrachado (UNIDADE) Pet & Fitness — extra ~6%, Lives total R$ 2,49; (7) Kit Aeróbico Giga Fitness — extra 5%, Lives total R$ 9,79; (8) Kit 11 Extensor + Mini Band Monica Fashion — extra 5%, Lives total R$ 2,80; (9) Top Fitness Suplex Fej Matos.store — extra ~4%, Lives total R$ 2,40. Fotos reais principais extraídas do og:image do próprio link de afiliado de cada produto (19/12/2026). O halter é vendido por UNIDADE — nome no site deixa isso claro. A Creatina 1Kg Dark Lab da mesma lista entrou em insert separado acima.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-whey-one-creatina-coqueteleira-fuse-dark-lab-shopee-6vqjtw3u4e', 'Kit Whey Protein One Refil 900g + Creatina Monohidratada Pura 300g Refil + Coqueteleira Fuse 700ml', 'academia', 'shopee', 9990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lf-mwkhrlic41dv44', 'https://s.shopee.com.br/6VQJtw3U4e', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('kit-treino-funcional-halteres-barra-kettlebell-shopee-a00c4vhify', 'Kit de Treino Funcional 10/15/20kg Halteres Barra Supino Kettlebell Preto', 'academia', 'shopee', 19989, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m6-mqbjb99zxl3763', 'https://s.shopee.com.br/A00C4VhiFy', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('kit-20-itens-treino-em-casa-elasticos-shopee-5vxmiifiay', 'Kit 20 Itens Treino em Casa: Elásticos Extensor + Mini Band + Thera Band + Corda De Pular + Guia de Exercícios', 'academia', 'shopee', 5448, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lt-mlytypzsrzes0e', 'https://s.shopee.com.br/5VXmiIFiAy', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('tapete-yoga-nbr-10mm-bolsa-transporte-shopee-6fjktjb94', 'Tapete de Yoga NBR 10mm 60x180cm Antiderrapante Com Bolsa Transporte', 'academia', 'shopee', 6960, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258b-mwjuc9932ia795', 'https://s.shopee.com.br/6fjk6TjB94', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('bola-pilates-suica-55cm-bomba-shopee-1lidkigcek', 'Bola Pilates Suíça 55cm Antiestouro com Bomba Yoga Gym Ball', 'academia', 'shopee', 4990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lj-mv39snoxkao245', 'https://s.shopee.com.br/1LiDkigcEK', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('halter-emborrachado-ferro-fundido-unidade-shopee-9kkvhuwxk8', 'Halter Emborrachado Ferro Fundido 1kg 2kg 3kg 4kg 5kg (vendido por unidade)', 'academia', 'shopee', 2190, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-ma1yzsqb5jiae9', 'https://s.shopee.com.br/9KkVHUWXk8', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('kit-aerobico-caneleira-halter-colchonete-shopee-8ayxtomdty', 'Kit Aeróbico em Casa Caneleira 1kg Halter 1kg Colchonete Treino Funcional', 'academia', 'shopee', 9790, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820mg-mvc5x9rszj7md6', 'https://s.shopee.com.br/8AYXtOMdty', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('kit-11-extensor-elastico-mini-band-shopee-3lti8imalb', 'Kit 11 Extensor Elastico Treino Em Casa + Kit 5 Mini Band', 'academia', 'shopee', 2795, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rd6l-lvdbfalu620h49', 'https://s.shopee.com.br/3LTI8iMalb', '2026-12-19T00:00:00-03:00', null, null, false, false, true),
+  ('top-academia-sustentacao-fitness-suplex-shopee-akd2tclssus', 'Top academia sustentação top fitness feminino suplex', 'academia', 'shopee', 2599, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m6-mp16w9n4ebyd5a', 'https://s.shopee.com.br/AKd2TcLSuS', '2026-12-19T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

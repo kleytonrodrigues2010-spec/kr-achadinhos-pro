@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(79)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(79)
-    expect(mergeCatalog(seedProducts)).toHaveLength(79)
+    expect(merged).toHaveLength(89)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(89)
+    expect(mergeCatalog(seedProducts)).toHaveLength(89)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 62 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 72 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(62)
+    expect(shopee).toHaveLength(72)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -356,6 +356,59 @@ describe('catálogo Mercado Livre', () => {
     )
     // Nenhuma promoção é demonstrativa: todas têm link real de afiliado.
     expect(deals.every((p) => !p.isDemo && p.affiliateUrl)).toBe(true)
+  })
+  it('tem a Creatina Dark Lab 1Kg com foto real e link gerado no painel dele em 19/12', () => {
+    const creatina = seedProducts.find(
+      (p) =>
+        p.id ===
+        'creatina-monohidratada-pura-refil-1kg-dark-lab-shopee-907etfjmib',
+    )
+    expect(creatina).toBeTruthy()
+    expect(creatina!.platform).toBe('shopee')
+    expect(creatina!.category).toBe('academia')
+    // R$ 87,90 no painel; comissão extra de 25% (potencial, não lançada).
+    expect(creatina!.priceCents).toBe(8790)
+    expect(creatina!.affiliateUrl).toBe('https://s.shopee.com.br/907etFJmIb')
+    // Foto real obtida do og:image do próprio link de afiliado em 19/12.
+    expect(creatina!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem 9 Shopee de academia de 19/12 com link dele, preço do painel e foto real', () => {
+    const LEVA_ACADEMIA_IDS = [
+      'kit-whey-one-creatina-coqueteleira-fuse-dark-lab-shopee-6vqjtw3u4e',
+      'kit-treino-funcional-halteres-barra-kettlebell-shopee-a00c4vhify',
+      'kit-20-itens-treino-em-casa-elasticos-shopee-5vxmiifiay',
+      'tapete-yoga-nbr-10mm-bolsa-transporte-shopee-6fjktjb94',
+      'bola-pilates-suica-55cm-bomba-shopee-1lidkigcek',
+      'halter-emborrachado-ferro-fundido-unidade-shopee-9kkvhuwxk8',
+      'kit-aerobico-caneleira-halter-colchonete-shopee-8ayxtomdty',
+      'kit-11-extensor-elastico-mini-band-shopee-3lti8imalb',
+      'top-academia-sustentacao-fitness-suplex-shopee-akd2tclssus',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_ACADEMIA_IDS.includes(p.id))
+    expect(novos).toHaveLength(9)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    expect(novos.every((p) => p.category === 'academia')).toBe(true)
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      9990, 19989, 5448, 6960, 4990, 2190, 9790, 2795, 2599,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/6VQJtw3U4e',
+      'https://s.shopee.com.br/A00C4VhiFy',
+      'https://s.shopee.com.br/5VXmiIFiAy',
+      'https://s.shopee.com.br/6fjk6TjB94',
+      'https://s.shopee.com.br/1LiDkigcEK',
+      'https://s.shopee.com.br/9KkVHUWXk8',
+      'https://s.shopee.com.br/8AYXtOMdty',
+      'https://s.shopee.com.br/3LTI8iMalb',
+      'https://s.shopee.com.br/AKd2TcLSuS',
+    ])
+    // Foto real obtida do og:image do próprio link de afiliado em 19/12.
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    // O halter é vendido por unidade — o nome deixa isso claro.
+    const halter = novos.find((p) => p.id.includes('halter-emborrachado'))
+    expect(halter!.name).toContain('unidade')
   })
   it('só a lâmpada noturna do TikTok segue sem foto real (capa ilustrativa KR)', () => {
     // Foto dela não é exposta fora do app do TikTok (link direto de produto,
