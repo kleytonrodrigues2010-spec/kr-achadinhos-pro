@@ -234,3 +234,32 @@ test('diagnóstico não oferece rota quando o robô está ativo', () => {
   const response = worker.fetch({ method: 'GET', url: 'https://bot.example/health/storage' }, { BOT_ENABLED: 'true' })
   assert.equal(response.status, 404)
 })
+
+test('Growth gera sete rascunhos educativos datados sem prometer alcance', async () => {
+  const { createGrowthPlan } = await import('./growth.mjs')
+  const plan = createGrowthPlan({ startDate: '2026-12-29' })
+  assert.equal(plan.autoPublish, false)
+  assert.equal(plan.days.length, 7)
+  assert.equal(plan.days[0].date, '2026-12-29')
+  assert.equal(plan.days[6].date, '2027-01-04')
+  assert.equal(plan.analysis.strongestFormat, null)
+  assert.equal(new Set(plan.days.map(x => x.category)).size, 7)
+  for (const item of plan.days) {
+    assert.equal(item.state, 'draft')
+    assert.match(item.disclosure, /comissão/)
+    assert.ok(item.review.length)
+  }
+})
+test('Growth usa dados reais agregados e exige amostra de comparação', async () => {
+  const { summarizeGrowth, createGrowthPlan } = await import('./growth.mjs')
+  const sample = (format, i, saves) => ({ postId: format + i, format, reach: 100, saves, shares: 5, profileVisits: 3, linkClicks: 1 })
+  const metrics = Array.from({ length: 3 }, (_, i) => [sample('carrossel', i, 20), sample('reel', i, 5)]).flat()
+  assert.equal(summarizeGrowth(metrics.slice(0, 1)).strongestFormat, null)
+  assert.equal(summarizeGrowth(metrics).strongestFormat, 'carrossel')
+  assert.equal(createGrowthPlan({ startDate: '2026-12-19', metrics }).days[6].format, 'carrossel')
+  assert.equal(summarizeGrowth([]).formats[0].interactionsPer100Reached, null)
+  assert.throws(() => summarizeGrowth([metrics[0], metrics[0]]))
+  assert.throws(() => summarizeGrowth([{ ...metrics[0], reach: -1 }]))
+  assert.throws(() => summarizeGrowth([{ ...metrics[0], linkClicks: null }]))
+  assert.throws(() => createGrowthPlan({ startDate: '2026-02-30' }))
+})
