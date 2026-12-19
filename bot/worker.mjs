@@ -147,21 +147,42 @@ function database(env, fetcher) {
   const origin = url.origin
   const credential = supabaseCredential(env)
   if (!credential) throw new Error('Credencial do Supabase ausente ou incompatível')
+  const headers = {
+    apikey: credential.key,
+    ...(credential.legacy ? { Authorization: `Bearer ${credential.key}` } : {}),
+  }
   return {
     origin,
+    async checkCatalog() {
+      // HEAD + limit=0: verifica a API e o catálogo sem ler ou alterar registros.
+      const response = await fetcher(`${origin}/rest/v1/products?select=id&limit=0`, {
+        method: 'HEAD', headers, redirect: 'error', signal: AbortSignal.timeout(5000),
+      })
+      if (response.ok) return 'connected'
+      if (response.status === 401 || response.status === 403) return 'unauthorized'
+      if (response.status === 404) return 'catalog_missing'
+      return 'unavailable'
+    },
     async rpc(name, args = {}) {
       // A chave privilegia o código no servidor. Nunca é enviada ao navegador.
       return jsonRequest(`${origin}/rest/v1/rpc/${name}`, {
         method: 'POST',
         headers: {
-          apikey: credential.key,
-          // As chaves sb_secret_ não são JWTs e não devem ser enviadas como Bearer.
-          ...(credential.legacy ? { Authorization: `Bearer ${credential.key}` } : {}),
+          ...headers,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(args),
       }, fetcher)
     },
+  }
+}
+
+export async function checkStorage(env, fetcher = fetch) {
+  if (!status(env).storageConfigured) return 'not_configured'
+  try {
+    return await database(env, fetcher).checkCatalog()
+  } catch {
+    return 'unavailable'
   }
 }
 
@@ -313,6 +334,12 @@ export async function run(env, now = Date.now(), fetcher = fetch) {
 export default {
   fetch(request, env) {
     const url = new URL(request.url)
+    // Diagnóstico temporário, somente durante a preparação, sem chamar o agendador.
+    if (request.method === 'GET' && url.pathname === '/health/storage' && !enabled(env.BOT_ENABLED)) {
+      return checkStorage(env).then(storageConnection => Response.json({
+        ...status(env), storageConnection,
+      }, { status: storageConnection === 'connected' ? 200 : 503, headers: { 'Cache-Control': 'no-store' } }))
+    }
     if (request.method !== 'GET' || url.pathname !== '/health') {
       return new Response('Not found', { status: 404 })
     }
