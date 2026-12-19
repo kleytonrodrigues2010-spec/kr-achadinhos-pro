@@ -153,6 +153,8 @@ test('configuração versionada mantém todas as permissões desligadas', async 
   }
   assert.deepEqual(config.triggers.crons, ['7,37 * * * *'])
   assert.equal(config.keep_vars, true)
+  assert.equal(config.vars.SUPABASE_URL, 'https://askkhthpplwfzvmmsztj.supabase.co')
+  assert.equal(config.vars.BOT_STORAGE_MODE, 'dedicated')
 })
 
 test('health reconhece a nova chave sem expor credenciais nem ativar o bot', async () => {
@@ -227,7 +229,7 @@ test('diagnóstico diferencia credencial recusada, tabela ausente e falha de red
   }
   assert.equal(await checkStorage(env, async () => { throw new Error('segredo não deve aparecer') }), 'request_failed')
   assert.equal(await checkStorage({}, async () => assert.fail('chamada inesperada')), 'not_configured')
-  assert.equal(await checkStorage({ ...env, SUPABASE_URL: 'https://other.example' }, async () => assert.fail('chamada inesperada')), 'request_failed')
+  assert.equal(await checkStorage({ ...env, SUPABASE_URL: 'https://other.example' }, async () => assert.fail('chamada inesperada')), 'configuration_invalid')
 })
 
 test('diagnóstico não oferece rota quando o robô está ativo', () => {
@@ -344,4 +346,31 @@ test('radar isolado só armazena rascunhos e não chama APIs de publicação', a
   assert.deepEqual(result, {shopee:1})
   assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/graphql','/rest/v1/rpc/kr_bot_stage_shopee'])
   assert.deepEqual(await run(env, now, async () => new Response(null,{status:401})), {status:'armazenamento de rascunhos indisponível'})
+})
+
+
+test('ambiente dedicado recusa destino incorreto antes de transmitir chave e bloqueia publicação', async () => {
+  const env = { ...configured, BOT_STORAGE_MODE: 'dedicated', SUPABASE_URL: 'https://other.supabase.co',
+    AUTO_PUBLISH_SITE: 'true', AUTO_PUBLISH_INSTAGRAM: 'true', SHOPEE_VALIDATED: 'true', INSTAGRAM_VALIDATED: 'true' }
+  const never = async () => assert.fail('chamada inesperada')
+  assert.equal(status(env).storageMode, 'project_mismatch')
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+  assert.equal(await checkStorage(env, never), 'configuration_invalid')
+  assert.deepEqual(await run(env, now, never), { status: 'configuração do banco inválida' })
+})
+
+test('diagnóstico distingue timeout, erro de cabeçalho e normaliza URL sem expor valores', async () => {
+  const env = { BOT_STORAGE_MODE: 'dedicated', SUPABASE_URL: ' https://askkhthpplwfzvmmsztj.supabase.co/ ', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
+  assert.equal(await checkStorage(env, async (url, options) => {
+    assert.equal(url, 'https://askkhthpplwfzvmmsztj.supabase.co/rest/v1/kr_bot_drafts?select=id&limit=0')
+    assert.equal(options.headers['User-Agent'], 'KR-Achadinhos-Bot/1.0')
+    return Response.json([])
+  }), 'connected')
+  assert.equal(await checkStorage(env, async () => { throw new DOMException('timeout', 'TimeoutError') }), 'request_timeout')
+  assert.equal(await checkStorage({...env, SUPABASE_SECRET_KEY: 'sb_secret_bad\nkey'}, async () => assert.fail('chamada inesperada')), 'configuration_invalid')
+  const result = await worker.fetch({method:'GET',url:'https://bot.example/health'}, env).json()
+  assert.equal(result.revision,'storage-diagnostic-v3')
+  assert.equal(result.storageMode,'dedicated')
+  assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
 })

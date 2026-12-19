@@ -7,6 +7,8 @@
   "keep_vars": true,
   "triggers": { "crons": ["7,37 * * * *"] },
   "vars": {
+    "SUPABASE_URL": "https://askkhthpplwfzvmmsztj.supabase.co",
+    "BOT_STORAGE_MODE": "dedicated",
     "BOT_ENABLED": "false",
     "AUTO_PUBLISH_SITE": "false",
     "SHOPEE_VALIDATED": "false",

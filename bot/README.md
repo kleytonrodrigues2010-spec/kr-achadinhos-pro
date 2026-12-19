@@ -65,3 +65,7 @@ Na raiz: `node bot/growth-insights.mjs > metricas.json`, depois `node bot/growth
 ## Banco exclusivo: modo rascunho
 
 A URL `https://askkhthpplwfzvmmsztj.supabase.co` seleciona automaticamente o armazenamento isolado. `dedicated-storage.sql` cria a tabela privada `kr_bot_drafts` e a função de ingestão `kr_bot_stage_shopee`; não execute no banco FinanceKR. A tabela tem RLS e o acesso é somente do servidor. Nenhuma oferta é transferida ao catálogo público nem ao Instagram, mesmo se flags forem ligadas. Ofertas expiradas ficam registradas e não podem ser tratadas como válidas; a revisão e importação manual ainda serão desenvolvidas. A rota /health/storage testa a tabela sem ler registros. O modo legado não é usado nesta instalação. Valide primeiro a conexão real e a API Shopee, mantendo todas as flags false.
+
+### Diagnóstico de conexão v3
+
+A configuração versionada fixa o endereço público do projeto exclusivo e o modo `dedicated`, impedindo que uma URL de outro projeto receba a credencial. O segredo `SUPABASE_SECRET_KEY` continua exclusivamente na Cloudflare, não no repositório. `GET /health/storage` durante a pausa inclui a revisão `storage-diagnostic-v3`, o modo de armazenamento e um estado: `connected`, `not_configured`, `configuration_invalid`, `request_timeout`, `request_failed`, `unauthorized`, `catalog_missing`, `catalog_incompatible`, `rate_limited` ou `unavailable`. Não retorna os valores de configuração ou mensagens internas. Nunca habilite o agendamento nem publicações apenas por visualizar a revisão; confirme primeiro `connected`.

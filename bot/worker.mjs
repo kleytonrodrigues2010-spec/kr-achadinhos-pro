@@ -1,6 +1,7 @@
 /* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
+const REVISION = 'storage-diagnostic-v3'
 function dedicatedStorage(env) {
   try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
 }
@@ -144,15 +145,19 @@ function supabaseCredential(env) {
 }
 
 function database(env, fetcher) {
-  const url = new URL(env.SUPABASE_URL)
+  const url = new URL(String(env.SUPABASE_URL).trim())
   if (!allowedHttps(url.href, ['supabase.co']) || url.pathname !== '/' || url.search || url.hash) {
     throw new Error('URL do Supabase inválida')
   }
   const origin = url.origin
+  if (env.BOT_STORAGE_MODE === 'dedicated' && origin !== DEDICATED_DB) {
+    throw new Error('Projeto Supabase incompatível')
+  }
   const credential = supabaseCredential(env)
-  if (!credential) throw new Error('Credencial do Supabase ausente ou incompatível')
+  if (!credential || !/^[A-Za-z0-9._-]+$/.test(credential.key)) throw new Error('Credencial do Supabase ausente ou incompatível')
   const headers = {
     apikey: credential.key,
+    'User-Agent': 'KR-Achadinhos-Bot/1.0',
     ...(credential.legacy ? { Authorization: `Bearer ${credential.key}` } : {}),
   }
   return {
@@ -187,10 +192,12 @@ function database(env, fetcher) {
 
 export async function checkStorage(env, fetcher = fetch) {
   if (!status(env).storageConfigured) return 'not_configured'
+  let db
+  try { db = database(env, fetcher) } catch { return 'configuration_invalid' }
   try {
-    return await database(env, fetcher).checkCatalog()
-  } catch {
-    return 'request_failed'
+    return await db.checkCatalog()
+  } catch (error) {
+    return ['AbortError', 'TimeoutError'].includes(error?.name) ? 'request_timeout' : 'request_failed'
   }
 }
 
@@ -295,12 +302,14 @@ async function publishInstagram(env, db, fetcher, now) {
 export function status(env) {
   return {
     bot: 'KR Achadinhos BOT PRO',
+    revision: REVISION,
+    storageMode: dedicatedStorage(env) ? 'dedicated' : env.BOT_STORAGE_MODE === 'dedicated' ? 'project_mismatch' : 'legacy_or_unconfigured',
     enabled: enabled(env.BOT_ENABLED),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
-    siteAutoPublish: !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
-    instagramAutoPublish: !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
+    siteAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
+    instagramAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
     mercadoLivre: 'cadastro pelo painel',
     tiktokShop: 'aguardando validação de acesso',
   }
@@ -310,7 +319,8 @@ export async function run(env, now = Date.now(), fetcher = fetch) {
   const config = status(env)
   if (!config.enabled) return { status: 'pausado' }
   if (!config.storageConfigured) return { status: 'configuração do banco pendente' }
-  const db = database(env, fetcher)
+  let db
+  try { db = database(env, fetcher) } catch { return { status: 'configuração do banco inválida' } }
   const results = {}
   if (dedicatedStorage(env)) {
     // O banco isolado só recebe rascunhos; nenhuma ação no catálogo ou Instagram.
