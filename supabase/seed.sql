@@ -804,3 +804,19 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Carregador Veicular 87.5W com LED Turbo Hmaston (19/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja DROP1987. Preço a partir de R$ 29,99 (versões com cabo R$ 36,90), nota 4,8 e 13 vendidos na página. Comissão do painel: extra 5% + Shopee — Lives total R$ 3,00 por venda; social R$ 2,40; Vídeo R$ 1,95. Comissão é
+-- potencial do painel — NÃO lançada como venda. Foto real principal confirmada na página do produto.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('carregador-veicular-87-5w-led-turbo-hmaston-shopee-40iyqr6rdr', 'Carregador Veicular 87.5W com LED Turbo 2 Entradas USB e Tipo-C Carregamento Rápido Hmaston', 'automotivo', 'shopee', 2999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l7-mwppjmbb43y863', 'https://s.shopee.com.br/40iyqr6RDR', '2026-12-19T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(76)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(76)
-    expect(mergeCatalog(seedProducts)).toHaveLength(76)
+    expect(merged).toHaveLength(77)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(77)
+    expect(mergeCatalog(seedProducts)).toHaveLength(77)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 60 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 61 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(60)
+    expect(shopee).toHaveLength(61)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -290,5 +290,17 @@ describe('catálogo Mercado Livre', () => {
     expect(garrafa!.priceCents).toBe(13300)
     expect(garrafa!.affiliateUrl).toBe('https://s.shopee.com.br/5LELiHOzZu')
     expect(garrafa!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem o Carregador Veicular Hmaston 87.5W com foto real e link enviado pelo Kleyton em 19/12', () => {
+    const carregador = seedProducts.find(
+      (p) =>
+        p.id === 'carregador-veicular-87-5w-led-turbo-hmaston-shopee-40iyqr6rdr',
+    )
+    expect(carregador).toBeTruthy()
+    expect(carregador!.platform).toBe('shopee')
+    expect(carregador!.category).toBe('automotivo')
+    expect(carregador!.priceCents).toBe(2999)
+    expect(carregador!.affiliateUrl).toBe('https://s.shopee.com.br/40iyqr6RDR')
+    expect(carregador!.imageUrl).toContain('img.susercontent.com')
   })
 })
