@@ -154,13 +154,16 @@ function database(env, fetcher) {
   return {
     origin,
     async checkCatalog() {
-      // HEAD + limit=0: verifica a API e o catálogo sem ler ou alterar registros.
+      // GET com limit=0 verifica a API sem retornar registros nem gravar dados.
+      // Distingue falhas de rede de respostas do gateway sem expor detalhes.
       const response = await fetcher(`${origin}/rest/v1/products?select=id&limit=0`, {
-        method: 'HEAD', headers, redirect: 'error', signal: AbortSignal.timeout(5000),
+        method: 'GET', headers, redirect: 'error', signal: AbortSignal.timeout(10000),
       })
       if (response.ok) return 'connected'
       if (response.status === 401 || response.status === 403) return 'unauthorized'
       if (response.status === 404) return 'catalog_missing'
+      if (response.status === 400) return 'catalog_incompatible'
+      if (response.status === 429) return 'rate_limited'
       return 'unavailable'
     },
     async rpc(name, args = {}) {
@@ -182,7 +185,7 @@ export async function checkStorage(env, fetcher = fetch) {
   try {
     return await database(env, fetcher).checkCatalog()
   } catch {
-    return 'unavailable'
+    return 'request_failed'
   }
 }
 
