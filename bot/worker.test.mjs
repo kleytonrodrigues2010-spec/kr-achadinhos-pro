@@ -260,6 +260,47 @@ test('Growth usa dados reais agregados e exige amostra de comparação', async (
   assert.equal(summarizeGrowth([]).formats[0].interactionsPer100Reached, null)
   assert.throws(() => summarizeGrowth([metrics[0], metrics[0]]))
   assert.throws(() => summarizeGrowth([{ ...metrics[0], reach: -1 }]))
-  assert.throws(() => summarizeGrowth([{ ...metrics[0], linkClicks: null }]))
+  assert.equal(summarizeGrowth([{ ...metrics[0], linkClicks: null }]).formats.find(x => x.format === metrics[0].format).linkClicks, null)
+  assert.throws(() => summarizeGrowth([{ ...metrics[0], linkClicks: -1 }]))
   assert.throws(() => createGrowthPlan({ startDate: '2026-02-30' }))
+})
+
+test('Insights lê somente conta própria, mídia compatível e métricas inteiras', async () => {
+  const { collectGrowthInsights } = await import('./growth-insights.mjs')
+  const env = { INSTAGRAM_INSIGHTS_ACCESS_TOKEN: 'mock-only', INSTAGRAM_USER_ID: '123', INSTAGRAM_API_VERSION: 'v25.0' }
+  const requests = []
+  const result = await collectGrowthInsights(env, async (url, options) => {
+    const u = new URL(url)
+    requests.push(u.pathname)
+    assert.equal(u.hostname, 'graph.instagram.com')
+    assert.equal(options.method, 'GET')
+    assert.equal(options.redirect, 'error')
+    assert.equal(options.headers.Authorization, 'Bearer mock-only')
+    assert.ok(!url.includes('mock-only'))
+    if (u.pathname.endsWith('/123')) return Response.json({ id: '123', username: 'krachadinhospro' })
+    if (u.pathname.endsWith('/media')) return Response.json({ data: [
+      { id: '456', media_type: 'VIDEO', media_product_type: 'REELS', timestamp: '2026-12-10T00:00:00Z' },
+      { id: '789', media_type: 'CAROUSEL_ALBUM', media_product_type: 'FEED', timestamp: '2026-12-10T00:00:00Z' },
+      { id: '999', media_type: 'VIDEO', media_product_type: 'STORY', timestamp: '2026-12-10T00:00:00Z' },
+    ], paging: { next: 'https://other.example/secret' } })
+    if (u.pathname.includes('/456/')) return Response.json({ data: [{ name: 'reach', values: [{value: 100}] }, { name: 'saved', values: [{value: 0}] }, { name: 'shares', values: [{value: 5}] }] })
+    return Response.json({ data: [] })
+  }, now)
+  assert.deepEqual(requests, ['/v25.0/123', '/v25.0/123/media', '/v25.0/456/insights', '/v25.0/789/insights'])
+  assert.deepEqual(result.metrics, [{ postId: '456', format: 'reel', reach: 100, saves: 0, shares: 5, profileVisits: null, linkClicks: null }])
+  assert.equal(result.skipped, 2)
+  assert.equal(result.truncated, true)
+  const { summarizeGrowth } = await import('./growth.mjs')
+  assert.equal(summarizeGrowth(result.metrics).formats[0].linkClicks, null)
+})
+
+test('Insights bloqueia configuração incompleta, conta divergente e erro de transporte', async () => {
+  const { collectGrowthInsights } = await import('./growth-insights.mjs')
+  const env = { INSTAGRAM_INSIGHTS_ACCESS_TOKEN: 'mock-only', INSTAGRAM_USER_ID: '123', INSTAGRAM_API_VERSION: 'v25.0' }
+  await assert.rejects(collectGrowthInsights({}, async () => assert.fail('rede inesperada'), now), /Configuração/)
+  let count = 0
+  await assert.rejects(collectGrowthInsights(env, async () => { count++; return Response.json({ id: '123', username: 'other' }) }, now), /Conta Instagram/)
+  assert.equal(count, 1)
+  await assert.rejects(collectGrowthInsights(env, async () => { throw new Error('mock-only') }, now), /Falha de transporte/)
+  await assert.rejects(collectGrowthInsights(env, async () => new Response(null, {status: 403}), now), /HTTP 403/)
 })
