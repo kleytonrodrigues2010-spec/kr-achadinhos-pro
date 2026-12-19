@@ -12,7 +12,10 @@ import type { Product } from '@/lib/types'
  * produtos de maior desconto verificado do catálogo. No mesmo dia entraram
  * 9 produtos de academia da Shopee escolhidos pelo Kleyton da lista de 18
  * (links gerados no painel de afiliados dele; comissões só nos comentários
- * do seed.sql, como potenciais do painel).
+ * do seed.sql, como potenciais do painel). Em 19/12/2026 entrou também o
+ * Organizador de Carro Banco Traseiro (Shopee, loja LAIKA SHOP, link dele),
+ * nas Promoções do Dia: R$ 42,99 (faixa até R$ 52,99 por variação), preço
+ * original R$ 89,99 confirmado no anúncio (-52%).
  */
 export const seedProducts: Product[] = [
   {
@@ -1792,6 +1795,46 @@ export const seedProducts: Product[] = [
     compareGroup: null,
     featured: false,
     dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-19T00:00:00-03:00',
+  },
+  {
+    id: 'organizador-carro-banco-traseiro-multifuncional-shopee-6l6ulaci80',
+    name: 'Organizador de Carro Banco Traseiro Multifuncional Porta Objetos Suporte Celular Gancho pendurável',
+    category: 'automotivo',
+    platform: 'shopee',
+    priceCents: 4299,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820m5-msg9i104nshz2d',
+    affiliateUrl: 'https://s.shopee.com.br/6L6uLACi80',
+    affiliateLinkCreatedAt: '2026-12-19T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: true,
+    isDemo: false,
+    updatedAt: '2026-12-19T00:00:00-03:00',
+  },
+  {
+    id: 'kit-sacos-de-lixo-lavanda-perfumado-34x38-shopee-4llpy6zlyr',
+    name: 'Kit Sacos de Lixo Lavanda Perfumado 34x38cm — Neutraliza Odor, Pia e Banheiro',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 2400,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8262d-ml0odm1dhon840',
+    affiliateUrl: 'https://s.shopee.com.br/4LLpy6Zlyr',
+    affiliateLinkCreatedAt: '2026-12-19T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: true,
     isDemo: false,
     updatedAt: '2026-12-19T00:00:00-03:00',
   },

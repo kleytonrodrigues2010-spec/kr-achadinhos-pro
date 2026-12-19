@@ -889,3 +889,33 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Organizador de Carro Banco Traseiro (19/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja LAIKA SHOP. Preço R$ 42,99 (faixa de R$ 42,99 a R$ 52,99 por variação); preço original R$ 89,99 confirmado no anúncio/painel, desconto de 52% — entra nas Promoções do Dia. Nota 4,6 e 81 vendas na página. Comissão do painel: sem extra; Shopee Lives 5% (R$ 2,15), social 3% (R$ 1,29), Vídeo 1,5% (R$ 0,64) sobre R$ 42,99 — potencial do painel, NÃO lançada como venda. Foto real principal confirmada na página do produto. Produto do vídeo de organizador de carro (público: motoristas de aplicativo).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('organizador-carro-banco-traseiro-multifuncional-shopee-6l6ulaci80', 'Organizador de Carro Banco Traseiro Multifuncional Porta Objetos Suporte Celular Gancho pendurável', 'automotivo', 'shopee', 4299, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m5-msg9i104nshz2d', 'https://s.shopee.com.br/6L6uLACi80', '2026-12-19T00:00:00-03:00', null, null, false, true, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+
+-- Kit Sacos de Lixo Lavanda Perfumado 34x38cm (19/12/2026): link de afiliado gerado no painel do Kleyton, produto da loja aspasshop. Preço a partir de R$ 24,00 (2 rolos); preço original R$ 32,00 confirmado no anúncio, desconto de 25% — entra nas Promoções do Dia. Nota 4,9, 13.499 avaliações e +30 mil vendidos na página. Comissão do painel: sem extra; Shopee Lives 5% (R$ 1,20), social 3% (R$ 0,72), Vídeo 1,5% (R$ 0,36) sobre R$ 24,00 — potencial do painel, NÃO lançada como venda. Foto real principal confirmada na página do produto. Produto do carrossel, Story e Reels de 19/12/2026.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-sacos-de-lixo-lavanda-perfumado-34x38-shopee-4llpy6zlyr', 'Kit Sacos de Lixo Lavanda Perfumado 34x38cm — Neutraliza Odor, Pia e Banheiro', 'casa', 'shopee', 2400, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8262d-ml0odm1dhon840', 'https://s.shopee.com.br/4LLpy6Zlyr', '2026-12-19T00:00:00-03:00', null, null, false, true, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

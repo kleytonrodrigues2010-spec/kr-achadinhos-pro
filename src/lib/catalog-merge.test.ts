@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(89)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(89)
-    expect(mergeCatalog(seedProducts)).toHaveLength(89)
+    expect(merged).toHaveLength(91)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(91)
+    expect(mergeCatalog(seedProducts)).toHaveLength(91)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 72 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 74 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(72)
+    expect(shopee).toHaveLength(74)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -340,7 +340,7 @@ describe('catálogo Mercado Livre', () => {
     expect(travesseiro!.affiliateUrl).toBe('https://s.shopee.com.br/4qI5rU6jSs')
     expect(travesseiro!.imageUrl).toContain('img.susercontent.com')
   })
-  it('tem 8 produtos nas Promoções do Dia de 19/12 (maiores descontos verificados + obrigatórios)', () => {
+  it('tem 10 produtos nas Promoções do Dia de 19/12 (maiores descontos verificados + obrigatórios)', () => {
     const deals = seedProducts.filter((p) => p.dealOfDay)
     expect(deals.map((p) => p.id).sort()).toEqual(
       [
@@ -350,12 +350,45 @@ describe('catálogo Mercado Livre', () => {
         'cortina-led-fada-300-leds-usb',
         'fone-ouvido-sem-fio-bluetooth-pop-up',
         'kit-carregador-usb-c-140w-shopee-8vbnjdsevi',
+        'kit-sacos-de-lixo-lavanda-perfumado-34x38-shopee-4llpy6zlyr',
+        'organizador-carro-banco-traseiro-multifuncional-shopee-6l6ulaci80',
         'travesseiro-ortopedico-borboleta-cervical-shopee-4qi5ru6jss',
         'ventilador-mesa-electrolux-40cm-6-pas-efd40-mt2tv',
       ].sort(),
     )
     // Nenhuma promoção é demonstrativa: todas têm link real de afiliado.
     expect(deals.every((p) => !p.isDemo && p.affiliateUrl)).toBe(true)
+  })
+  it('tem o Organizador de Carro Banco Traseiro com foto real e link gerado no painel dele em 19/12', () => {
+    const organizador = seedProducts.find(
+      (p) =>
+        p.id ===
+        'organizador-carro-banco-traseiro-multifuncional-shopee-6l6ulaci80',
+    )
+    expect(organizador).toBeTruthy()
+    expect(organizador!.platform).toBe('shopee')
+    expect(organizador!.category).toBe('automotivo')
+    // R$ 42,99 (faixa até R$ 52,99 por variação); original R$ 89,99 (-52%),
+    // por isso entra nas Promoções do Dia. Loja LAIKA SHOP, nota 4,6.
+    expect(organizador!.priceCents).toBe(4299)
+    expect(organizador!.dealOfDay).toBe(true)
+    expect(organizador!.affiliateUrl).toBe('https://s.shopee.com.br/6L6uLACi80')
+    expect(organizador!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem o Kit Sacos de Lixo Lavanda com foto real e link gerado no painel dele em 19/12', () => {
+    const sacos = seedProducts.find(
+      (p) =>
+        p.id === 'kit-sacos-de-lixo-lavanda-perfumado-34x38-shopee-4llpy6zlyr',
+    )
+    expect(sacos).toBeTruthy()
+    expect(sacos!.platform).toBe('shopee')
+    expect(sacos!.category).toBe('casa')
+    // R$ 24,00 (2 rolos); original R$ 32,00 (-25%), por isso entra nas
+    // Promoções do Dia. Loja aspasshop, nota 4,9, +30 mil vendidos.
+    expect(sacos!.priceCents).toBe(2400)
+    expect(sacos!.dealOfDay).toBe(true)
+    expect(sacos!.affiliateUrl).toBe('https://s.shopee.com.br/4LLpy6Zlyr')
+    expect(sacos!.imageUrl).toContain('img.susercontent.com')
   })
   it('tem a Creatina Dark Lab 1Kg com foto real e link gerado no painel dele em 19/12', () => {
     const creatina = seedProducts.find(
