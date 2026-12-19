@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import worker, { discoverShopee, normalizeShopeeOffer, run, shopeeAuthorization, status, instagramCaption } from './worker.mjs'
+import worker, { discoverShopee, normalizeShopeeOffer, run, shopeeAuthorization, status, instagramCaption, checkStorage } from './worker.mjs'
 
 const now = Date.parse('2026-12-18T15:07:00Z')
 const search = { keyword: 'garrafa térmica', category: 'academia' }
@@ -199,3 +199,38 @@ test('health rejeita chave publicável, configuração incompleta e nome novo in
   assert.equal(status({ ...env, SUPABASE_SECRET_KEY: '  ' }).storageConfigured, false)
 })
 
+
+
+test('diagnóstico do catálogo confirma conexão sem alterar dados nem publicar', async () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only', BOT_ENABLED: 'false' }
+  let calls = 0
+  const result = await checkStorage(env, async (url, options) => {
+    calls++
+    assert.equal(url, 'https://test.supabase.co/rest/v1/products?select=id&limit=0')
+    assert.equal(options.method, 'HEAD')
+    assert.equal(options.body, undefined)
+    assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY)
+    assert.equal(options.headers.Authorization, undefined)
+    assert.equal(options.redirect, 'error')
+    return new Response(null, { status: 200 })
+  })
+  assert.equal(result, 'connected')
+  assert.equal(calls, 1)
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+})
+
+test('diagnóstico diferencia credencial recusada, tabela ausente e falha de rede', async () => {
+  const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
+  for (const [http, expected] of [[401, 'unauthorized'], [403, 'unauthorized'], [404, 'catalog_missing'], [500, 'unavailable']]) {
+    assert.equal(await checkStorage(env, async () => new Response(null, { status: http })), expected)
+  }
+  assert.equal(await checkStorage(env, async () => { throw new Error('segredo não deve aparecer') }), 'unavailable')
+  assert.equal(await checkStorage({}, async () => assert.fail('chamada inesperada')), 'not_configured')
+  assert.equal(await checkStorage({ ...env, SUPABASE_URL: 'https://other.example' }, async () => assert.fail('chamada inesperada')), 'unavailable')
+})
+
+test('diagnóstico não oferece rota quando o robô está ativo', () => {
+  const response = worker.fetch({ method: 'GET', url: 'https://bot.example/health/storage' }, { BOT_ENABLED: 'true' })
+  assert.equal(response.status, 404)
+})
