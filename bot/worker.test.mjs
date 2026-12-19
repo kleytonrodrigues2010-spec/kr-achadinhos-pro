@@ -304,3 +304,44 @@ test('Insights bloqueia configuração incompleta, conta divergente e erro de tr
   await assert.rejects(collectGrowthInsights(env, async () => { throw new Error('mock-only') }, now), /Falha de transporte/)
   await assert.rejects(collectGrowthInsights(env, async () => new Response(null, {status: 403}), now), /HTTP 403/)
 })
+
+test('banco isolado usa tabela de rascunhos e bloqueia ambas as publicações', async () => {
+  const env = { SUPABASE_URL: 'https://askkhthpplwfzvmmsztj.supabase.co/', SUPABASE_SECRET_KEY: 'sb_secret_mock_only',
+    BOT_ENABLED: 'true', AUTO_PUBLISH_SITE: 'true', SHOPEE_VALIDATED: 'true', AUTO_PUBLISH_INSTAGRAM: 'true', INSTAGRAM_VALIDATED: 'true',
+    INSTAGRAM_USER_ID: '123', INSTAGRAM_ACCESS_TOKEN: 'mock-only' }
+  assert.equal(status(env).siteAutoPublish, false)
+  assert.equal(status(env).instagramAutoPublish, false)
+  let calls = 0
+  const fetcher = async (url, options) => {
+    calls++
+    assert.equal(url, 'https://askkhthpplwfzvmmsztj.supabase.co/rest/v1/kr_bot_drafts?select=id&limit=0')
+    assert.equal(options.method, 'GET')
+    return Response.json([])
+  }
+  assert.equal(await checkStorage(env, fetcher), 'connected')
+  assert.deepEqual(await run(env, now, fetcher), { status: 'Shopee aguardando credenciais' })
+  assert.equal(calls, 2)
+})
+
+test('radar isolado só armazena rascunhos e não chama APIs de publicação', async () => {
+  const env = { SUPABASE_URL: 'https://askkhthpplwfzvmmsztj.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only',
+    BOT_ENABLED:'true', SHOPEE_APP_ID:'mock', SHOPEE_APP_SECRET:'mock', AUTO_PUBLISH_SITE:'true', SHOPEE_VALIDATED:'true',
+    AUTO_PUBLISH_INSTAGRAM:'true', INSTAGRAM_VALIDATED:'true', INSTAGRAM_USER_ID:'123', INSTAGRAM_ACCESS_TOKEN:'mock' }
+  const paths = []
+  const result = await run(env, now, async (url, options) => {
+    const u = new URL(url)
+    paths.push(u.pathname)
+    if (u.pathname.endsWith('/kr_bot_drafts')) return Response.json([])
+    if (u.hostname === 'open-api.affiliate.shopee.com.br') return Response.json({data:{productOfferV2:{nodes:[node]}}})
+    if (u.pathname.endsWith('/kr_bot_stage_shopee')) {
+      const body = JSON.parse(options.body)
+      assert.equal(body.p_offers.length, 1)
+      assert.equal(body.p_publish, undefined)
+      return Response.json(1)
+    }
+    assert.fail('chamada inesperada')
+  })
+  assert.deepEqual(result, {shopee:1})
+  assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/graphql','/rest/v1/rpc/kr_bot_stage_shopee'])
+  assert.deepEqual(await run(env, now, async () => new Response(null,{status:401})), {status:'armazenamento de rascunhos indisponível'})
+})
