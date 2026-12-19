@@ -11,7 +11,9 @@ const TOPICS = [
   ['automotivo', 'Como verificar se um acessório é compatível com seu veículo', 'Confira modelo, especificação e instruções do fabricante.'],
   ['economia', 'Como decidir se uma promoção vale a pena', 'Compare preço final com frete e confira se a compra é necessária.'],
 ]
-const METRICS = ['reach', 'saves', 'shares', 'profileVisits', 'linkClicks']
+const METRICS = ['reach', 'saves', 'shares']
+const OPTIONAL_METRICS = ['profileVisits', 'linkClicks']
+const validMetric = value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000
 const DISCLOSURE = 'Se houver link de afiliado, posso receber comissão pela compra. Preços e disponibilidade podem mudar.'
 const MAX_POSTS = 500
 
@@ -29,15 +31,17 @@ export function summarizeGrowth(records = []) {
   for (const record of records) {
     if (!record || typeof record.postId !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(record.postId)
       || !FORMATS.includes(record.format) || seen.has(record.postId)) throw new Error('Registro inválido ou publicação duplicada.')
-    if (METRICS.some(key => !Number.isSafeInteger(record[key]) || record[key] < 0 || record[key] > 100_000_000)) throw new Error('Métricas precisam ser inteiros não negativos e completos.')
+    if (METRICS.some(key => !validMetric(record[key])) || OPTIONAL_METRICS.some(key => record[key] != null && !validMetric(record[key]))) throw new Error('Métricas precisam ser inteiros não negativos e completos.')
     seen.add(record.postId)
     const result = byFormat[record.format]
     result.posts++
     for (const key of METRICS) result[key] += record[key]
+    for (const key of OPTIONAL_METRICS) result[key] = result[key] === null || record[key] == null ? null : result[key] + record[key]
   }
   const formats = FORMATS.map(format => {
     const result = byFormat[format]
     return { format, ...result,
+      ...(result.posts === 0 ? { profileVisits: null, linkClicks: null } : {}),
       interactionsPer100Reached: result.reach ? Math.round((result.saves + result.shares) / result.reach * 10000) / 100 : null,
       sufficientSample: result.posts >= 3 && result.reach >= 300,
     }
