@@ -207,7 +207,7 @@ test('diagnóstico do catálogo confirma conexão sem alterar dados nem publicar
   const result = await checkStorage(env, async (url, options) => {
     calls++
     assert.equal(url, 'https://test.supabase.co/rest/v1/products?select=id&limit=0')
-    assert.equal(options.method, 'HEAD')
+    assert.equal(options.method, 'GET')
     assert.equal(options.body, undefined)
     assert.equal(options.headers.apikey, env.SUPABASE_SECRET_KEY)
     assert.equal(options.headers.Authorization, undefined)
@@ -222,12 +222,12 @@ test('diagnóstico do catálogo confirma conexão sem alterar dados nem publicar
 
 test('diagnóstico diferencia credencial recusada, tabela ausente e falha de rede', async () => {
   const env = { SUPABASE_URL: 'https://test.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_mock_only' }
-  for (const [http, expected] of [[401, 'unauthorized'], [403, 'unauthorized'], [404, 'catalog_missing'], [500, 'unavailable']]) {
+  for (const [http, expected] of [[401, 'unauthorized'], [403, 'unauthorized'], [404, 'catalog_missing'], [400, 'catalog_incompatible'], [429, 'rate_limited'], [500, 'unavailable']]) {
     assert.equal(await checkStorage(env, async () => new Response(null, { status: http })), expected)
   }
-  assert.equal(await checkStorage(env, async () => { throw new Error('segredo não deve aparecer') }), 'unavailable')
+  assert.equal(await checkStorage(env, async () => { throw new Error('segredo não deve aparecer') }), 'request_failed')
   assert.equal(await checkStorage({}, async () => assert.fail('chamada inesperada')), 'not_configured')
-  assert.equal(await checkStorage({ ...env, SUPABASE_URL: 'https://other.example' }, async () => assert.fail('chamada inesperada')), 'unavailable')
+  assert.equal(await checkStorage({ ...env, SUPABASE_URL: 'https://other.example' }, async () => assert.fail('chamada inesperada')), 'request_failed')
 })
 
 test('diagnóstico não oferece rota quando o robô está ativo', () => {
