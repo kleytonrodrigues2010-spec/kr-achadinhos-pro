@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(77)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(77)
-    expect(mergeCatalog(seedProducts)).toHaveLength(77)
+    expect(merged).toHaveLength(78)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(78)
+    expect(mergeCatalog(seedProducts)).toHaveLength(78)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -308,6 +308,24 @@ describe('catálogo Mercado Livre', () => {
     expect(carregador!.priceCents).toBe(2999)
     expect(carregador!.affiliateUrl).toBe('https://s.shopee.com.br/40iyqr6RDR')
     expect(carregador!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('tem o Ventilador de Mesa Electrolux EFD40 do TikTok Shop com foto real e link compartilhado pelo Kleyton em 19/12', () => {
+    const ventilador = seedProducts.find(
+      (p) => p.id === 'ventilador-mesa-electrolux-40cm-6-pas-efd40-mt2tv',
+    )
+    expect(ventilador).toBeTruthy()
+    expect(ventilador!.platform).toBe('tiktok-shop')
+    expect(ventilador!.category).toBe('casa')
+    expect(ventilador!.priceCents).toBe(29990)
+    expect(ventilador!.affiliateUrl).toBe(
+      'https://vt.tiktok.com/ZS9aac6J6H457-Mt2tV/',
+    )
+    // Foto real extraída do og:image do link de compartilhamento (ibyteimg).
+    expect(ventilador!.imageUrl).toContain('ibyteimg.com')
+    // É outro produto: não confundir com o ventilador de teto já cadastrado.
+    expect(ventilador!.id).not.toBe('ventilador-teto-luz-controle-remoto-ovqiv')
+    const tiktok = seedProducts.filter((p) => p.platform === 'tiktok-shop')
+    expect(tiktok).toHaveLength(10)
   })
   it('só a lâmpada noturna do TikTok segue sem foto real (capa ilustrativa KR)', () => {
     // Foto dela não é exposta fora do app do TikTok (link direto de produto,

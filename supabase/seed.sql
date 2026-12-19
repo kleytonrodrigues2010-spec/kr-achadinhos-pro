@@ -820,3 +820,18 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Ventilador de Mesa Electrolux EFD40 (19/12/2026): link de compartilhamento do TikTok Shop enviado pelo Kleyton (conta @kleyton.rodrigues61), produto da Loja Electrolux (oficial). Preço R$ 299,90 com frete grátis na página, nota 4,8 (32 avaliações) e 521 vendidos; 127V ou 220V. Comissão NÃO exibida no painel — fica "a confirmar", nada lançado como venda. Foto real principal extraída do og:image do próprio link de compartilhamento (CDN ibyteimg, sem parâmetros de assinatura). Link do TikTok Shop vence em 100 dias: 29/03/2027. Produto diferente do ventilador de teto já cadastrado (esse é de mesa).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('ventilador-mesa-electrolux-40cm-6-pas-efd40-mt2tv', 'Ventilador de Mesa Electrolux 40cm 6 Pás Efficient DuoForce Air+ Cinza (EFD40)', 'casa', 'tiktok-shop', 29990, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/eb60a0a5447c4d099d0050f13441ca52~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS9aac6J6H457-Mt2tV/', '2026-12-19T00:00:00-03:00', '2027-03-29T00:00:00-03:00', null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
