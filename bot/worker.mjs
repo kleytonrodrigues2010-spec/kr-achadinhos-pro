@@ -1,5 +1,9 @@
 /* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
+const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
+function dedicatedStorage(env) {
+  try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
+}
 const DISCOVERY_INTERVAL = 30 * 60 * 1000
 const MAX_OFFER_AGE = 12 * 60 * 60 * 1000
 const SEARCHES = [
@@ -156,7 +160,8 @@ function database(env, fetcher) {
     async checkCatalog() {
       // GET com limit=0 verifica a API sem retornar registros nem gravar dados.
       // Distingue falhas de rede de respostas do gateway sem expor detalhes.
-      const response = await fetcher(`${origin}/rest/v1/products?select=id&limit=0`, {
+      const table = dedicatedStorage(env) ? 'kr_bot_drafts' : 'products'
+      const response = await fetcher(`${origin}/rest/v1/${table}?select=id&limit=0`, {
         method: 'GET', headers, redirect: 'error', signal: AbortSignal.timeout(10000),
       })
       if (response.ok) return 'connected'
@@ -294,8 +299,8 @@ export function status(env) {
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
-    siteAutoPublish: enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
-    instagramAutoPublish: enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
+    siteAutoPublish: !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
+    instagramAutoPublish: !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
     mercadoLivre: 'cadastro pelo painel',
     tiktokShop: 'aguardando validação de acesso',
   }
@@ -307,6 +312,18 @@ export async function run(env, now = Date.now(), fetcher = fetch) {
   if (!config.storageConfigured) return { status: 'configuração do banco pendente' }
   const db = database(env, fetcher)
   const results = {}
+  if (dedicatedStorage(env)) {
+    // O banco isolado só recebe rascunhos; nenhuma ação no catálogo ou Instagram.
+    if (await db.checkCatalog() !== 'connected') return { status: 'armazenamento de rascunhos indisponível' }
+    if (!config.shopeeConfigured) return { status: 'Shopee aguardando credenciais' }
+    try {
+      const offers = await discoverShopee(env, now, fetcher)
+      results.shopee = await db.rpc('kr_bot_stage_shopee', { p_offers: offers })
+    } catch {
+      results.shopee = 'falha na descoberta ou armazenamento de rascunhos'
+    }
+    return results
+  }
   // A limpeza não depende das APIs das lojas: ofertas antigas são ocultadas.
   results.expired = await db.rpc('kr_bot_expire_offers')
   if (config.shopeeConfigured) {
