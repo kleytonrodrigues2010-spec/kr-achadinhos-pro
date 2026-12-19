@@ -10,12 +10,12 @@ insert into public.products
 values
   ('smart-luminaria-led-sensor-movimento', 'Smart Luminária Inteligente Ultra LED com sensor de movimento', 'casa', 'shopee', 1900, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m6fjgetxxgds39', 'https://s.shopee.com.br/6fjQ79dhOH', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
   ('lampada-noturna-led-sensor-usb', 'Lâmpada noturna LED com sensor de movimento sem fio USB recarregável', 'casa', 'tiktok-shop', 8900, '', '[]'::jsonb, '[]'::jsonb, null, 'https://www.tiktok.com/view/product/1735033729310623656', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
-  ('kit-esmaltes-mais-vendidos-risque', 'Kit Esmaltes Mais Vendidos Risqué', 'beleza', 'tiktok-shop', 3190, '', '[]'::jsonb, '[]'::jsonb, null, 'https://vt.tiktok.com/ZS95WhdL42t7T-9As2b/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
-  ('perfumes-brand-collection-25ml', 'Perfumes Brand Collection 25 ml', 'beleza', 'tiktok-shop', 5512, '', '[]'::jsonb, '[]'::jsonb, null, 'https://vt.tiktok.com/ZS95Wh8sUKaSD-nkWnc/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
-  ('kit-decant-os-mais-vendidos', 'KIT DECANT - OS MAIS VENDIDOS', 'beleza', 'tiktok-shop', 10000, '', '[]'::jsonb, '[]'::jsonb, null, 'https://vt.tiktok.com/ZS95WhYP5cL4n-ZoGHG/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
-  ('camiseta-cantor-belo-meme', 'Camiseta Cantor Belo Meme', 'moda', 'tiktok-shop', 3299, '', '[]'::jsonb, '[]'::jsonb, null, 'https://vt.tiktok.com/ZS95Whk8KQ3PB-ePH7z/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
+  ('kit-esmaltes-mais-vendidos-risque', 'Kit Esmaltes Mais Vendidos Risqué', 'beleza', 'tiktok-shop', 3190, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/1a2ce61b55c947b481a824f9bd7495fe~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95WhdL42t7T-9As2b/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
+  ('perfumes-brand-collection-25ml', 'Perfumes Brand Collection 25 ml', 'beleza', 'tiktok-shop', 5512, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/92baee5acda7419b818ca155368b0915~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95Wh8sUKaSD-nkWnc/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
+  ('kit-decant-os-mais-vendidos', 'KIT DECANT - OS MAIS VENDIDOS', 'beleza', 'tiktok-shop', 10000, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/6e5486f5e30844ee941bb5ccacede15f~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95WhYP5cL4n-ZoGHG/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
+  ('camiseta-cantor-belo-meme', 'Camiseta Cantor Belo Meme', 'moda', 'tiktok-shop', 3299, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/9a7c0d1c76f5408185815bb7f1c8e2fb~tplv-aphluv4xwc-resize-jpeg:800:800.jpeg', 'https://vt.tiktok.com/ZS95Whk8KQ3PB-ePH7z/', '2026-12-10T00:00:00-03:00', '2027-03-20T00:00:00-03:00', null, false, false, true),
   ('parafusadeira-furadeira-25v-nakasaki', 'Parafusadeira Furadeira 25V Nakasaki Kit com Maleta', 'ferramentas', 'shopee', 9120, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m5-mv3iib53t4owb4', 'https://s.shopee.com.br/8AYKfdoAy5', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
-  ('tamanco-feminino-flatform-gigil', 'Tamanco Feminino Flatform GiGiL', 'moda', 'shopee', 7132, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/BW39Mm8eM', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
+  ('tamanco-feminino-flatform-gigil', 'Tamanco Feminino Flatform GiGiL', 'moda', 'shopee', 7132, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mdm5eeq08fcp4b', 'https://s.shopee.com.br/BW39Mm8eM', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
   ('cortina-led-fada-300-leds-usb', 'Cortina de LED Fada 300 LEDs 3m x 3m USB', 'casa', 'shopee', 2690, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lt-mrgksh5fvchz8d', 'https://s.shopee.com.br/907Rg5BBvQ', '2026-12-10T00:00:00-03:00', null, null, false, false, true),
   ('fone-ouvido-sem-fio-bluetooth-pop-up', 'Fone de Ouvido Sem Fio Bluetooth Pop-Up', 'tecnologia', 'shopee', 4289, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rfgq-m4f5wr636fsz75', 'https://s.shopee.com.br/6VQ6htsC9m', '2026-12-10T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
@@ -69,8 +69,8 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('macaquinho-shopee-9pgfwqkteo', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9pgfWQkteO', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
-  ('macaquinho-shopee-8po8kdih3w', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/8po8KdIh3w', '2026-12-15T00:00:00-03:00', null, null, false, false, true)
+  ('macaquinho-shopee-9pgfwqkteo', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lv-mth2f7uwg3yb35', 'https://s.shopee.com.br/9pgfWQkteO', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
+  ('macaquinho-shopee-8po8kdih3w', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m8-mvubvkbb8hz784', 'https://s.shopee.com.br/8po8KdIh3w', '2026-12-15T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -86,9 +86,9 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('macaquinho-shopee-50bpld0vvf', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/50bPld0vvF', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
-  ('macaquinho-shopee-9fnfkfqq2v', 'Macaquinho', 'moda', 'shopee', 3990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9fNFKFQq2v', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
-  ('kit-shorts-shopee-6vqdytbc3h', 'Kit Shorts', 'moda', 'shopee', 5689, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/6VQDYTbc3H', '2026-12-15T00:00:00-03:00', null, null, false, false, true)
+  ('macaquinho-shopee-50bpld0vvf', 'Macaquinho', 'moda', 'shopee', 4890, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lu-msct6nyc2ghwe4', 'https://s.shopee.com.br/50bPld0vvF', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
+  ('macaquinho-shopee-9fnfkfqq2v', 'Macaquinho', 'moda', 'shopee', 3990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m5-mv6i0f8ydfy9a9', 'https://s.shopee.com.br/9fNFKFQq2v', '2026-12-15T00:00:00-03:00', null, null, false, false, true),
+  ('kit-shorts-shopee-6vqdytbc3h', 'Kit Shorts', 'moda', 'shopee', 5689, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mfeu2yv3lz4759', 'https://s.shopee.com.br/6VQDYTbc3H', '2026-12-15T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -105,16 +105,16 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('lencol-400-fios-shopee-9v3sykwh8h', 'Jogo de Lençol 400 Fios', 'casa', 'shopee', 3498, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9V3syKwH8h', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('lencol-400-fios-shopee-9v3sykwh8h', 'Jogo de Lençol 400 Fios', 'casa', 'shopee', 3498, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lo-mqs1qd5ozoqqe5', 'https://s.shopee.com.br/9V3syKwH8h', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
   ('percarbonato-calisul-1kg-shopee-6fjhbanroy', 'Percarbonato CaliSul 1kg', 'casa', 'shopee', 2899, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lf-mtpd95oj8lxc3a', 'https://s.shopee.com.br/6fjhbANROY', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
-  ('kit-elseve-oleo-extraordinario-shopee-1bol37cjad', 'Kit Elseve Óleo Extraordinário', 'beleza', 'shopee', 8999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1BOl37CJAD', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
-  ('fita-nanogel-5m-shopee-2qwz2ditin', 'Fita NanoGel 5m', 'casa', 'shopee', 1999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/2qWz2DitIN', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
-  ('power-bank-magnetico-basike-10000mah-shopee-3ltfdb02ra', 'Power Bank Magnético Basike 10000mAh', 'tecnologia', 'shopee', 16900, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3LTFdBO2Ra', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
-  ('potes-hermeticos-vidro-640ml-shopee-4fyddfvpoc', 'Potes Herméticos de Vidro 640ml', 'cozinha', 'shopee', 6866, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4fydDfvPOc', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('kit-elseve-oleo-extraordinario-shopee-1bol37cjad', 'Kit Elseve Óleo Extraordinário', 'beleza', 'shopee', 8999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-lum2wtj3saxxd3', 'https://s.shopee.com.br/1BOl37CJAD', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('fita-nanogel-5m-shopee-2qwz2ditin', 'Fita NanoGel 5m', 'casa', 'shopee', 1999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820mg-mudzudhl6g3mf8', 'https://s.shopee.com.br/2qWz2DitIN', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('power-bank-magnetico-basike-10000mah-shopee-3ltfdb02ra', 'Power Bank Magnético Basike 10000mAh', 'tecnologia', 'shopee', 16900, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820la-mmi929jlyio0eb', 'https://s.shopee.com.br/3LTFdBO2Ra', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('potes-hermeticos-vidro-640ml-shopee-4fyddfvpoc', 'Potes Herméticos de Vidro 640ml', 'cozinha', 'shopee', 6866, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m9-mpnr0pvir2m8ab', 'https://s.shopee.com.br/4fydDfvPOc', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
   ('escova-secadora-britania-bec07r-shopee-907cnh02hh', 'Escova Secadora Britânia BEC07R', 'beleza', 'shopee', 17800, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-ly2l2mrpjuky4b', 'https://s.shopee.com.br/907cNh02hH', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
-  ('escova-limpeza-eletrica-9em1-shopee-4llmpackq9', 'Escova de Limpeza Elétrica 9 em 1', 'casa', 'shopee', 6999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4LLmpACKq9', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
-  ('garrafa-termica-inox-1l-soprano-shopee-9pgjnnbigv', 'Garrafa Térmica Inox 1L Soprano', 'cozinha', 'shopee', 7990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9pgjNNbIgV', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
-  ('omeleteira-eletrica-dupla-agratto-shopee-115krcpiir', 'Omeleteira Elétrica Dupla Agratto', 'cozinha', 'shopee', 11372, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/115KrCpIiR', '2026-12-17T00:00:00-03:00', null, null, false, false, true)
+  ('escova-limpeza-eletrica-9em1-shopee-4llmpackq9', 'Escova de Limpeza Elétrica 9 em 1', 'casa', 'shopee', 6999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81z1k-me0xflsmfpc077', 'https://s.shopee.com.br/4LLmpACKq9', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('garrafa-termica-inox-1l-soprano-shopee-9pgjnnbigv', 'Garrafa Térmica Inox 1L Soprano', 'cozinha', 'shopee', 7990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lq-mswtj8osaxhg53', 'https://s.shopee.com.br/9pgjNNbIgV', '2026-12-17T00:00:00-03:00', null, null, false, false, true),
+  ('omeleteira-eletrica-dupla-agratto-shopee-115krcpiir', 'Omeleteira Elétrica Dupla Agratto', 'cozinha', 'shopee', 11372, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m4-mogtcqydzq4j8c', 'https://s.shopee.com.br/115KrCpIiR', '2026-12-17T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -169,9 +169,9 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('kit-pente-escova-reta-jacare-shopee-akd0tcvmgd', 'Kit 240, 180, 150 ou 120 Pente Escova Reta Jacaré, Ideal Para Revenda, Cabeleireiro', 'beleza', 'shopee', 19990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/AKd0tCvmGd', '2026-12-18T00:00:00-03:00', null, null, false, false, true),
-  ('body-splash-sweet-reign-golden-grace-shopee-4qi4l6yieh', 'Body Splash Sweet Reign – Golden & Grace - Body Splash Feminino - 200ML', 'beleza', 'shopee', 4990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4qI4L6yiEH', '2026-12-18T00:00:00-03:00', null, null, false, false, true),
-  ('kit-30-porta-escova-de-dente-portatil-shopee-5qabwxcplg', 'Kit 30 Porta Escova de Dente Portátil – Capa Plástica Higiênica para Escovas, Viagens e Academia', 'beleza', 'shopee', 2790, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5qAbWxcplg', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('kit-pente-escova-reta-jacare-shopee-akd0tcvmgd', 'Kit 240, 180, 150 ou 120 Pente Escova Reta Jacaré, Ideal Para Revenda, Cabeleireiro', 'beleza', 'shopee', 19990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l5-mnybr7qssvsy0e', 'https://s.shopee.com.br/AKd0tCvmGd', '2026-12-18T00:00:00-03:00', null, null, false, false, true),
+  ('body-splash-sweet-reign-golden-grace-shopee-4qi4l6yieh', 'Body Splash Sweet Reign – Golden & Grace - Body Splash Feminino - 200ML', 'beleza', 'shopee', 4990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l5-msj00psbaneu91', 'https://s.shopee.com.br/4qI4L6yiEH', '2026-12-18T00:00:00-03:00', null, null, false, false, true),
+  ('kit-30-porta-escova-de-dente-portatil-shopee-5qabwxcplg', 'Kit 30 Porta Escova de Dente Portátil – Capa Plástica Higiênica para Escovas, Viagens e Academia', 'beleza', 'shopee', 2790, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820li-mo4d5u7g8wsi5a', 'https://s.shopee.com.br/5qAbWxcplg', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -192,7 +192,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r', 'O Boticário Clash Extreme Desodorante Colônia 100ml', 'beleza', 'shopee', 17248, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/8fUnUOeK4R', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('boticario-clash-extreme-desodorante-colonia-100ml-shopee-8funuoek4r', 'O Boticário Clash Extreme Desodorante Colônia 100ml', 'beleza', 'shopee', 17248, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-825b3-munzpwr9t7gk1b', 'https://s.shopee.com.br/8fUnUOeK4R', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -215,7 +215,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg', 'Conjunto Ferramentas De Aperto Chaves Alicates Pressão Grifo Martelo', 'ferramentas', 'shopee', 9099, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/W95lUBSQg', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg', 'Conjunto Ferramentas De Aperto Chaves Alicates Pressão Grifo Martelo', 'ferramentas', 'shopee', 9099, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m3-mtjzuu6szdoi63', 'https://s.shopee.com.br/W95lUBSQg', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -380,7 +380,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('bauleto-roncar-top-case-56l-aluminio-shopee-4fyemdxend', 'Bauleto Traseiro Moto Alumínio Roncar Top Case 56 Litros Universal', 'automotivo', 'shopee', 172000, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4fyemDXEnd', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('bauleto-roncar-top-case-56l-aluminio-shopee-4fyemdxend', 'Bauleto Traseiro Moto Alumínio Roncar Top Case 56 Litros Universal', 'automotivo', 'shopee', 172000, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m2sc6fqxjwgj21', 'https://s.shopee.com.br/4fyemDXEnd', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -398,7 +398,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('bau-aluminio-motos-45l-branco-aft-shopee-1cpdekghq', 'Baú Universal de Alumínio para Motos 45 Litros Removível Honda Yamaha BMW Kawasaki Branco', 'automotivo', 'shopee', 160983, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1CpDekGhq', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('bau-aluminio-motos-45l-branco-aft-shopee-1cpdekghq', 'Baú Universal de Alumínio para Motos 45 Litros Removível Honda Yamaha BMW Kawasaki Branco', 'automotivo', 'shopee', 160983, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820mg-ms4hw50qwsucf5', 'https://s.shopee.com.br/1CpDekGhq', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -416,7 +416,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('bau-aluminio-motos-45l-preto-aft-shopee-5frby5sd6z', 'Baú Bauleto de Alumínio para Motos 45 Litros Honda Yamaha BMW Kawasaki Preto', 'automotivo', 'shopee', 160519, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5frBy5SD6z', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('bau-aluminio-motos-45l-preto-aft-shopee-5frby5sd6z', 'Baú Bauleto de Alumínio para Motos 45 Litros Honda Yamaha BMW Kawasaki Preto', 'automotivo', 'shopee', 160519, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l6-ms5p6voq87wn56', 'https://s.shopee.com.br/5frBy5SD6z', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -434,7 +434,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('bau-gp-tech-aluminio-polido-65l-shopee-9kkukqebyk', 'Baú Moto GP Tech Traseiro Alumínio Polido 65 Litros Universal', 'automotivo', 'shopee', 129900, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/9KkUKqEByk', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('bau-gp-tech-aluminio-polido-65l-shopee-9kkukqebyk', 'Baú Moto GP Tech Traseiro Alumínio Polido 65 Litros Universal', 'automotivo', 'shopee', 129900, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-81zu7-mmueiq18xzwg06', 'https://s.shopee.com.br/9KkUKqEByk', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -452,7 +452,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('bau-gp-tech-aluminio-preto-65l-shopee-1bombqnpmu', 'Baú Moto GP Tech Traseiro Alumínio Preto 65 Litros Universal', 'automotivo', 'shopee', 119900, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1BOmbqnPmU', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('bau-gp-tech-aluminio-preto-65l-shopee-1bombqnpmu', 'Baú Moto GP Tech Traseiro Alumínio Preto 65 Litros Universal', 'automotivo', 'shopee', 119900, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8260j-mkxx7rry9o1z17', 'https://s.shopee.com.br/1BOmbqnPmU', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -470,7 +470,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('bau-gp-tech-aluminio-45l-shopee-7fcgloocgm', 'Baú Moto GP Tech Traseiro Alumínio 45 Litros Universal', 'automotivo', 'shopee', 114999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7fcGLoOCGm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('bau-gp-tech-aluminio-45l-shopee-7fcgloocgm', 'Baú Moto GP Tech Traseiro Alumínio 45 Litros Universal', 'automotivo', 'shopee', 114999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-81zu3-mmktoj3q6f41e3', 'https://s.shopee.com.br/7fcGLoOCGm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -488,7 +488,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('bau-gp-tech-aluminio-polido-45l-shopee-lpfcm2uw6', 'Baú Moto GP Tech Traseiro Alumínio Polido 45 Litros Universal', 'automotivo', 'shopee', 99990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/LpfcM2Uw6', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('bau-gp-tech-aluminio-polido-45l-shopee-lpfcm2uw6', 'Baú Moto GP Tech Traseiro Alumínio Polido 45 Litros Universal', 'automotivo', 'shopee', 99990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-825zl-mky8mjeiwdty15', 'https://s.shopee.com.br/LpfcM2Uw6', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -506,7 +506,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('aro-roda-par-cg-125-titan-rolamento-shopee-1gl3cp1pwm', 'Aro Roda (Par) Moto CG 125 Today Titan 95/99 + Kit Rolamento', 'automotivo', 'shopee', 58399, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/1gL3Cp1pWm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('aro-roda-par-cg-125-titan-rolamento-shopee-1gl3cp1pwm', 'Aro Roda (Par) Moto CG 125 Today Titan 95/99 + Kit Rolamento', 'automotivo', 'shopee', 58399, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m0uk9rul54zle3', 'https://s.shopee.com.br/1gL3Cp1pWm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -524,7 +524,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('fone-bluetooth-microfone-capacete-moto-shopee-5lelza9svz', 'Fone de Ouvido Bluetooth com Microfone para Capacete de Moto', 'automotivo', 'shopee', 55200, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5LELZa9SvZ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('fone-bluetooth-microfone-capacete-moto-shopee-5lelza9svz', 'Fone de Ouvido Bluetooth com Microfone para Capacete de Moto', 'automotivo', 'shopee', 55200, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m4yo241urr7paf', 'https://s.shopee.com.br/5LELZa9SvZ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -542,7 +542,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('capacete-ebf-opium-attack-feminino-shopee-3g67axsxtt', 'Capacete Moto Feminino EBF Opium Attack Preto Cinza', 'automotivo', 'shopee', 34990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3g67aXSXLt', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('capacete-ebf-opium-attack-feminino-shopee-3g67axsxtt', 'Capacete Moto Feminino EBF Opium Attack Preto Cinza', 'automotivo', 'shopee', 34990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-820mh-mnlfnr8wd2x1f2', 'https://s.shopee.com.br/3g67aXSXLt', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -559,7 +559,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('tenis-vizzano-feminino-casual-shopee-auwrkvoiir', 'Tênis Vizzano Feminino Casual', 'moda', 'shopee', 18990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/AUwRkVOiIR', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('tenis-vizzano-feminino-casual-shopee-auwrkvoiir', 'Tênis Vizzano Feminino Casual', 'moda', 'shopee', 18990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-lw8pz49owjat8b', 'https://s.shopee.com.br/AUwRkVOiIR', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -576,7 +576,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('vestido-3-marias-longo-cinto-shopee-3qpxohnhio', 'Vestido 3 Marias Longo c/ Cinto', 'moda', 'shopee', 10500, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3qPXoHnHiO', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('vestido-3-marias-longo-cinto-shopee-3qpxohnhio', 'Vestido 3 Marias Longo c/ Cinto', 'moda', 'shopee', 10500, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7reos-m1x3xtva5buwda', 'https://s.shopee.com.br/3qPXoHnHiO', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -593,7 +593,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('tenis-modare-sneaker-feminino-conforto-shopee-2qx0cqiiaj', 'Tênis Modare Sneaker Feminino Conforto', 'moda', 'shopee', 16454, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/2qX0cQIIaJ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('tenis-modare-sneaker-feminino-conforto-shopee-2qx0cqiiaj', 'Tênis Modare Sneaker Feminino Conforto', 'moda', 'shopee', 16454, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820m9-mn5xile7b01u62', 'https://s.shopee.com.br/2qX0cQIIaJ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -610,7 +610,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('vestido-ombro-unico-shopee-3qpxoj8ojn', 'Vestido Ombro Único', 'moda', 'shopee', 13700, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3qPXoJ8oJn', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('vestido-ombro-unico-shopee-3qpxoj8ojn', 'Vestido Ombro Único', 'moda', 'shopee', 13700, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rff4-m966dtr3awmf92', 'https://s.shopee.com.br/3qPXoJ8oJn', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -627,7 +627,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('combo-2-vestidos-femininos-shopee-6vqizdkayt', 'Combo 2 Vestidos Femininos', 'moda', 'shopee', 15000, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/6VQIzDKaYt', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('combo-2-vestidos-femininos-shopee-6vqizdkayt', 'Combo 2 Vestidos Femininos', 'moda', 'shopee', 15000, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mflgicczwef955', 'https://s.shopee.com.br/6VQIzDKaYt', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -644,7 +644,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('vestido-longo-florido-babado-shopee-7viqb1zeix', 'Vestido Longo Florido Babado', 'moda', 'shopee', 9315, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7VIqB1zeix', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('vestido-longo-florido-babado-shopee-7viqb1zeix', 'Vestido Longo Florido Babado', 'moda', 'shopee', 9315, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m29kz6mt0sp2a6', 'https://s.shopee.com.br/7VIqB1zeix', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -661,7 +661,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('kit-2-vestidos-midi-manga-princesa-shopee-20xtcvpoli', 'Kit 2 Vestidos Midi Manga Princesa', 'moda', 'shopee', 11960, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/20xtcvpOLI', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('kit-2-vestidos-midi-manga-princesa-shopee-20xtcvpoli', 'Kit 2 Vestidos Midi Manga Princesa', 'moda', 'shopee', 11960, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m7mmwbtsphuc45', 'https://s.shopee.com.br/20xtcvpOLI', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -678,7 +678,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('tenis-ranclafe-eco-09-nexus-masculino-shopee-2vuadtd0gm', 'Tênis Ranclafe Eco 09 Nexus Masculino', 'moda', 'shopee', 18999, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/2VuADtD0gm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('tenis-ranclafe-eco-09-nexus-masculino-shopee-2vuadtd0gm', 'Tênis Ranclafe Eco 09 Nexus Masculino', 'moda', 'shopee', 18999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lo-mqxmm3xu1urrb3', 'https://s.shopee.com.br/2VuADtD0gm', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -695,7 +695,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('tenis-ranclafe-eco-11-orbit-masculino-shopee-aajblyjqsm', 'Tênis Ranclafe Eco 11 Orbit Masculino', 'moda', 'shopee', 18990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/AAJbLyJQSM', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('tenis-ranclafe-eco-11-orbit-masculino-shopee-aajblyjqsm', 'Tênis Ranclafe Eco 11 Orbit Masculino', 'moda', 'shopee', 18990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lw-mqxmm3xuaa6fc6', 'https://s.shopee.com.br/AAJbLyJQSM', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -712,7 +712,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('camiseta-boston-estampada-algodao-shopee-50bvcvkk6n', 'Camiseta Boston Estampada Algodão', 'moda', 'shopee', 8990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/50bVCVkk6N', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('camiseta-boston-estampada-algodao-shopee-50bvcvkk6n', 'Camiseta Boston Estampada Algodão', 'moda', 'shopee', 8990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m7yc37hbias10d', 'https://s.shopee.com.br/50bVCVkk6N', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -729,7 +729,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('camiseta-masculina-coqueiros-algodao-shopee-7afzmwguwq', 'Camiseta Masculina Coqueiros Algodão', 'moda', 'shopee', 8990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7AfzmWgUwQ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('camiseta-masculina-coqueiros-algodao-shopee-7afzmwguwq', 'Camiseta Masculina Coqueiros Algodão', 'moda', 'shopee', 8990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m7ydx8ej0hzl10', 'https://s.shopee.com.br/7AfzmWgUwQ', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -746,7 +746,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('kit-regata-bermuda-tactel-masculino-shopee-4vfebclmca', 'Kit Regata + Bermuda Tactel Masculino', 'moda', 'shopee', 7992, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/4VfEbcLmcA', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('kit-regata-bermuda-tactel-masculino-shopee-4vfebclmca', 'Kit Regata + Bermuda Tactel Masculino', 'moda', 'shopee', 7992, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81zuo-mko2dvtf15ab4b', 'https://s.shopee.com.br/4VfEbcLmcA', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -763,7 +763,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('camiseta-paris-torre-listras-algodao-shopee-5qacc37y5y', 'Camiseta Paris Torre Listras Algodão', 'moda', 'shopee', 7990, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/5qAcC37y5y', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('camiseta-paris-torre-listras-algodao-shopee-5qacc37y5y', 'Camiseta Paris Torre Listras Algodão', 'moda', 'shopee', 7990, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mbzuxxxbx7s746', 'https://s.shopee.com.br/5qAcC37y5y', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,
@@ -780,7 +780,7 @@ insert into public.products
    image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
    compare_group, featured, deal_of_day, published)
 values
-  ('tenis-9060-masculino-casual-esportivo-shopee-7pvgzhilgs', 'Tênis 9060 Masculino Casual Esportivo', 'moda', 'shopee', 7890, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/7pvgZhIlGS', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
+  ('tenis-9060-masculino-casual-esportivo-shopee-7pvgzhilgs', 'Tênis 9060 Masculino Casual Esportivo', 'moda', 'shopee', 7890, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258b-muummtlpyfica0', 'https://s.shopee.com.br/7pvgZhIlGS', '2026-12-18T00:00:00-03:00', null, null, false, false, true)
 on conflict (id) do update set
   name = excluded.name, category = excluded.category, platform = excluded.platform,
   price_cents = excluded.price_cents, image_url = excluded.image_url,

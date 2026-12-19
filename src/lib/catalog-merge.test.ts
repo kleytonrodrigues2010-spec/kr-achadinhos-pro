@@ -110,11 +110,11 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/9pgjNNbIgV',
       'https://s.shopee.com.br/115KrCpIiR',
     ])
-    // Foto real só onde confirmada (percarbonato e escova Britânia); demais usam capa ilustrativa KR.
+    // Foto real de todos desde 19/12 (og:image do próprio link de afiliado).
     const comFoto = novos.filter((p) =>
       p.imageUrl?.includes('img.susercontent.com'),
     )
-    expect(comFoto).toHaveLength(2)
+    expect(comFoto).toHaveLength(10)
   })
   it('tem o Sofá Cama Flowin de ticket alto com foto e link de 17/12', () => {
     const sofa = seedProducts.find(
@@ -126,7 +126,7 @@ describe('catálogo Mercado Livre', () => {
     expect(sofa!.affiliateUrl).toBe('https://s.shopee.com.br/5frAQ39TzL')
     expect(sofa!.imageUrl).toContain('img.susercontent.com')
   })
-  it('tem 3 Shopee de comissão extra de 18/12 com link e preço do painel, sem foto real', () => {
+  it('tem 3 Shopee de comissão extra de 18/12 com link e preço do painel, com foto real', () => {
     const novos = seedProducts.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-18') &&
@@ -147,10 +147,12 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/4qI4L6yiEH',
       'https://s.shopee.com.br/5qAbWxcplg',
     ])
-    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
-    expect(novos.every((p) => p.imageUrl === null)).toBe(true)
+    // Foto real obtida do og:image do próprio link de afiliado em 19/12.
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
   })
-  it('tem o Boticário Clash Extreme com link enviado pelo Kleyton em 18/12, sem foto real', () => {
+  it('tem o Boticário Clash Extreme com link enviado pelo Kleyton em 18/12, com foto real', () => {
     const boticario = seedProducts.find(
       (p) =>
         p.id ===
@@ -161,10 +163,10 @@ describe('catálogo Mercado Livre', () => {
     expect(boticario!.category).toBe('beleza')
     expect(boticario!.priceCents).toBe(17248)
     expect(boticario!.affiliateUrl).toBe('https://s.shopee.com.br/8fUnUOeK4R')
-    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
-    expect(boticario!.imageUrl).toBeNull()
+    // Foto real obtida do og:image do próprio link de afiliado em 19/12.
+    expect(boticario!.imageUrl).toContain('img.susercontent.com')
   })
-  it('tem o Conjunto Ferramentas Bomvink com link enviado pelo Kleyton em 18/12, sem foto real', () => {
+  it('tem o Conjunto Ferramentas Bomvink com link enviado pelo Kleyton em 18/12, com foto real', () => {
     const kit = seedProducts.find(
       (p) => p.id === 'conjunto-ferramentas-aperto-bomvink-shopee-w95lubsqg',
     )
@@ -173,8 +175,8 @@ describe('catálogo Mercado Livre', () => {
     expect(kit!.category).toBe('ferramentas')
     expect(kit!.priceCents).toBe(9099)
     expect(kit!.affiliateUrl).toBe('https://s.shopee.com.br/W95lUBSQg')
-    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
-    expect(kit!.imageUrl).toBeNull()
+    // Foto real obtida do og:image do próprio link de afiliado em 19/12.
+    expect(kit!.imageUrl).toContain('img.susercontent.com')
   })
   it('tem o Kit Carregador USB-C 140W com foto real e link enviado pelo Kleyton em 18/12', () => {
     const kit = seedProducts.find(
@@ -228,7 +230,7 @@ describe('catálogo Mercado Livre', () => {
       'beleza',
     ])
   })
-  it('tem 10 Shopee de moto de 18/12 em automotivo, sem foto real', () => {
+  it('tem 10 Shopee de moto de 18/12 em automotivo, com foto real', () => {
     const novos = seedProducts.filter((p) => LEVA_17_IDS.slice(7).includes(p.id))
     expect(novos).toHaveLength(10)
     expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
@@ -249,10 +251,12 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/5LELZa9SvZ',
       'https://s.shopee.com.br/3g67aXSXLt',
     ])
-    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
-    expect(novos.every((p) => p.imageUrl === null)).toBe(true)
+    // Foto real obtida do og:image do próprio link de afiliado em 19/12.
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
   })
-  it('tem 14 Shopee de moda de 18/12 (7 fem + 7 masc) em moda, sem foto real', () => {
+  it('tem 14 Shopee de moda de 18/12 (7 fem + 7 masc) em moda, com foto real', () => {
     const novos = seedProducts.filter((p) => LEVA_14_MODA_IDS.includes(p.id))
     expect(novos).toHaveLength(14)
     expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
@@ -277,8 +281,10 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/5qAcC37y5y',
       'https://s.shopee.com.br/7pvgZhIlGS',
     ])
-    // Shopee bloqueou a leitura da foto real: capa ilustrativa KR até a foto chegar.
-    expect(novos.every((p) => p.imageUrl === null)).toBe(true)
+    // Foto real obtida do og:image do próprio link de afiliado em 19/12.
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
   })
   it('tem a Garrafa Térmica Gocase Flip Pro 750ml com foto real e link enviado pelo Kleyton em 18/12', () => {
     const garrafa = seedProducts.find(
@@ -302,5 +308,21 @@ describe('catálogo Mercado Livre', () => {
     expect(carregador!.priceCents).toBe(2999)
     expect(carregador!.affiliateUrl).toBe('https://s.shopee.com.br/40iyqr6RDR')
     expect(carregador!.imageUrl).toContain('img.susercontent.com')
+  })
+  it('só a lâmpada noturna do TikTok segue sem foto real (capa ilustrativa KR)', () => {
+    // Foto dela não é exposta fora do app do TikTok (link direto de produto,
+    // sem og:image); os demais 47 sem foto ganharam a foto real em 19/12.
+    const semFoto = seedProducts.filter((p) => !p.imageUrl)
+    expect(semFoto.map((p) => p.id)).toEqual([
+      'lampada-noturna-led-sensor-usb',
+    ])
+    const tiktokComFoto = seedProducts.filter(
+      (p) => p.platform === 'tiktok-shop' && p.imageUrl,
+    )
+    expect(
+      tiktokComFoto.every((p) =>
+        /ibyteimg\.com|tiktokcdn/.test(p.imageUrl ?? ''),
+      ),
+    ).toBe(true)
   })
 })
