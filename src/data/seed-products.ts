@@ -171,7 +171,7 @@ import type { Product } from '@/lib/types'
  * ficam "a confirmar".
  * Em 20/12/2026 entraram mais 2 do Mercado Livre, da lista de
  * ferramentas (links gerados na Central de Afiliados dele, dados
- * lidos dos anúncios no mesmo dia), todos com foto real: Jogo de
+ * lidos dos anúncios no mesmo dia): Jogo de
  * Chave Boca e Estrela Combinada Aço 6–22mm 12 Peças (loja oficial
  * The Black Tools, MercadoLíder Platinum) R$ 64,98 (preço "de"
  * R$ 119,90), nota 5,0, 12 opiniões e +100 vendidos; e
@@ -199,7 +199,12 @@ import type { Product } from '@/lib/types'
  * imagem real; as do soprador, do kit Tramontina e do kit de solda
  * retornaram o GIF placeholder "imagem indisponível" do ML na
  * conferência feita da rede de testes e foram cadastradas com a
- * URL do anúncio mesmo assim — foto real a confirmar/trocar.
+ * URL do anúncio mesmo assim. CORREÇÃO em 20/12/2026: as fotos
+ * desses 3 produtos e as do Jogo de Chave Boca/Estrela e da
+ * Esmerilhadeira Bosch (leva anterior, que também exibiam o
+ * placeholder no site) foram trocadas pelas URLs og:image reais
+ * dos anúncios, verificadas uma a uma retornando a foto real do
+ * produto — ressalva de foto resolvida nos 5.
  * Comissões não exibidas — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
@@ -2871,7 +2876,7 @@ export const seedProducts: Product[] = [
     highlights: [],
     tags: [],
     imageUrl:
-      'https://http2.mlstatic.com/D_NQ_NP_2X_790140-MLA95310411029_112025-F.webp',
+      'https://http2.mlstatic.com/D_NQ_NP_694649-MLA116827957281_082026-O-jogo-de-chave-boca-e-estrela-combinada-aco-622-mm-12-pcs.webp',
     affiliateUrl: 'https://meli.la/25h73cL',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
@@ -2891,7 +2896,7 @@ export const seedProducts: Product[] = [
     highlights: [],
     tags: [],
     imageUrl:
-      'https://http2.mlstatic.com/D_NQ_NP_2X_789300-MLA92719419044_102025-F.webp',
+      'https://http2.mlstatic.com/D_NQ_NP_622594-MLB110950801131_042026-O-esmerilhadeira-angular-115mm-710w-gws-700-bosch-127v.webp',
     affiliateUrl: 'https://meli.la/2QQDYfb',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
@@ -2911,7 +2916,7 @@ export const seedProducts: Product[] = [
     highlights: [],
     tags: [],
     imageUrl:
-      'https://http2.mlstatic.com/D_NQ_NP_730500-MLA136194123131_102025-O.webp',
+      'https://http2.mlstatic.com/D_NQ_NP_674554-MLA119255486606_112026-O-mini-ventilador-soprador-ar-potente-turbo-130000rpm-assoprador-eletrico-sem-fio-recarregavel-usb-c-3-niveis-jato-forte-portatil-multiuso-limpeza-teclado-carro-acende-churrasqueira-davely.webp',
     affiliateUrl: 'https://meli.la/1pSavkx',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
@@ -2951,7 +2956,7 @@ export const seedProducts: Product[] = [
     highlights: [],
     tags: [],
     imageUrl:
-      'https://http2.mlstatic.com/D_NQ_NP_979128-MLA120194250125_082026-O.webp',
+      'https://http2.mlstatic.com/D_NQ_NP_883568-MLB92194101116_092025-O-jogo-ferramenta-9-pcs-3-fenda-3-philips-3-alicate-tramontina.webp',
     affiliateUrl: 'https://meli.la/1rn1R7W',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
@@ -2971,7 +2976,7 @@ export const seedProducts: Product[] = [
     highlights: [],
     tags: [],
     imageUrl:
-      'https://http2.mlstatic.com/D_NQ_NP_888354-MLA120193899725_082026-O.webp',
+      'https://http2.mlstatic.com/D_NQ_NP_704332-MLA122293426921_112026-O-kit-ferro-de-solda-60w-estanho-com-fluxo-regulagem-premium-pontas-extras-220.webp',
     affiliateUrl: 'https://meli.la/1AQZ4Fo',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
