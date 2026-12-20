@@ -1,7 +1,9 @@
 /* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
+import { collectGrowthInsights } from './growth-insights-core.mjs'
+
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
-const REVISION = 'integration-validation-v1'
+const REVISION = 'radar-insights-v2'
 function dedicatedStorage(env) {
   try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
 }
@@ -130,12 +132,28 @@ export async function discoverShopee(env, now, fetcher = runtimeFetch) {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
   }, fetcher)
   if (data.errors?.length || !Array.isArray(data.data?.productOfferV2?.nodes)) throw new Error('Resposta da Shopee inválida ou acesso não autorizado')
-  const byId = new Map()
-  for (const node of data.data.productOfferV2.nodes) {
-    const offer = normalizeShopeeOffer(node, search, now)
-    if (offer) byId.set(offer.id, offer)
+  const offers = data.data.productOfferV2.nodes.map(node => normalizeShopeeOffer(node, search, now)).filter(Boolean)
+  return rankShopeeOffers(offers)
+}
+
+// Seleção conservadora: dados conflitantes ficam fora; economia antes da comissão.
+export function rankShopeeOffers(offers) {
+  const byId = new Map(), conflicting = new Set(), linkOwners = new Map()
+  const fields = ['name', 'price_cents', 'discount', 'commission', 'affiliate_url', 'image_url', 'expires_at']
+  for (const offer of offers) {
+    const link = new URL(offer.affiliate_url)
+    link.hash = ''
+    const key = link.href
+    if (!linkOwners.has(key)) linkOwners.set(key, new Set())
+    linkOwners.get(key).add(offer.id)
+    const previous = byId.get(offer.id)
+    if (previous && fields.some(field => previous[field] !== offer[field])) conflicting.add(offer.id)
+    else if (!previous) byId.set(offer.id, offer)
   }
-  return [...byId.values()].sort((a, b) => b.commission - a.commission || b.discount - a.discount).slice(0, 5)
+  for (const owners of linkOwners.values()) if (owners.size > 1) for (const id of owners) conflicting.add(id)
+  return [...byId.values()].filter(offer => !conflicting.has(offer.id))
+    .sort((a, b) => b.discount - a.discount || b.commission - a.commission || a.price_cents - b.price_cents || a.id.localeCompare(b.id))
+    .slice(0, 5)
 }
 
 function supabaseCredential(env) {
@@ -313,6 +331,7 @@ export function status(env) {
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
+    instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
     siteAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
     instagramAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
     mercadoLivre: 'cadastro pelo painel',
@@ -343,6 +362,16 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
       await verifiedInstagram(env, fetcher)
       results.instagram = 'profile_verified'
     } catch { results.instagram = 'validation_failed' }
+  }
+  if (enabled(env.BOT_VALIDATE_INSTAGRAM_INSIGHTS)) {
+    results.instagramInsights = 'not_configured'
+    if (config.instagramInsightsConfigured) {
+      try {
+        const sample = await collectGrowthInsights(env, fetcher, now, 5)
+        results.instagramInsights = sample.metrics.length ? 'insights_verified' : 'no_eligible_data'
+        results.insightsSample = sample.metrics.length
+      } catch { results.instagramInsights = 'validation_failed' }
+    }
   }
   return results
 }

@@ -148,7 +148,7 @@ test('Instagram recusa ID diferente mesmo com nome de perfil correto', async () 
 test('configuração versionada mantém todas as permissões desligadas', async () => {
   const { readFile } = await import('node:fs/promises')
   const config = JSON.parse(await readFile(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))
-  for (const name of ['BOT_ENABLED', 'BOT_VALIDATE_INTEGRATIONS', 'AUTO_PUBLISH_SITE', 'AUTO_PUBLISH_INSTAGRAM', 'SHOPEE_VALIDATED', 'INSTAGRAM_VALIDATED']) {
+  for (const name of ['BOT_ENABLED', 'BOT_VALIDATE_INTEGRATIONS', 'BOT_VALIDATE_INSTAGRAM_INSIGHTS', 'AUTO_PUBLISH_SITE', 'AUTO_PUBLISH_INSTAGRAM', 'SHOPEE_VALIDATED', 'INSTAGRAM_VALIDATED']) {
     assert.equal(config.vars[name], 'false')
   }
   assert.deepEqual(config.triggers.crons, ['7,37 * * * *'])
@@ -276,7 +276,7 @@ test('Insights lê somente conta própria, mídia compatível e métricas inteir
     requests.push(u.pathname)
     assert.equal(u.hostname, 'graph.instagram.com')
     assert.equal(options.method, 'GET')
-    assert.equal(options.redirect, 'error')
+    assert.equal(options.redirect, 'manual')
     assert.equal(options.headers.Authorization, 'Bearer mock-only')
     assert.ok(!url.includes('mock-only'))
     if (u.pathname.endsWith('/123')) return Response.json({ id: '123', username: 'krachadinhospro' })
@@ -370,7 +370,7 @@ test('diagnóstico distingue timeout, erro de cabeçalho e normaliza URL sem exp
   assert.equal(await checkStorage(env, async () => { throw new DOMException('timeout', 'TimeoutError') }), 'request_timeout')
   assert.equal(await checkStorage({...env, SUPABASE_SECRET_KEY: 'sb_secret_bad\nkey'}, async () => assert.fail('chamada inesperada')), 'configuration_invalid')
   const result = await worker.fetch({method:'GET',url:'https://bot.example/health'}, env).json()
-  assert.equal(result.revision,'integration-validation-v1')
+  assert.equal(result.revision,'radar-insights-v2')
   assert.equal(result.storageMode,'dedicated')
   assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
 })
@@ -392,7 +392,7 @@ test('rota de saúde utiliza fetch compatível com Workers e não segue redireci
     assert.equal(response.status, 503)
     const result = await response.json()
     assert.equal(result.storageConnection, 'unexpected_redirect')
-    assert.equal(result.revision, 'integration-validation-v1')
+    assert.equal(result.revision, 'radar-insights-v2')
     assert.equal(calls, 1)
     assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
     globalThis.fetch = async function(url, options) {
@@ -482,4 +482,46 @@ test('Painel Growth autônomo está sincronizado com núcleo testado e bloqueia 
   assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href=/i)
   assert.match(html, /modo manual/i)
   assert.match(html, /Exportar dados JSON/)
+})
+
+test('radar prioriza economia, limita cinco e exclui conflito de ID ou link', async () => {
+  const mk = (id, discount, commission = 0.1) => ({ ...node, itemId: id, priceDiscountRate: discount, commissionRate: commission, offerLink: 'https://s.shopee.com.br/' + id })
+  const nodes = [mk(1, 15, 0.9), mk(2, 40), mk(3, 35), mk(4, 30), mk(5, 25), mk(6, 20),
+    mk(7, 99), {...mk(7, 99), priceMin:'20.00',priceMax:'20.00'},
+    mk(8, 90), {...mk(9, 90),offerLink:mk(8, 90).offerLink + '#other'}, mk(2, 40)]
+  const result = await discoverShopee(configured, now, async () => Response.json({data:{productOfferV2:{nodes}}}))
+  assert.deepEqual(result.map(x => x.id), [2,3,4,5,6].map(i=>'krbot-shopee-456-'+i))
+})
+
+test('Insights agendado opt-in só lê até cinco mídias e registra apenas contagens', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', BOT_VALIDATE_INSTAGRAM_INSIGHTS:'true',
+    INSTAGRAM_USER_ID:'123', INSTAGRAM_API_VERSION:'v25.0', INSTAGRAM_INSIGHTS_ACCESS_TOKEN:'mock-insights' }
+  let calls = 0
+  const fetcher = async (url, options) => {
+    calls++
+    const u = new URL(url)
+    assert.equal(u.hostname,'graph.instagram.com')
+    assert.equal(options.method,'GET')
+    assert.equal(options.redirect,'manual')
+    assert.equal(options.headers.Authorization,'Bearer mock-insights')
+    if (u.pathname.endsWith('/123')) return Response.json({id:'123',username:'krachadinhospro'})
+    if (u.pathname.endsWith('/media')) {
+      assert.equal(u.searchParams.get('limit'),'5')
+      return Response.json({data:[{id:'456', media_type:'VIDEO',media_product_type:'REELS',timestamp:'2026-12-10T00:00:00Z'}]})
+    }
+    assert.ok(u.pathname.endsWith('/456/insights'))
+    return Response.json({data:['reach','saved','shares'].map(name=>({name,values:[{value:5}]}))})
+  }
+  const result = await validateIntegrations(env,now,fetcher)
+  assert.equal(result.instagramInsights,'insights_verified')
+  assert.equal(result.insightsSample,1)
+  assert.equal(calls,3)
+  assert.ok(!JSON.stringify(result).includes('456') && !JSON.stringify(result).includes('mock-insights'))
+  const never = async () => assert.fail('rede inesperada')
+  assert.equal((await validateIntegrations({...env,BOT_VALIDATE_INSTAGRAM_INSIGHTS:'false'},now,never)).instagramInsights,undefined)
+  assert.equal((await validateIntegrations({...env,BOT_ENABLED:'true'},now,never)).status,'validação desativada')
+  assert.equal((await validateIntegrations({...env,INSTAGRAM_INSIGHTS_ACCESS_TOKEN:''},now,never)).instagramInsights,'not_configured')
+  assert.equal((await validateIntegrations(env,now,async()=>new Response(null,{status:302,headers:{Location:'https://other.example/'}}))).instagramInsights,'validation_failed')
+  assert.equal((await validateIntegrations(env,now,async(url)=>url.endsWith('/123?fields=id%2Cusername')?Response.json({id:'123',username:'krachadinhospro'}):Response.json({data:[]}))).instagramInsights,'no_eligible_data')
 })
