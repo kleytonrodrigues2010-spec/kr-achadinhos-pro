@@ -70,6 +70,25 @@ import type { Product } from '@/lib/types'
  * (R$ 168,79 sem cupom), nota 5,0, 13 avaliações e 39 vendidos —
  * loja NÃO-oficial e volume baixo; as avaliações afirmam produto
  * original. Comissões não exibidas no painel — ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 5 da Shopee da mesma lista dos mais
+ * procurados e mais vendidos (links gerados no painel de afiliados dele,
+ * dados lidos dos anúncios no mesmo dia), todos com foto real:
+ * Papel Higiênico Neve Supreme Folha Tripla Leve 24 Pague 21 (loja
+ * Sage's, Oficial) R$ 61,91 (preço "de" R$ 64,04), nota 5,0, 458
+ * avaliações e 927 vendidos; Lava-Roupas Líquido Omo Lavagem Perfeita
+ * 3L (loja Sage's, Oficial) R$ 43,59, nota 5,0, 8 avaliações e 36
+ * vendidos — preço menor que o campeão do Mercado Livre (R$ 62,90),
+ * mas volume ainda baixo na Shopee; Controle sem Fio DualSense PS5
+ * Sony Branco (loja Magalu, Oficial) R$ 386,64 no Pix (R$ 406,98 nos
+ * outros métodos), nota 5,0, 230 avaliações e 851 vendidos; Cicaplast
+ * Baume B5+ La Roche-Posay 40ml (loja Beleza na Web, Oficial)
+ * R$ 108,21 no Pix (R$ 113,90 nos outros métodos), nota 5,0, 776
+ * avaliações e +1 mil vendidos — no Mercado Livre o campeão sai a
+ * R$ 71,09, mas ainda sem link de afiliado dele lá; e Hot Wheels
+ * Pacote com 5 Carros Sortidos Mattel (loja Ri Happy, Oficial)
+ * R$ 69,99 (preço "de" R$ 99,99), nota 4,9, 12 avaliações e 86
+ * vendidos — entrou em "casa" porque o site ainda não tem categoria
+ * brinquedos. Comissões não exibidas no painel — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2241,6 +2260,106 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m6lkjzlhz19s7b',
     affiliateUrl: 'https://s.shopee.com.br/5LEP0NppUj',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'papel-higienico-neve-supreme-folha-tripla-24-rolos-shopee-3ltkdyejis',
+    name: 'Papel Higiênico Neve Supreme Folha Tripla Leve 24 Pague 21',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 6191,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-7rd4q-lvyslwa7nt5u57',
+    affiliateUrl: 'https://s.shopee.com.br/3LTKdxEjis',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'lava-roupas-liquido-omo-lavagem-perfeita-3l-shopee-3vmkqge6nv',
+    name: 'Lava-Roupas Líquido Omo Lavagem Perfeita 3L',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 4359,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8258d-mwaeboovfa4mb6',
+    affiliateUrl: 'https://s.shopee.com.br/3VmkqGE6Nv',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'controle-sem-fio-dualsense-ps5-sony-branco-shopee-30quflg0oq',
+    name: 'Controle sem Fio DualSense PS5 Sony Branco',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 38664,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-825ax-muao0rzhwl528c',
+    affiliateUrl: 'https://s.shopee.com.br/30qUFLG0Oq',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'cicaplast-baume-b5-la-roche-posay-40ml-shopee-3b9urefn3t',
+    name: 'Cicaplast Baume B5+ La Roche-Posay 40ml',
+    category: 'beleza',
+    platform: 'shopee',
+    priceCents: 10821,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-825zu-mjec6t7jvawwd4',
+    affiliateUrl: 'https://s.shopee.com.br/3B9uReFN3t',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'hot-wheels-pacote-5-carros-sortidos-mattel-shopee-2gddqjhh4o',
+    name: 'Hot Wheels Pacote com 5 Carros Sortidos Mattel',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 6999,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-825b5-mutingktil1d59',
+    affiliateUrl: 'https://s.shopee.com.br/2gDdqjHH4o',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(109)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(109)
-    expect(mergeCatalog(seedProducts)).toHaveLength(109)
+    expect(merged).toHaveLength(114)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(114)
+    expect(mergeCatalog(seedProducts)).toHaveLength(114)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 92 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 97 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(92)
+    expect(shopee).toHaveLength(97)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -634,5 +634,46 @@ describe('catálogo Mercado Livre', () => {
     expect(tapete!.name).toContain('50un')
     const floratta = novos.find((p) => p.id.includes('floratta'))
     expect(floratta!.name).toContain('Floratta Red')
+  })
+  it('tem os 5 da Shopee de 20/12 (mais procurados, 4ª leva) com link dele, preço e foto real', () => {
+    const LEVA_20D_IDS = [
+      'papel-higienico-neve-supreme-folha-tripla-24-rolos-shopee-3ltkdyejis',
+      'lava-roupas-liquido-omo-lavagem-perfeita-3l-shopee-3vmkqge6nv',
+      'controle-sem-fio-dualsense-ps5-sony-branco-shopee-30quflg0oq',
+      'cicaplast-baume-b5-la-roche-posay-40ml-shopee-3b9urefn3t',
+      'hot-wheels-pacote-5-carros-sortidos-mattel-shopee-2gddqjhh4o',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20D_IDS.includes(p.id))
+    expect(novos).toHaveLength(5)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026. DualSense e Cicaplast =
+    // valor no Pix (outros métodos: R$ 406,98 / R$ 113,90). Neve tinha
+    // preço "de" R$ 64,04 e Hot Wheels "de" R$ 99,99.
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      6191, 4359, 38664, 10821, 6999,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/3LTKdxEjis',
+      'https://s.shopee.com.br/3VmkqGE6Nv',
+      'https://s.shopee.com.br/30qUFLG0Oq',
+      'https://s.shopee.com.br/3B9uReFN3t',
+      'https://s.shopee.com.br/2gDdqjHH4o',
+    ])
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual([
+      'casa',
+      'casa',
+      'tecnologia',
+      'beleza',
+      'casa',
+    ])
+    // O Hot Wheels é brinquedo; entrou em "casa" porque o site ainda não
+    // tem categoria brinquedos.
+    const hotWheels = novos.find((p) => p.id.includes('hot-wheels'))
+    expect(hotWheels!.name).toContain('Hot Wheels')
+    const dualsense = novos.find((p) => p.id.includes('dualsense'))
+    expect(dualsense!.name).toContain('DualSense')
   })
 })
