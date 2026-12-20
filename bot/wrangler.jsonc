@@ -17,7 +17,9 @@
     "AUTO_PUBLISH_INSTAGRAM": "false",
     "INSTAGRAM_VALIDATED": "false",
     "INSTAGRAM_API_VERSION": "v25.0",
+    "INSTAGRAM_API_HOST": "graph.facebook.com",
     "INSTAGRAM_MAX_PER_DAY": "3"
   }
 }
+
 
