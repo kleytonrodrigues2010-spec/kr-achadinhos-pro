@@ -56,18 +56,22 @@ export async function collectGrowthInsights(env, fetcher = (...args) => globalTh
   if (!Array.isArray(listing.data) || listing.data.length > limit) throw new InsightsDiagnosticError('Lista de mídias inválida.', 'invalid_response', 'media_list')
   const metrics = []
   let skipped = 0
+  const counts = { listed: listing.data.length, eligible: 0, unsupportedFormat: 0, invalidMetadata: 0, duplicate: 0, tooRecent: 0, tooOld: 0, incompleteMetrics: 0, missingReach: 0, missingSaved: 0, missingShares: 0 }
   const seen = new Set()
   for (const post of listing.data) {
     const timestamp = Date.parse(post?.timestamp)
     const format = post?.media_product_type === 'REELS' && post.media_type === 'VIDEO' ? 'reel'
       : post?.media_product_type === 'FEED' && post.media_type === 'CAROUSEL_ALBUM' ? 'carrossel' : null
     // Exclui publicações recentes (atraso de métricas), antigas ou não comparáveis.
-    if (!format || typeof post.id !== 'string' || !ID.test(post.id) || seen.has(post.id) ||
-        !Number.isFinite(timestamp) || now - timestamp < 2 * DAY || now - timestamp > 30 * DAY) {
-      skipped++
-      continue
-    }
+    let reason
+    if (!format) reason = 'unsupportedFormat'
+    else if (typeof post.id !== 'string' || !ID.test(post.id) || !Number.isFinite(timestamp)) reason = 'invalidMetadata'
+    else if (seen.has(post.id)) reason = 'duplicate'
+    else if (now - timestamp < 2 * DAY) reason = 'tooRecent'
+    else if (now - timestamp > 30 * DAY) reason = 'tooOld'
+    if (reason) { counts[reason]++; skipped++; continue }
     seen.add(post.id)
+    counts.eligible++
     const insights = await get(post.id + '/insights', { metric: 'reach,saved,shares', period: 'lifetime' }, 'media_insights')
     if (!Array.isArray(insights.data)) throw new InsightsDiagnosticError('Resposta de métricas inválida.', 'invalid_response', 'media_insights')
     const read = name => {
@@ -77,11 +81,14 @@ export async function collectGrowthInsights(env, fetcher = (...args) => globalTh
         ? values[0].value : null
     }
     const reach = read('reach'), saves = read('saved'), shares = read('shares')
-    if ([reach, saves, shares].some(v => v === null)) { skipped++; continue }
+    if (reach === null) counts.missingReach++
+    if (saves === null) counts.missingSaved++
+    if (shares === null) counts.missingShares++
+    if ([reach, saves, shares].some(v => v === null)) { counts.incompleteMetrics++; skipped++; continue }
     metrics.push({ postId: post.id, format, reach, saves, shares, profileVisits: null, linkClicks: null })
   }
   const startDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
-  return { startDate, metrics, account: '@' + ACCOUNT, skipped, truncated: Boolean(listing.paging?.next),
+  return { startDate, metrics, account: '@' + ACCOUNT, skipped, counts, truncated: Boolean(listing.paging?.next),
     note: 'Amostra: até ' + limit + ' mídias, publicadas entre 2 e 30 dias atrás. Métricas acumuladas por mídia, com idades diferentes; alcance somado não equivale a pessoas únicas. Sem publicação ou previsão de alcance.' }
 }
 

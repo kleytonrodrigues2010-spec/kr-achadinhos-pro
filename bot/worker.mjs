@@ -360,7 +360,7 @@ export function status(env) {
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
-    instagramInsightsRevision: 'unified-login-v1',
+    instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
     siteAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
     instagramAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
@@ -404,6 +404,7 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
         const sample = await collectGrowthInsights(env, fetcher, now, 5)
         results.instagramInsights = sample.metrics.length ? 'insights_verified' : 'no_eligible_data'
         results.insightsSample = sample.metrics.length
+        results.insightsEligibility = { ...sample.counts, moreMediaAvailable: sample.truncated }
       } catch (error) {
         results.instagramInsights = 'validation_failed'
         results.instagramInsightsDiagnostic = error instanceof InsightsDiagnosticError

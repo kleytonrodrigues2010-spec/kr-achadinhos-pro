@@ -516,6 +516,7 @@ test('Insights agendado opt-in só lê até cinco mídias e registra apenas cont
   const result = await validateIntegrations(env,now,fetcher)
   assert.equal(result.instagramInsights,'insights_verified')
   assert.equal(result.insightsSample,1)
+  assert.deepEqual(result.insightsEligibility, {listed:1,eligible:1,unsupportedFormat:0,invalidMetadata:0,duplicate:0,tooRecent:0,tooOld:0,incompleteMetrics:0,missingReach:0,missingSaved:0,missingShares:0,moreMediaAvailable:false})
   assert.equal(calls,3)
   assert.ok(!JSON.stringify(result).includes('456') && !JSON.stringify(result).includes('mock-insights'))
   const never = async () => assert.fail('rede inesperada')
@@ -597,7 +598,30 @@ test('Insights agendado produz diagnóstico sanitizado e mantém publicação bl
   assert.deepEqual(result.instagramInsightsDiagnostic,{reason:'api_rejected',stage:'profile',httpStatus:400,metaCode:190,metaSubcode:463})
   assert.ok(!JSON.stringify(result).includes('mock-insights'))
   assert.equal(status(env).instagramAutoPublish,false)
-  assert.equal(status(env).instagramInsightsRevision,'unified-login-v1')
+  assert.equal(status(env).instagramInsightsRevision,'eligibility-counts-v2')
   const redirect = await validateIntegrations(env,now,async()=>new Response(null,{status:302,headers:{Location:'https://evil.example'}}))
   assert.deepEqual(redirect.instagramInsightsDiagnostic,{reason:'redirect_blocked',stage:'profile',httpStatus:302})
+})
+
+test('Insights distingue idade, formato, dados ausentes e paginação sem registrar IDs', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', BOT_VALIDATE_INSTAGRAM_INSIGHTS:'true',
+    INSTAGRAM_USER_ID:'123', INSTAGRAM_API_VERSION:'v25.0', INSTAGRAM_INSIGHTS_ACCESS_TOKEN:'mock-insights' }
+  const reel = (id, age) => ({id, media_type:'VIDEO', media_product_type:'REELS', timestamp:new Date(now-age*86400000).toISOString()})
+  const result = await validateIntegrations(env,now,async url => {
+    const u = new URL(url)
+    if (u.pathname.endsWith('/123')) return Response.json({id:'123',username:'krachadinhospro'})
+    if (u.pathname.endsWith('/media')) return Response.json({data:[
+      reel('987654321',1), reel('987654322',31),
+      {...reel('987654323',5),media_product_type:'STORY'},
+      {...reel('987654324',5),timestamp:'invalid'},
+      reel('987654325',5)
+    ],paging:{next:'https://other.example/secret'}})
+    assert.ok(u.pathname.endsWith('/987654325/insights'))
+    return Response.json({data:[{name:'reach',values:[{value:75}]},{name:'shares',values:[{value:1}]}]})
+  })
+  assert.equal(result.instagramInsights,'no_eligible_data')
+  assert.equal(result.insightsSample,0)
+  assert.deepEqual(result.insightsEligibility,{listed:5,eligible:1,unsupportedFormat:1,invalidMetadata:1,duplicate:0,tooRecent:1,tooOld:1,incompleteMetrics:1,missingReach:0,missingSaved:1,missingShares:0,moreMediaAvailable:true})
+  assert.ok(!JSON.stringify(result).includes('987654325') && !JSON.stringify(result).includes('other.example') && !JSON.stringify(result).includes('mock-insights'))
 })
