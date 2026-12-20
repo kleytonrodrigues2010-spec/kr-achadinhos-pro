@@ -564,3 +564,40 @@ test('diagnóstico do Instagram não vaza mensagens, credenciais ou redirects', 
   assert.deepEqual((await validateIntegrations(env,now,async()=>{throw new Error('mock-secret')})).instagramDiagnostic,
     {reason:'request_failed'})
 })
+
+test('Insights unificado usa somente o host oficial configurado e o token separado', async () => {
+  const { collectGrowthInsights } = await import('./growth-insights.mjs')
+  const env = {INSTAGRAM_INSIGHTS_ACCESS_TOKEN:'mock-insights', INSTAGRAM_ACCESS_TOKEN:'mock-publish',
+    INSTAGRAM_API_HOST:'graph.facebook.com', INSTAGRAM_USER_ID:'123', INSTAGRAM_API_VERSION:'v25.0'}
+  let calls = 0
+  const sample = await collectGrowthInsights(env, async (url, opts) => {
+    const u = new URL(url)
+    calls++
+    assert.equal(u.hostname, 'graph.facebook.com')
+    assert.equal(opts.method, 'GET')
+    assert.equal(opts.redirect, 'manual')
+    assert.equal(opts.headers.Authorization, 'Bearer mock-insights')
+    assert.ok(!url.includes('mock-insights'))
+    if (u.pathname.endsWith('/123')) return Response.json({id:'123',username:'krachadinhospro'})
+    if (u.pathname.endsWith('/media')) return Response.json({data:[{id:'456', media_type:'VIDEO',media_product_type:'REELS',timestamp:'2026-12-10T00:00:00Z'}]})
+    assert.ok(u.pathname.endsWith('/456/insights'))
+    return Response.json({data:['reach','saved','shares'].map(name=>({name,values:[{value:5}]}))})
+  }, now, 5)
+  assert.equal(calls,3)
+  assert.equal(sample.metrics.length,1)
+  await assert.rejects(collectGrowthInsights({...env,INSTAGRAM_INSIGHTS_API_HOST:'evil.example'},async()=>assert.fail('host proibido'),now),/Configuração/)
+})
+
+test('Insights agendado produz diagnóstico sanitizado e mantém publicação bloqueada', async () => {
+  const env = {BOT_STORAGE_MODE:'dedicated',SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false',BOT_VALIDATE_INTEGRATIONS:'true',BOT_VALIDATE_INSTAGRAM_INSIGHTS:'true',
+    INSTAGRAM_API_HOST:'graph.facebook.com',INSTAGRAM_USER_ID:'123',INSTAGRAM_API_VERSION:'v25.0',INSTAGRAM_INSIGHTS_ACCESS_TOKEN:'mock-insights'}
+  const result = await validateIntegrations(env,now,async()=>Response.json({error:{message:'mock-insights must never leak',code:190,error_subcode:463}},{status:400}))
+  assert.equal(result.instagramInsights,'validation_failed')
+  assert.deepEqual(result.instagramInsightsDiagnostic,{reason:'api_rejected',stage:'profile',httpStatus:400,metaCode:190,metaSubcode:463})
+  assert.ok(!JSON.stringify(result).includes('mock-insights'))
+  assert.equal(status(env).instagramAutoPublish,false)
+  assert.equal(status(env).instagramInsightsRevision,'unified-login-v1')
+  const redirect = await validateIntegrations(env,now,async()=>new Response(null,{status:302,headers:{Location:'https://evil.example'}}))
+  assert.deepEqual(redirect.instagramInsightsDiagnostic,{reason:'redirect_blocked',stage:'profile',httpStatus:302})
+})
