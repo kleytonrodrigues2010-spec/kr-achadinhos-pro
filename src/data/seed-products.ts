@@ -278,10 +278,10 @@ import type { Product } from '@/lib/types'
  * diferente dos já cadastrados (teto com luz e Electrolux 40cm,
  * ambos da Shopee). FOTOS: a das toucas foi conferida retornando
  * a foto real do produto (WebP 484×500); a do ventilador veio na
- * forma -F e retorna o GIF placeholder "imagem indisponível" do
- * ML (as variantes -O simples e -O com slugs tentados também) —
- * cadastrada mesmo assim, PENDENTE de reextração da foto real
- * (og:image) do anúncio logado, como nas correções anteriores.
+ * forma -F e retornava o GIF placeholder "imagem indisponível"
+ * do ML — FOTO CORRIGIDA em 20/12/2026 com a URL real (og:image)
+ * reextraída do anúncio logado (WebP 316×500, foto real do
+ * ventilador azul), como nas correções anteriores.
  */
 export const seedProducts: Product[] = [
   {
@@ -3352,7 +3352,7 @@ export const seedProducts: Product[] = [
     highlights: [],
     tags: [],
     imageUrl:
-      'https://http2.mlstatic.com/D_NQ_NP_2X_845197-MLU74138019414_012024-F.webp',
+      'https://http2.mlstatic.com/D_NQ_NP_795811-MLB117878035793_092026-O-ventilador-mesa-ventisol-turbo-30cm-52w.webp',
     affiliateUrl: 'https://meli.la/2n4gKpZ',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
