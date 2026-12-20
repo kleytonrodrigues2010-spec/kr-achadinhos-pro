@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(98)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(98)
-    expect(mergeCatalog(seedProducts)).toHaveLength(98)
+    expect(merged).toHaveLength(102)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(102)
+    expect(mergeCatalog(seedProducts)).toHaveLength(102)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 81 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 85 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(81)
+    expect(shopee).toHaveLength(85)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -534,5 +534,40 @@ describe('catálogo Mercado Livre', () => {
     expect(kit!.imageUrl).toContain('img.susercontent.com')
     expect(kit!.name).toContain('Vonixx')
     expect(kit!.name).toContain('V-Floc')
+  })
+  it('tem os 4 da Shopee de 20/12 (mais procurados) com link dele, preço do Pix e foto real', () => {
+    const LEVA_20_IDS = [
+      'air-fryer-fritadeira-eletrica-5l-elgin-cinq-fry-shopee-5auymjpcq3',
+      'playstation-5-slim-disk-1tb-sony-shopee-40j1oatecq',
+      'smartphone-samsung-galaxy-a17-256gb-shopee-4b2ratt0rt',
+      'areia-higienica-biodegradavel-catbio-8kg-shopee-4llrncscnw',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20_IDS.includes(p.id))
+    expect(novos).toHaveLength(4)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços cadastrados = valor no Pix, lidos dos anúncios em 20/12/2026.
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      23750, 469108, 126767, 12350,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/5AuymjpCq3',
+      'https://s.shopee.com.br/40j1OateCq',
+      'https://s.shopee.com.br/4B2Ratt0rt',
+      'https://s.shopee.com.br/4LLrnCsNWw',
+    ])
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual([
+      'cozinha',
+      'tecnologia',
+      'tecnologia',
+      'casa',
+    ])
+    // A areia Catbio é o primeiro item pet do catálogo; entrou em "casa"
+    // porque o site ainda não tem categoria pet.
+    const areia = novos.find((p) => p.id.includes('catbio'))
+    expect(areia!.name).toContain('Catbio')
+    expect(areia!.name).toContain('8Kg')
   })
 })

@@ -28,6 +28,18 @@ import type { Product } from '@/lib/types'
  * entrou também o Kit de lavagem Vonixx/Vintex (Shopee, loja Formula
  * Brilho, link dele): R$ 108,49 no Pix (R$ 114,20 nos outros métodos),
  * sem preço "de" exibido, nota 4,9 e +2 mil vendidos, com foto real.
+ * Em 20/12/2026 entraram 4 da Shopee da lista dos mais procurados e
+ * mais vendidos (links gerados no painel de afiliados dele, dados lidos
+ * dos anúncios no mesmo dia), todos com foto real: Air Fryer Elgin
+ * Cinq Fry 5L (loja BUMPER MAGAZINE) R$ 237,50 no Pix (R$ 249,99 nos
+ * outros métodos), PlayStation 5 Slim Disk 1TB (loja Magalu)
+ * R$ 4.691,08 no Pix (R$ 5.099,00 nos outros métodos), Galaxy A17
+ * 256GB (loja Zema Oficial) R$ 1.267,67 no Pix (R$ 1.377,90 nos outros
+ * métodos; estoque em 1 unidade na leitura) e Areia Higiênica
+ * Biodegradável Catbio 8Kg (loja PET MANIA) R$ 123,50 no Pix
+ * (R$ 129,99 nos outros métodos) — a areia entrou em "casa" porque o
+ * site ainda não tem categoria pet. Comissões não exibidas no painel —
+ * ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -1986,5 +1998,85 @@ export const seedProducts: Product[] = [
     dealOfDay: false,
     isDemo: false,
     updatedAt: '2026-12-19T00:00:00-03:00',
+  },
+  {
+    id: 'air-fryer-fritadeira-eletrica-5l-elgin-cinq-fry-shopee-5auymjpcq3',
+    name: 'Air Fryer Fritadeira Elétrica 5L Elgin Cinq Fry 1500W Preta',
+    category: 'cozinha',
+    platform: 'shopee',
+    priceCents: 23750,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820mh-mpayy5tkqr5v08',
+    affiliateUrl: 'https://s.shopee.com.br/5AuymjpCq3',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'playstation-5-slim-disk-1tb-sony-shopee-40j1oatecq',
+    name: 'PlayStation 5 Slim Disk 1TB 1 Controle Branco Sony',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 469108,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-825a2-mwsoqknns5xl89',
+    affiliateUrl: 'https://s.shopee.com.br/40j1OateCq',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'smartphone-samsung-galaxy-a17-256gb-shopee-4b2ratt0rt',
+    name: 'Smartphone Samsung Galaxy A17 256GB 8GB RAM 4G',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 126767,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8257u-mw00xgcjv3t69e',
+    affiliateUrl: 'https://s.shopee.com.br/4B2Ratt0rt',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'areia-higienica-biodegradavel-catbio-8kg-shopee-4llrncscnw',
+    name: 'Areia Higiênica Biodegradável Catbio 8Kg (2 pacotes de 4kg) Max Clean Grãos Finos',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 12350,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mcuzzqxt5zjm27',
+    affiliateUrl: 'https://s.shopee.com.br/4LLrnCsNWw',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
   },
 ]

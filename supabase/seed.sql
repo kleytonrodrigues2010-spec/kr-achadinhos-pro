@@ -973,3 +973,25 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 4 produtos da Shopee (20/12/2026): itens da lista dos mais procurados e mais vendidos, links de afiliado gerados no painel dele e dados lidos das páginas dos anúncios no mesmo dia. Preços cadastrados = valor no Pix; comissões NÃO exibidas no painel — ficam "a confirmar", nada lançado como venda. Todos com foto real principal confirmada.
+-- (1) Air Fryer Fritadeira Elétrica 5L Elgin Cinq Fry 1500W Preta (loja BUMPER MAGAZINE, Oficial/Mall): R$ 237,50 no Pix (R$ 249,99 nos outros métodos); preço "de" não informado no anúncio. Nota 4,9, 317 avaliações e 595 vendidos.
+-- (2) PlayStation 5 Slim Disk 1TB 1 Controle Branco Sony (loja Magalu, Oficial/Mall): R$ 4.691,08 no Pix (R$ 5.099,00 nos outros métodos). Nota 5,0, 104 avaliações e +1 mil vendidos.
+-- (3) Smartphone Samsung Galaxy A17 256GB 8GB RAM 4G (loja Zema Oficial, Mall): R$ 1.267,67 no Pix (R$ 1.377,90 nos outros métodos). Nota 4,9, 121 avaliações e +1 mil vendidos. Estoque em apenas 1 unidade na leitura de 20/12/2026.
+-- (4) Areia Higiênica Biodegradável Catbio 8Kg (2 pacotes de 4kg) Max Clean Grãos Finos (loja PET MANIA Casa de Ração): R$ 123,50 no Pix (R$ 129,99 nos outros métodos). Nota 4,9 e +1 mil vendidos (varia por variação do anúncio). Categoria "casa" porque o site ainda não tem categoria pet.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('air-fryer-fritadeira-eletrica-5l-elgin-cinq-fry-shopee-5auymjpcq3', 'Air Fryer Fritadeira Elétrica 5L Elgin Cinq Fry 1500W Preta', 'cozinha', 'shopee', 23750, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820mh-mpayy5tkqr5v08', 'https://s.shopee.com.br/5AuymjpCq3', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('playstation-5-slim-disk-1tb-sony-shopee-40j1oatecq', 'PlayStation 5 Slim Disk 1TB 1 Controle Branco Sony', 'tecnologia', 'shopee', 469108, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-825a2-mwsoqknns5xl89', 'https://s.shopee.com.br/40j1OateCq', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('smartphone-samsung-galaxy-a17-256gb-shopee-4b2ratt0rt', 'Smartphone Samsung Galaxy A17 256GB 8GB RAM 4G', 'tecnologia', 'shopee', 126767, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8257u-mw00xgcjv3t69e', 'https://s.shopee.com.br/4B2Ratt0rt', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('areia-higienica-biodegradavel-catbio-8kg-shopee-4llrncscnw', 'Areia Higiênica Biodegradável Catbio 8Kg (2 pacotes de 4kg) Max Clean Grãos Finos', 'casa', 'shopee', 12350, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mcuzzqxt5zjm27', 'https://s.shopee.com.br/4LLrnCsNWw', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
