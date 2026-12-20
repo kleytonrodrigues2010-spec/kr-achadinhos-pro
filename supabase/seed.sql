@@ -958,3 +958,18 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Kit de lavagem Vonixx/Vintex (noite de 19/12/2026): link curto de afiliado que o Kleyton mandou, dados lidos da página do anúncio na mesma noite. Loja Formula Brilho. Preço cadastrado R$ 108,49 = valor no Pix (R$ 114,20 nos outros métodos); a página NÃO exibia preço "de". Nota 4,9, 1,2 mil avaliações e +2 mil vendidos na página. Foto real principal confirmada na página do produto (mesmo arquivo no CDN oficial da Shopee). Comissão NÃO exibida — fica "a confirmar", nada lançado como venda.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-shampoo-v-floc-cera-vonixx-vintex-shopee-7visxx30u', 'Kit Shampoo V-Floc Cera Tok Final Revitalizador Intense Pneu Pretinho Vonixx Vintex', 'automotivo', 'shopee', 10849, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lf-ml6qsq8han0k42', 'https://s.shopee.com.br/7VIsXxX30U', '2026-12-19T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(97)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(97)
-    expect(mergeCatalog(seedProducts)).toHaveLength(97)
+    expect(merged).toHaveLength(98)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(98)
+    expect(mergeCatalog(seedProducts)).toHaveLength(98)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 80 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 81 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(80)
+    expect(shopee).toHaveLength(81)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -520,5 +520,19 @@ describe('catálogo Mercado Livre', () => {
       'parafusadeira-furadeira-25v-nakasaki',
       'kit-parafusadeira-furadeira-brushless-1vkh4hq',
     ])
+  })
+  it('tem o kit de lavagem Vonixx/Vintex da noite de 19/12 com link dele, preço do Pix e foto real', () => {
+    const kit = seedProducts.find(
+      (p) => p.id === 'kit-shampoo-v-floc-cera-vonixx-vintex-shopee-7visxx30u',
+    )
+    expect(kit).toBeDefined()
+    expect(kit!.platform).toBe('shopee')
+    expect(kit!.category).toBe('automotivo')
+    // R$ 108,49 = valor no Pix (R$ 114,20 nos outros métodos), lido do anúncio.
+    expect(kit!.priceCents).toBe(10849)
+    expect(kit!.affiliateUrl).toBe('https://s.shopee.com.br/7VIsXxX30U')
+    expect(kit!.imageUrl).toContain('img.susercontent.com')
+    expect(kit!.name).toContain('Vonixx')
+    expect(kit!.name).toContain('V-Floc')
   })
 })
