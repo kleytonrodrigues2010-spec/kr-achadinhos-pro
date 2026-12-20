@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(114)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(114)
-    expect(mergeCatalog(seedProducts)).toHaveLength(114)
+    expect(merged).toHaveLength(119)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(119)
+    expect(mergeCatalog(seedProducts)).toHaveLength(119)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 97 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 102 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(97)
+    expect(shopee).toHaveLength(102)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -675,5 +675,49 @@ describe('catálogo Mercado Livre', () => {
     expect(hotWheels!.name).toContain('Hot Wheels')
     const dualsense = novos.find((p) => p.id.includes('dualsense'))
     expect(dualsense!.name).toContain('DualSense')
+  })
+  it('tem os 5 da Shopee de 20/12 (mais procurados, 5ª leva) com link dele, preço e foto real', () => {
+    const LEVA_20E_IDS = [
+      'mochila-feminina-grande-capacidade-prova-dagua-couro-pu-antifurto-shopee-8ayap3mipf',
+      'cortina-100-blackout-linho-400x280-premium-shopee-8ks0bmlf4i',
+      'mini-compressor-ar-portatil-recarregavel-digital-usb-calibrador-pneu-shopee-8vbqnfl1jl',
+      'retrovisor-espelho-moto-bmw-f800-gs-rosca-honda-haste-curta-shopee-a00eaqfjge',
+      'kit-3-calca-pantalona-feminina-wide-leg-elastico-shopee-aajemjeglh',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20E_IDS.includes(p.id))
+    expect(novos).toHaveLength(5)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026. Cortina = valor no Pix
+    // (outros métodos: R$ 204,90). Mochila varia R$ 50,99–55,99 por cor;
+    // compressor "de" R$ 129,99, retrovisor "de" R$ 43,90 e kit calça
+    // "de" R$ 113,00 (ofertas relâmpago).
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      5099, 19466, 5998, 2793, 6554,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/8AYaP3MIPF',
+      'https://s.shopee.com.br/8Ks0bMLf4I',
+      'https://s.shopee.com.br/8VBQnfL1jL',
+      'https://s.shopee.com.br/A00EaQFJge',
+      'https://s.shopee.com.br/AAJemjEgLh',
+    ])
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual([
+      'moda',
+      'casa',
+      'automotivo',
+      'automotivo',
+      'moda',
+    ])
+    // A cortina blackout é produto diferente da Cortina de LED Fada
+    // (decorativa) já cadastrada.
+    const cortinas = seedProducts.filter((p) => p.name.includes('Cortina'))
+    expect(cortinas.length).toBeGreaterThanOrEqual(2)
+    const blackout = novos.find((p) => p.id.includes('blackout'))
+    expect(blackout!.name).toContain('Blackout')
+    const retrovisor = novos.find((p) => p.id.includes('retrovisor'))
+    expect(retrovisor!.name).toContain('Retrovisor')
   })
 })

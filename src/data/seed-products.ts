@@ -89,6 +89,24 @@ import type { Product } from '@/lib/types'
  * R$ 69,99 (preço "de" R$ 99,99), nota 4,9, 12 avaliações e 86
  * vendidos — entrou em "casa" porque o site ainda não tem categoria
  * brinquedos. Comissões não exibidas no painel — ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 5 da Shopee da mesma lista dos mais
+ * procurados e mais vendidos (links gerados no painel de afiliados dele,
+ * dados lidos dos anúncios no mesmo dia), todos com foto real:
+ * Mochila Feminina Grande Capacidade À Prova D'água Couro PU Antifurto
+ * (loja Yovette.br) R$ 50,99 (varia R$ 50,99–55,99 por cor), nota 4,9,
+ * 1,2 mil avaliações e +5 mil vendidos; Cortina 100% Blackout Linho
+ * 4,00 x 2,80 Premium (loja Caetano_Enxovais) R$ 194,66 no Pix
+ * (R$ 204,90 nos outros métodos; varia por cor/tamanho), nota 4,9,
+ * 3,7 mil avaliações e +9 mil vendidos; Mini Compressor de Ar Portátil
+ * Recarregável Digital USB Calibrador de Pneu (loja SUPER CHETO)
+ * R$ 59,98 (preço "de" R$ 129,99, oferta relâmpago), nota 4,9, 44,5 mil
+ * avaliações e +80 mil vendidos; Retrovisor Espelho Moto BMW F800 GS
+ * Rosca Honda Haste Curta, o par (loja LM_RACE, Oficial/Mall)
+ * R$ 27,93 (preço "de" R$ 43,90), nota 4,9, 23,9 mil avaliações e
+ * +40 mil vendidos; e Kit 3 Calça Pantalona Feminina Wide Leg com
+ * Elástico (loja CONFC MODAS) R$ 65,54 (preço "de" R$ 113,00, oferta
+ * relâmpago), nota 4,7, 6,7 mil avaliações e +10 mil vendidos.
+ * Comissões não exibidas no painel — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2360,6 +2378,106 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://down-br.img.susercontent.com/file/sg-11134201-825b5-mutingktil1d59',
     affiliateUrl: 'https://s.shopee.com.br/2gDdqjHH4o',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'mochila-feminina-grande-capacidade-prova-dagua-couro-pu-antifurto-shopee-8ayap3mipf',
+    name: "Mochila Feminina Grande Capacidade À Prova D'água Couro PU Antifurto",
+    category: 'moda',
+    platform: 'shopee',
+    priceCents: 5099,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/cn-11134211-820l4-mwp8ef76k4xzad',
+    affiliateUrl: 'https://s.shopee.com.br/8AYaP3MIPF',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'cortina-100-blackout-linho-400x280-premium-shopee-8ks0bmlf4i',
+    name: 'Cortina 100% Blackout Linho 4,00 x 2,80 Premium',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 19466,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820l7-mm53mrhw3y84dc',
+    affiliateUrl: 'https://s.shopee.com.br/8Ks0bMLf4I',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'mini-compressor-ar-portatil-recarregavel-digital-usb-calibrador-pneu-shopee-8vbqnfl1jl',
+    name: 'Mini Compressor de Ar Portátil Recarregável Digital USB Calibrador de Pneu',
+    category: 'automotivo',
+    platform: 'shopee',
+    priceCents: 5998,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134211-7r98o-lor192hhl5ma45',
+    affiliateUrl: 'https://s.shopee.com.br/8VBQnfL1jL',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'retrovisor-espelho-moto-bmw-f800-gs-rosca-honda-haste-curta-shopee-a00eaqfjge',
+    name: 'Retrovisor Espelho Moto BMW F800 GS Rosca Honda Haste Curta',
+    category: 'automotivo',
+    platform: 'shopee',
+    priceCents: 2793,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-7rdw9-mdg9qa50ynqc6a',
+    affiliateUrl: 'https://s.shopee.com.br/A00EaQFJge',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-3-calca-pantalona-feminina-wide-leg-elastico-shopee-aajemjeglh',
+    name: 'Kit 3 Calça Pantalona Feminina Wide Leg com Elástico',
+    category: 'moda',
+    platform: 'shopee',
+    priceCents: 6554,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mhff9qok32mfb4',
+    affiliateUrl: 'https://s.shopee.com.br/AAJemjEgLh',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

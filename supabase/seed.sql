@@ -1061,3 +1061,27 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 5 produtos da Shopee (20/12/2026): continuação da lista dos mais procurados e mais vendidos, links de afiliado gerados no painel dele e dados lidos das páginas dos anúncios no mesmo dia. Comissões NÃO exibidas no painel — ficam "a confirmar", nada lançado como venda. Todos com foto real principal confirmada.
+-- (1) Mochila Feminina Grande Capacidade À Prova D'água Couro PU Antifurto (loja Yovette.br): R$ 50,99 (varia R$ 50,99–55,99 por cor). Nota 4,9, 1,2 mil avaliações e +5 mil vendidos.
+-- (2) Cortina 100% Blackout Linho 4,00 x 2,80 Premium (loja Caetano_Enxovais): preço cadastrado R$ 194,66 = valor no Pix (R$ 204,90 nos outros métodos; varia por cor/tamanho). Nota 4,9, 3,7 mil avaliações e +9 mil vendidos. Produto DIFERENTE da Cortina de LED Fada já cadastrada (decorativa, não é blackout).
+-- (3) Mini Compressor de Ar Portátil Recarregável Digital USB Calibrador de Pneu (loja SUPER CHETO): R$ 59,98 (preço "de" R$ 129,99, oferta relâmpago). Nota 4,9, 44,5 mil avaliações e +80 mil vendidos.
+-- (4) Retrovisor Espelho Moto BMW F800 GS Rosca Honda Haste Curta, o par (loja LM_RACE, Oficial/Mall): R$ 27,93 (preço "de" R$ 43,90). Nota 4,9, 23,9 mil avaliações e +40 mil vendidos.
+-- (5) Kit 3 Calça Pantalona Feminina Wide Leg com Elástico (loja CONFC MODAS): R$ 65,54 (preço "de" R$ 113,00, oferta relâmpago). Nota 4,7, 6,7 mil avaliações e +10 mil vendidos.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('mochila-feminina-grande-capacidade-prova-dagua-couro-pu-antifurto-shopee-8ayap3mipf', 'Mochila Feminina Grande Capacidade À Prova D''água Couro PU Antifurto', 'moda', 'shopee', 5099, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/cn-11134211-820l4-mwp8ef76k4xzad', 'https://s.shopee.com.br/8AYaP3MIPF', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('cortina-100-blackout-linho-400x280-premium-shopee-8ks0bmlf4i', 'Cortina 100% Blackout Linho 4,00 x 2,80 Premium', 'casa', 'shopee', 19466, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l7-mm53mrhw3y84dc', 'https://s.shopee.com.br/8Ks0bMLf4I', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('mini-compressor-ar-portatil-recarregavel-digital-usb-calibrador-pneu-shopee-8vbqnfl1jl', 'Mini Compressor de Ar Portátil Recarregável Digital USB Calibrador de Pneu', 'automotivo', 'shopee', 5998, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134211-7r98o-lor192hhl5ma45', 'https://s.shopee.com.br/8VBQnfL1jL', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('retrovisor-espelho-moto-bmw-f800-gs-rosca-honda-haste-curta-shopee-a00eaqfjge', 'Retrovisor Espelho Moto BMW F800 GS Rosca Honda Haste Curta', 'automotivo', 'shopee', 2793, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rdw9-mdg9qa50ynqc6a', 'https://s.shopee.com.br/A00EaQFJge', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('kit-3-calca-pantalona-feminina-wide-leg-elastico-shopee-aajemjeglh', 'Kit 3 Calça Pantalona Feminina Wide Leg com Elástico', 'moda', 'shopee', 6554, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mhff9qok32mfb4', 'https://s.shopee.com.br/AAJemjEgLh', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
