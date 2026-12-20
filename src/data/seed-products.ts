@@ -282,6 +282,19 @@ import type { Product } from '@/lib/types'
  * do ML — FOTO CORRIGIDA em 20/12/2026 com a URL real (og:image)
  * reextraída do anúncio logado (WebP 316×500, foto real do
  * ventilador azul), como nas correções anteriores.
+ *
+ * Em 20/12/2026 entrou mais 1 da Shopee, do link que ele
+ * compartilhou no chat no mesmo dia: Caixa de Som Torre Pulse
+ * SP518 2000W Bluetooth/LED Bivolt — preço anunciado por ele
+ * ao compartilhar: R$ 938,31 (41% de desconto). A página do
+ * anúncio não pôde ser lida nesta sessão (a Shopee recusou a
+ * leitura), então o preço cadastrado é o anunciado por ele,
+ * A CONFIRMAR, e a foto entra como CAPA ILUSTRATIVA KR
+ * (imageUrl null) até a foto real chegar — trocar quando ele
+ * enviar o print. Produto diferente da única caixa de som já
+ * cadastrada (JBL Go 4, portátil). Comissão não exibida —
+ * fica "a confirmar". Ele escolheu esse produto pro carrossel
+ * de amanhã (21/12/2026).
  */
 export const seedProducts: Product[] = [
   {
@@ -3354,6 +3367,25 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://http2.mlstatic.com/D_NQ_NP_795811-MLB117878035793_092026-O-ventilador-mesa-ventisol-turbo-30cm-52w.webp',
     affiliateUrl: 'https://meli.la/2n4gKpZ',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'caixa-som-torre-pulse-sp518-2000w-bluetooth-led-shopee-3qpbu7vxra',
+    name: 'Caixa de Som Torre Pulse SP518 2000W Bluetooth/LED Bivolt',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 93831,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl: null,
+    affiliateUrl: 'https://s.shopee.com.br/3qPbU7VxRa',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

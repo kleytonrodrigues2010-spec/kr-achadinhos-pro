@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(154)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(154)
-    expect(mergeCatalog(seedProducts)).toHaveLength(154)
+    expect(merged).toHaveLength(155)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(155)
+    expect(mergeCatalog(seedProducts)).toHaveLength(155)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 113 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 114 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(113)
+    expect(shopee).toHaveLength(114)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -443,17 +443,21 @@ describe('catálogo Mercado Livre', () => {
     const halter = novos.find((p) => p.id.includes('halter-emborrachado'))
     expect(halter!.name).toContain('unidade')
   })
-  it('sem foto real só a lâmpada do TikTok e os 3 da leva de 19/12 à noite (capa ilustrativa KR)', () => {
+  it('sem foto real só a lâmpada do TikTok, os 3 da leva de 19/12 à noite e a caixa de som Pulse de 20/12 (capa ilustrativa KR)', () => {
     // Foto da lâmpada não é exposta fora do app do TikTok (link direto de
     // produto, sem og:image); os demais 47 sem foto ganharam a foto real em
     // 19/12. Os 3 novos (shorts cinta, creatina Growth e kit Empalux) têm
     // vídeo como mídia principal do anúncio — sem foto real por enquanto.
+    // A Caixa de Som Torre Pulse SP518 (20/12) entrou sem foto porque a
+    // página do anúncio não pôde ser lida na sessão do cadastro — capa
+    // ilustrativa KR até ele enviar o print.
     const semFoto = seedProducts.filter((p) => !p.imageUrl)
     expect(semFoto.map((p) => p.id)).toEqual([
       'lampada-noturna-led-sensor-usb',
       'shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw',
       'creatina-monohidratada-growth-supplements-shopee-akd3ifixee',
       'kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3',
+      'caixa-som-torre-pulse-sp518-2000w-bluetooth-led-shopee-3qpbu7vxra',
     ])
     const tiktokComFoto = seedProducts.filter(
       (p) => p.platform === 'tiktok-shop' && p.imageUrl,
@@ -1070,5 +1074,31 @@ describe('catálogo Mercado Livre', () => {
       ventiladores.length,
     )
     expect(ventiladores.length).toBeGreaterThanOrEqual(3)
+  })
+  it('tem a Caixa de Som Torre Pulse SP518 da Shopee de 20/12 com link dele e capa ilustrativa', () => {
+    const novo = seedProducts.find(
+      (p) =>
+        p.id ===
+        'caixa-som-torre-pulse-sp518-2000w-bluetooth-led-shopee-3qpbu7vxra',
+    )
+    expect(novo).toBeDefined()
+    expect(novo!.platform).toBe('shopee')
+    expect(novo!.category).toBe('tecnologia')
+    // Preço anunciado por ele ao compartilhar o link em 20/12/2026:
+    // R$ 938,31 (41% de desconto). A página do anúncio não pôde
+    // ser lida nesta sessão, então o preço fica A CONFIRMAR.
+    expect(novo!.priceCents).toBe(93831)
+    expect(novo!.affiliateUrl).toBe('https://s.shopee.com.br/3qPbU7VxRa')
+    // Sem foto real por enquanto: capa ilustrativa KR (imageUrl
+    // null) até ele enviar o print do anúncio.
+    expect(novo!.imageUrl).toBeNull()
+    expect(novo!.name).toContain('Pulse SP518')
+    // Produto diferente da única caixa de som já cadastrada
+    // (JBL Go 4, portátil, também da Shopee).
+    const caixas = seedProducts.filter((p) =>
+      p.name.startsWith('Caixa de Som'),
+    )
+    expect(new Set(caixas.map((p) => p.id)).size).toBe(caixas.length)
+    expect(caixas.length).toBe(2)
   })
 })

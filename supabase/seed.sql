@@ -1267,3 +1267,19 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 1 produto da Shopee (20/12/2026): link de afiliado compartilhado pelo Kleyton no chat no mesmo dia. Comissão não exibida — fica "a confirmar", NÃO lançada na tabela commissions.
+-- (1) Caixa de Som Torre Pulse SP518 2000W Bluetooth/LED Bivolt: R$ 938,31 — preço ANUNCIADO por ele ao compartilhar (41% de desconto). A página do anúncio não pôde ser lida nesta sessão (a Shopee recusou a leitura), então o preço fica como o anunciado, A CONFIRMAR. FOTO: CAPA ILUSTRATIVA KR (image_url null) até a foto real chegar — trocar quando ele enviar o print. Produto diferente da única caixa de som já cadastrada (JBL Go 4, portátil). Ele escolheu esse produto pro carrossel de amanhã (21/12/2026).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caixa-som-torre-pulse-sp518-2000w-bluetooth-led-shopee-3qpbu7vxra', 'Caixa de Som Torre Pulse SP518 2000W Bluetooth/LED Bivolt', 'tecnologia', 'shopee', 93831, '', '[]'::jsonb, '[]'::jsonb, null, 'https://s.shopee.com.br/3qPbU7VxRa', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
