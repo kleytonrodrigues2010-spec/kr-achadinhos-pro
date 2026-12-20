@@ -370,7 +370,7 @@ test('diagnóstico distingue timeout, erro de cabeçalho e normaliza URL sem exp
   assert.equal(await checkStorage(env, async () => { throw new DOMException('timeout', 'TimeoutError') }), 'request_timeout')
   assert.equal(await checkStorage({...env, SUPABASE_SECRET_KEY: 'sb_secret_bad\nkey'}, async () => assert.fail('chamada inesperada')), 'configuration_invalid')
   const result = await worker.fetch({method:'GET',url:'https://bot.example/health'}, env).json()
-  assert.equal(result.revision,'radar-insights-v2')
+  assert.equal(result.revision,'instagram-diagnostic-v3')
   assert.equal(result.storageMode,'dedicated')
   assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
 })
@@ -392,7 +392,7 @@ test('rota de saúde utiliza fetch compatível com Workers e não segue redireci
     assert.equal(response.status, 503)
     const result = await response.json()
     assert.equal(result.storageConnection, 'unexpected_redirect')
-    assert.equal(result.revision, 'radar-insights-v2')
+    assert.equal(result.revision, 'instagram-diagnostic-v3')
     assert.equal(calls, 1)
     assert.ok(!JSON.stringify(result).includes(env.SUPABASE_SECRET_KEY))
     globalThis.fetch = async function(url, options) {
@@ -524,4 +524,43 @@ test('Insights agendado opt-in só lê até cinco mídias e registra apenas cont
   assert.equal((await validateIntegrations({...env,INSTAGRAM_INSIGHTS_ACCESS_TOKEN:''},now,never)).instagramInsights,'not_configured')
   assert.equal((await validateIntegrations(env,now,async()=>new Response(null,{status:302,headers:{Location:'https://other.example/'}}))).instagramInsights,'validation_failed')
   assert.equal((await validateIntegrations(env,now,async(url)=>url.endsWith('/123?fields=id%2Cusername')?Response.json({id:'123',username:'krachadinhospro'}):Response.json({data:[]}))).instagramInsights,'no_eligible_data')
+})
+
+
+test('login unificado consulta somente host Meta configurado e verifica perfil', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', INSTAGRAM_API_HOST:'graph.facebook.com',
+    INSTAGRAM_USER_ID:'123', INSTAGRAM_ACCESS_TOKEN:'mock-only' }
+  const result = await validateIntegrations(env, now, async (url, options) => {
+    const u = new URL(url)
+    assert.equal(u.hostname,'graph.facebook.com')
+    assert.equal(u.pathname,'/v25.0/123')
+    assert.equal(u.searchParams.get('fields'),'id,username')
+    assert.equal(u.searchParams.has('access_token'),false)
+    assert.equal(options.method,'GET')
+    assert.equal(options.redirect,'manual')
+    assert.equal(options.headers.Authorization,'Bearer mock-only')
+    return Response.json({id:'123',username:'krachadinhospro'})
+  })
+  assert.equal(result.instagram,'profile_verified')
+  assert.equal(result.instagramDiagnostic,undefined)
+  assert.equal(status(env).instagramAutoPublish,false)
+})
+
+test('diagnóstico do Instagram não vaza mensagens, credenciais ou redirects', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', INSTAGRAM_API_HOST:'graph.facebook.com',
+    INSTAGRAM_USER_ID:'123', INSTAGRAM_ACCESS_TOKEN:'mock-secret' }
+  const check = async (response) => validateIntegrations(env, now, async () => response)
+  const rejected = await check(Response.json({error:{message:'mock-secret', code:190, error_subcode:463}}, {status:400}))
+  assert.equal(rejected.instagram,'validation_failed')
+  assert.deepEqual(rejected.instagramDiagnostic,{reason:'api_rejected',httpStatus:400,metaCode:190,metaSubcode:463})
+  assert.ok(!JSON.stringify(rejected).includes('mock-secret'))
+  assert.deepEqual((await check(new Response(null,{status:302,headers:{Location:'https://evil.example/'}}))).instagramDiagnostic,
+    {reason:'redirect_blocked',httpStatus:302})
+  assert.deepEqual((await check(Response.json({id:'999',username:'krachadinhospro'}))).instagramDiagnostic,{reason:'profile_mismatch'})
+  assert.deepEqual((await validateIntegrations({...env,INSTAGRAM_API_HOST:'evil.example'},now,async()=>assert.fail('host proibido'))).instagramDiagnostic,
+    {reason:'configuration_invalid'})
+  assert.deepEqual((await validateIntegrations(env,now,async()=>{throw new Error('mock-secret')})).instagramDiagnostic,
+    {reason:'request_failed'})
 })
