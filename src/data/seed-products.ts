@@ -210,10 +210,12 @@ import type { Product } from '@/lib/types'
  * Afiliados dele, dados lidos dos anúncios no mesmo dia): Kit 10
  * Cuecas Boxer Lupo Algodão (loja oficial Osure, Platinum)
  * R$ 175,49 (preço "de" R$ 449,99), nota 4,8, 45.312 opiniões e
- * +100 mil vendidos — FOTO PENDENTE: a URL do anúncio retorna o
- * GIF placeholder "imagem indisponível" do ML em todas as
- * variantes testadas, cadastrada mesmo assim até a foto real ser
- * reextraída do anúncio logado; Patinete Infantil 3 Rodas
+ * +100 mil vendidos — FOTO CORRIGIDA em 20/12/2026: a URL
+ * original retornava o GIF placeholder "imagem indisponível" do
+ * ML em todas as variantes testadas; foi trocada pela URL
+ * og:image real reextraída do anúncio logado e verificada
+ * retornando a foto real do produto (WebP 500×456) — ressalva
+ * de foto resolvida; Patinete Infantil 3 Rodas
  * Dobrável LED ATENTU (loja oficial ATENTU) R$ 52,90 (preço "de"
  * R$ 78,99), nota 4,6, 33.520 opiniões e +50 mil vendidos —
  * entrou em "casa" porque o site ainda não tem categoria
@@ -3051,7 +3053,7 @@ export const seedProducts: Product[] = [
     highlights: [],
     tags: [],
     imageUrl:
-      'https://http2.mlstatic.com/D_Q_NP_957127-MLA120130160188_102026-R-kit-10-cuecas-boxer-lupo-algodo-confortavel-box-original.webp',
+      'https://http2.mlstatic.com/D_NQ_NP_753249-MLB84466321970_052025-O-kit-10-cuecas-boxer-lupo-algodo-confortavel-box-original.webp',
     affiliateUrl: 'https://meli.la/1NPoNp8',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
