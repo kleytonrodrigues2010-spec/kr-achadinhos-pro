@@ -42,9 +42,9 @@ const LEVA_14_MODA_IDS = [
 ]
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 23 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 29 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(23)
+    expect(ml).toHaveLength(29)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(146)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(146)
-    expect(mergeCatalog(seedProducts)).toHaveLength(146)
+    expect(merged).toHaveLength(152)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(152)
+    expect(mergeCatalog(seedProducts)).toHaveLength(152)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -979,5 +979,58 @@ describe('catálogo Mercado Livre', () => {
     expect(asad!.name).toContain('Lattafa')
     const eudora = novos.find((p) => p.id.includes('eudora'))
     expect(eudora!.name).toContain('Siàge')
+  })
+  it('tem os 6 do Mercado Livre de 20/12 (mais compartilhados, parte 2) com link dele, preço e foto', () => {
+    const LEVA_20ML_COMPARTILHADOS_B_IDS = [
+      'colchao-inflavel-casal-o2flow-inflador-aveludado-200kg-1tp6ndn',
+      'dispenser-detergente-3-em-1-porta-esponja-inox-2k7zvab',
+      'escova-eletrica-limpeza-deckcasa-jy-6010-3000mah-1zgljyw',
+      'relogio-parede-led-digital-alarme-sensor-umidade-1xqqbhq',
+      'smart-tv-samsung-32-hd-led-ls32h5000-14xs4bv',
+      'copo-termico-gigante-1-2l-inox-tampa-canudo-2i5yzng',
+    ]
+    const novos = seedProducts.filter((p) =>
+      LEVA_20ML_COMPARTILHADOS_B_IDS.includes(p.id),
+    )
+    expect(novos).toHaveLength(6)
+    expect(novos.every((p) => p.platform === 'mercado-livre')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: colchão O2Flow
+    // R$ 129,90 (preço "de" R$ 179,90); dispenser R$ 36,77
+    // (preço "de" R$ 69,90); escova DeckCasa R$ 59,99 (preço
+    // "de" R$ 77,99); relógio de parede R$ 129,90 (preço "de"
+    // R$ 216,50); Smart TV Samsung 32" R$ 1.073,79 (preço "de"
+    // R$ 2.000,00); copo térmico 1,2L R$ 48,99.
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      12990, 3677, 5999, 12990, 107379, 4899,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://meli.la/1tp6ndN',
+      'https://meli.la/2K7zVab',
+      'https://meli.la/1ZgLJYw',
+      'https://meli.la/1xqqbhq',
+      'https://meli.la/14Xs4Bv',
+      'https://meli.la/2i5YznG',
+    ])
+    expect(novos.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
+      true,
+    )
+    expect(novos.map((p) => p.category)).toEqual([
+      'casa',
+      'cozinha',
+      'casa',
+      'casa',
+      'tecnologia',
+      'cozinha',
+    ])
+    const colchao = novos.find((p) => p.id.includes('colchao'))
+    expect(colchao!.name).toContain('O2Flow')
+    const escova = novos.find((p) => p.id.includes('escova'))
+    expect(escova!.name).toContain('DeckCasa')
+    const tv = novos.find((p) => p.id.includes('smart-tv'))
+    expect(tv!.name).toContain('LS32H5000')
+    // A Smart TV 32" do ML é produto diferente da 50" da Shopee.
+    const tvs = seedProducts.filter((p) => p.name.includes('Smart TV'))
+    expect(new Set(tvs.map((p) => p.id)).size).toBe(tvs.length)
+    expect(tvs.length).toBeGreaterThanOrEqual(2)
   })
 })

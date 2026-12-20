@@ -235,6 +235,32 @@ import type { Product } from '@/lib/types'
  * forma og:image (-O) porque a URL original (-R) era miniatura
  * de 70px; as demais foram conferidas retornando a foto real.
  * Comissões não exibidas — ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 6 do Mercado Livre, da mesma lista
+ * dos mais compartilhados (links gerados na Central de Afiliados
+ * dele, dados lidos dos anúncios no mesmo dia): Colchão Inflável
+ * Casal O2Flow com Inflador Aveludado até 200kg (loja oficial
+ * Planeta do Bebe, FULL) R$ 129,90 (preço "de" R$ 179,90), nota
+ * 4,6, 15.023 opiniões e +50 mil vendidos; Dispenser de
+ * Detergente 3 em 1 com Porta Esponja Inox (loja oficial SóLar
+ * Variedades, FULL) R$ 36,77 (preço "de" R$ 69,90), nota 4,8,
+ * 4.587 opiniões e +10 mil vendidos; Escova Elétrica de Limpeza
+ * DeckCasa JY-6010 3000mAh (loja oficial DeckCasa) R$ 59,99
+ * (preço "de" R$ 77,99), nota 4,7, 69.770 opiniões e +250 mil
+ * vendidos; Relógio de Parede LED Digital Grande com Alarme e
+ * Sensor de Umidade/Temperatura (loja oficial Armstrong)
+ * R$ 129,90 (preço "de" R$ 216,50), nota 4,8, 1.479 opiniões e
+ * +1 mil vendidos; Smart TV Samsung 32" HD LED LS32H5000 (loja
+ * oficial 2Eletro, FULL) R$ 1.073,79 (preço "de" R$ 2.000,00),
+ * nota 4,8, 12.522 opiniões e +50 mil vendidos — produto
+ * diferente da Smart TV Samsung 50" da Shopee já cadastrada; e
+ * Copo Térmico Gigante 1,2L Inox com Tampa e Canudo (vendedor
+ * Romantic Crown, FULL) R$ 48,99, nota 4,9, 27.747 opiniões e
+ * +50 mil vendidos — diferente dos térmicos já cadastrados
+ * (Monster 360ml, Soprano 1L e Gocase 750ml). FOTOS: as 6 foram
+ * conferidas retornando a foto real do produto; a da escova foi
+ * cadastrada na forma og:image (-O) porque a URL original (-R)
+ * era miniatura de 70px. Comissões não exibidas — ficam
+ * "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -3147,6 +3173,126 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://http2.mlstatic.com/D_NQ_NP_763677-MLA99851710235_112025-O.webp',
     affiliateUrl: 'https://meli.la/2UHsPAY',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'colchao-inflavel-casal-o2flow-inflador-aveludado-200kg-1tp6ndn',
+    name: 'Colchão Inflável Casal O2Flow com Inflador Aveludado até 200kg',
+    category: 'casa',
+    platform: 'mercado-livre',
+    priceCents: 12990,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_608544-MLA95710708832_102025-O.webp',
+    affiliateUrl: 'https://meli.la/1tp6ndN',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'dispenser-detergente-3-em-1-porta-esponja-inox-2k7zvab',
+    name: 'Dispenser de Detergente 3 em 1 com Porta Esponja Inox',
+    category: 'cozinha',
+    platform: 'mercado-livre',
+    priceCents: 3677,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_976584-MLA117700205303_092026-O.webp',
+    affiliateUrl: 'https://meli.la/2K7zVab',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'escova-eletrica-limpeza-deckcasa-jy-6010-3000mah-1zgljyw',
+    name: 'Escova Elétrica de Limpeza DeckCasa JY-6010 3000mAh',
+    category: 'casa',
+    platform: 'mercado-livre',
+    priceCents: 5999,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_Q_NP_824959-MLA99446279174_112025-O.webp',
+    affiliateUrl: 'https://meli.la/1ZgLJYw',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'relogio-parede-led-digital-alarme-sensor-umidade-1xqqbhq',
+    name: 'Relógio de Parede LED Digital Grande com Alarme e Sensor de Umidade/Temperatura',
+    category: 'casa',
+    platform: 'mercado-livre',
+    priceCents: 12990,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_734116-MLA115349338737_072026-O.webp',
+    affiliateUrl: 'https://meli.la/1xqqbhq',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'smart-tv-samsung-32-hd-led-ls32h5000-14xs4bv',
+    name: 'Smart TV Samsung 32" HD LED LS32H5000',
+    category: 'tecnologia',
+    platform: 'mercado-livre',
+    priceCents: 107379,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_896538-MLA118637745827_102026-O.webp',
+    affiliateUrl: 'https://meli.la/14Xs4Bv',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'copo-termico-gigante-1-2l-inox-tampa-canudo-2i5yzng',
+    name: 'Copo Térmico Gigante 1,2L Inox com Tampa e Canudo',
+    category: 'cozinha',
+    platform: 'mercado-livre',
+    priceCents: 4899,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_763470-MLA115323351322_082026-O.webp',
+    affiliateUrl: 'https://meli.la/2i5YznG',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

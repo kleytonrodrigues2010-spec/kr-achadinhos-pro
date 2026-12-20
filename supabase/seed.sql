@@ -1223,3 +1223,29 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 6 produtos do Mercado Livre (20/12/2026): continuação da lista dos mais compartilhados enviada por ele, links de afiliado gerados na Central de Afiliados dele e dados lidos das páginas dos anúncios no mesmo dia. Comissões NÃO exibidas — ficam "a confirmar", nada lançado como venda.
+-- (1) Colchão Inflável Casal O2Flow com Inflador Aveludado até 200kg (loja oficial Planeta do Bebe, FULL): R$ 129,90 (preço "de" R$ 179,90). Nota 4,6, 15.023 opiniões e +50 mil vendidos. Foto real confirmada.
+-- (2) Dispenser de Detergente 3 em 1 com Porta Esponja Inox (loja oficial SóLar Variedades, FULL): R$ 36,77 (preço "de" R$ 69,90). Nota 4,8, 4.587 opiniões e +10 mil vendidos. Foto real confirmada.
+-- (3) Escova Elétrica de Limpeza DeckCasa JY-6010 3000mAh (loja oficial DeckCasa): R$ 59,99 (preço "de" R$ 77,99). Nota 4,7, 69.770 opiniões e +250 mil vendidos. Foto na forma og:image (-O): a URL original (-R) era miniatura de 70px.
+-- (4) Relógio de Parede LED Digital Grande com Alarme e Sensor de Umidade/Temperatura (loja oficial Armstrong): R$ 129,90 (preço "de" R$ 216,50). Nota 4,8, 1.479 opiniões e +1 mil vendidos. Foto real confirmada.
+-- (5) Smart TV Samsung 32" HD LED LS32H5000 (loja oficial 2Eletro, FULL): R$ 1.073,79 (preço "de" R$ 2.000,00). Nota 4,8, 12.522 opiniões e +50 mil vendidos. Produto diferente da Smart TV Samsung 50" da Shopee já cadastrada. Foto real confirmada.
+-- (6) Copo Térmico Gigante 1,2L Inox com Tampa e Canudo (vendedor Romantic Crown, FULL): R$ 48,99. Nota 4,9, 27.747 opiniões e +50 mil vendidos. Diferente dos térmicos já cadastrados (Monster 360ml, Soprano 1L e Gocase 750ml). Foto real confirmada.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('colchao-inflavel-casal-o2flow-inflador-aveludado-200kg-1tp6ndn', 'Colchão Inflável Casal O2Flow com Inflador Aveludado até 200kg', 'casa', 'mercado-livre', 12990, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_608544-MLA95710708832_102025-O.webp', 'https://meli.la/1tp6ndN', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('dispenser-detergente-3-em-1-porta-esponja-inox-2k7zvab', 'Dispenser de Detergente 3 em 1 com Porta Esponja Inox', 'cozinha', 'mercado-livre', 3677, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_976584-MLA117700205303_092026-O.webp', 'https://meli.la/2K7zVab', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('escova-eletrica-limpeza-deckcasa-jy-6010-3000mah-1zgljyw', 'Escova Elétrica de Limpeza DeckCasa JY-6010 3000mAh', 'casa', 'mercado-livre', 5999, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_Q_NP_824959-MLA99446279174_112025-O.webp', 'https://meli.la/1ZgLJYw', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('relogio-parede-led-digital-alarme-sensor-umidade-1xqqbhq', 'Relógio de Parede LED Digital Grande com Alarme e Sensor de Umidade/Temperatura', 'casa', 'mercado-livre', 12990, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_734116-MLA115349338737_072026-O.webp', 'https://meli.la/1xqqbhq', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('smart-tv-samsung-32-hd-led-ls32h5000-14xs4bv', 'Smart TV Samsung 32" HD LED LS32H5000', 'tecnologia', 'mercado-livre', 107379, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_896538-MLA118637745827_102026-O.webp', 'https://meli.la/14Xs4Bv', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('copo-termico-gigante-1-2l-inox-tampa-canudo-2i5yzng', 'Copo Térmico Gigante 1,2L Inox com Tampa e Canudo', 'cozinha', 'mercado-livre', 4899, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_763470-MLA115323351322_082026-O.webp', 'https://meli.la/2i5YznG', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
