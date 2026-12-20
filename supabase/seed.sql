@@ -1173,3 +1173,25 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 4 produtos do Mercado Livre (20/12/2026): lista de ferramentas, links de afiliado gerados na Central de Afiliados dele e dados lidos das páginas dos anúncios no mesmo dia. Comissões NÃO exibidas — ficam "a confirmar", nada lançado como venda.
+-- (1) Mini Soprador de Ar Turbo Davely 130000rpm USB-C Recarregável (loja I LOVE PEN, Oficial, MercadoLíder Platinum): R$ 46,90 (preço "de" R$ 96,00). Nota 4,5, 11.856 opiniões e +50 mil vendidos. FOTO: a URL retornou o GIF placeholder "imagem indisponível" do ML na conferência da rede de testes — cadastrada com a URL do anúncio mesmo assim; foto real a confirmar/trocar.
+-- (2) Pistola de Pintura Elétrica HVLP 1.250L 600W TPP150 The Black Tools (loja oficial The Black Tools, Platinum): R$ 193,09 (preço "de" R$ 299,90). Nota 4,8, 8.286 opiniões e +10 mil vendidos. Foto real principal confirmada. O comprador escolhe a voltagem 127V/220V na página do anúncio.
+-- (3) Kit Eletricista Tramontina 9 Peças — 3 alicates + 3 chaves de fenda + 3 Philips (vendedor MULTIFLEXDISTRIBUIDOR23, MercadoLíder): R$ 148,90. Nota 4,9, 188 opiniões e +500 vendidos. FOTO: a URL retornou o GIF placeholder "imagem indisponível" do ML na conferência da rede de testes — cadastrada com a URL do anúncio mesmo assim; foto real a confirmar/trocar.
+-- (4) Kit Ferro de Solda 60W com Regulagem + Estanho e Fluxo + Pontas Extras (loja DIVINO ELETRÔNICOS, Oficial, Platinum): R$ 55,00. Nota 4,8, 2.991 opiniões e +5 mil vendidos. A voltagem é escolhida na página do anúncio. FOTO: a URL retornou o GIF placeholder "imagem indisponível" do ML na conferência da rede de testes — cadastrada com a URL do anúncio mesmo assim; foto real a confirmar/trocar.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('mini-soprador-de-ar-turbo-davely-130000rpm-usb-c-recarregavel-1psavkx', 'Mini Soprador de Ar Turbo Davely 130000rpm USB-C Recarregável', 'ferramentas', 'mercado-livre', 4690, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_730500-MLA136194123131_102025-O.webp', 'https://meli.la/1pSavkx', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('pistola-de-pintura-eletrica-hvlp-1250l-600w-tpp150-the-black-tools-2bnuxte', 'Pistola de Pintura Elétrica HVLP 1.250L 600W TPP150 The Black Tools', 'ferramentas', 'mercado-livre', 19309, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_987172-MLA115958176971_082026-O.webp', 'https://meli.la/2BNUXTE', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('kit-eletricista-tramontina-9-pecas-1rn1r7w', 'Kit Eletricista Tramontina 9 Peças (3 alicates + 3 fenda + 3 Philips)', 'ferramentas', 'mercado-livre', 14890, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_979128-MLA120194250125_082026-O.webp', 'https://meli.la/1rn1R7W', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('kit-ferro-de-solda-60w-regulagem-estanho-fluxo-pontas-extras-1aqz4fo', 'Kit Ferro de Solda 60W com Regulagem + Estanho e Fluxo + Pontas Extras', 'ferramentas', 'mercado-livre', 5500, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_888354-MLA120193899725_082026-O.webp', 'https://meli.la/1AQZ4Fo', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

@@ -42,9 +42,9 @@ const LEVA_14_MODA_IDS = [
 ]
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 12 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 16 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(12)
+    expect(ml).toHaveLength(16)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(135)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(135)
-    expect(mergeCatalog(seedProducts)).toHaveLength(135)
+    expect(merged).toHaveLength(139)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(139)
+    expect(mergeCatalog(seedProducts)).toHaveLength(139)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -879,5 +879,48 @@ describe('catálogo Mercado Livre', () => {
       p.id.includes('esmerilhadeira'),
     )
     expect(esmerilhadeira!.name).toContain('Bosch GWS 700')
+  })
+  it('tem os 4 de ferramentas do Mercado Livre de 20/12 (leva 2) com link dele, preço e foto', () => {
+    const LEVA2_20ML_FERRAMENTAS_IDS = [
+      'mini-soprador-de-ar-turbo-davely-130000rpm-usb-c-recarregavel-1psavkx',
+      'pistola-de-pintura-eletrica-hvlp-1250l-600w-tpp150-the-black-tools-2bnuxte',
+      'kit-eletricista-tramontina-9-pecas-1rn1r7w',
+      'kit-ferro-de-solda-60w-regulagem-estanho-fluxo-pontas-extras-1aqz4fo',
+    ]
+    const novos = seedProducts.filter((p) =>
+      LEVA2_20ML_FERRAMENTAS_IDS.includes(p.id),
+    )
+    expect(novos).toHaveLength(4)
+    expect(novos.every((p) => p.platform === 'mercado-livre')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: soprador Davely
+    // R$ 46,90 (preço "de" R$ 96,00); pistola HVLP R$ 193,09
+    // (preço "de" R$ 299,90); kit Tramontina R$ 148,90; kit de
+    // solda R$ 55,00.
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      4690, 19309, 14890, 5500,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://meli.la/1pSavkx',
+      'https://meli.la/2BNUXTE',
+      'https://meli.la/1rn1R7W',
+      'https://meli.la/1AQZ4Fo',
+    ])
+    expect(novos.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
+      true,
+    )
+    expect(novos.map((p) => p.category)).toEqual([
+      'ferramentas',
+      'ferramentas',
+      'ferramentas',
+      'ferramentas',
+    ])
+    const soprador = novos.find((p) => p.id.includes('soprador'))
+    expect(soprador!.name).toContain('Davely')
+    const pistola = novos.find((p) => p.id.includes('pistola'))
+    expect(pistola!.name).toContain('The Black Tools')
+    const tramontina = novos.find((p) => p.id.includes('tramontina'))
+    expect(tramontina!.name).toContain('Tramontina 9 Peças')
+    const solda = novos.find((p) => p.id.includes('solda'))
+    expect(solda!.name).toContain('Ferro de Solda 60W')
   })
 })

@@ -179,6 +179,28 @@ import type { Product } from '@/lib/types'
  * Inter Level Brasil, loja oficial, MercadoLíder Platinum)
  * R$ 395,81, nota 4,9, 58 opiniões e +100 vendidos. Comissões não
  * exibidas — ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 4 do Mercado Livre, da lista de
+ * ferramentas (links gerados na Central de Afiliados dele, dados
+ * lidos dos anúncios no mesmo dia): Mini Soprador de Ar Turbo
+ * Davely 130000rpm USB-C Recarregável (loja I LOVE PEN, Oficial,
+ * MercadoLíder Platinum) R$ 46,90 (preço "de" R$ 96,00), nota 4,5,
+ * 11.856 opiniões e +50 mil vendidos; Pistola de Pintura Elétrica
+ * HVLP 1.250L 600W TPP150 The Black Tools (loja oficial The Black
+ * Tools, Platinum) R$ 193,09 (preço "de" R$ 299,90), nota 4,8,
+ * 8.286 opiniões e +10 mil vendidos — o comprador escolhe a
+ * voltagem 127V/220V na página do anúncio; Kit Eletricista
+ * Tramontina 9 Peças, 3 alicates + 3 chaves de fenda + 3 Philips
+ * (vendedor MULTIFLEXDISTRIBUIDOR23, MercadoLíder) R$ 148,90,
+ * nota 4,9, 188 opiniões e +500 vendidos; e Kit Ferro de Solda
+ * 60W com Regulagem + Estanho e Fluxo + Pontas Extras (loja
+ * DIVINO ELETRÔNICOS, Oficial, Platinum) R$ 55,00, nota 4,8,
+ * 2.991 opiniões e +5 mil vendidos — a voltagem também é escolhida
+ * na página do anúncio. FOTOS: a da pistola foi confirmada como
+ * imagem real; as do soprador, do kit Tramontina e do kit de solda
+ * retornaram o GIF placeholder "imagem indisponível" do ML na
+ * conferência feita da rede de testes e foram cadastradas com a
+ * URL do anúncio mesmo assim — foto real a confirmar/trocar.
+ * Comissões não exibidas — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2871,6 +2893,86 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://http2.mlstatic.com/D_NQ_NP_2X_789300-MLA92719419044_102025-F.webp',
     affiliateUrl: 'https://meli.la/2QQDYfb',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'mini-soprador-de-ar-turbo-davely-130000rpm-usb-c-recarregavel-1psavkx',
+    name: 'Mini Soprador de Ar Turbo Davely 130000rpm USB-C Recarregável',
+    category: 'ferramentas',
+    platform: 'mercado-livre',
+    priceCents: 4690,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_730500-MLA136194123131_102025-O.webp',
+    affiliateUrl: 'https://meli.la/1pSavkx',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'pistola-de-pintura-eletrica-hvlp-1250l-600w-tpp150-the-black-tools-2bnuxte',
+    name: 'Pistola de Pintura Elétrica HVLP 1.250L 600W TPP150 The Black Tools',
+    category: 'ferramentas',
+    platform: 'mercado-livre',
+    priceCents: 19309,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_987172-MLA115958176971_082026-O.webp',
+    affiliateUrl: 'https://meli.la/2BNUXTE',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-eletricista-tramontina-9-pecas-1rn1r7w',
+    name: 'Kit Eletricista Tramontina 9 Peças (3 alicates + 3 fenda + 3 Philips)',
+    category: 'ferramentas',
+    platform: 'mercado-livre',
+    priceCents: 14890,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_979128-MLA120194250125_082026-O.webp',
+    affiliateUrl: 'https://meli.la/1rn1R7W',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-ferro-de-solda-60w-regulagem-estanho-fluxo-pontas-extras-1aqz4fo',
+    name: 'Kit Ferro de Solda 60W com Regulagem + Estanho e Fluxo + Pontas Extras',
+    category: 'ferramentas',
+    platform: 'mercado-livre',
+    priceCents: 5500,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_888354-MLA120193899725_082026-O.webp',
+    affiliateUrl: 'https://meli.la/1AQZ4Fo',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,
