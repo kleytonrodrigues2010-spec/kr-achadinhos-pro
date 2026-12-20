@@ -289,9 +289,14 @@ import type { Product } from '@/lib/types'
  * ao compartilhar: R$ 938,31 (41% de desconto). A página do
  * anúncio não pôde ser lida nesta sessão (a Shopee recusou a
  * leitura), então o preço cadastrado é o anunciado por ele,
- * A CONFIRMAR, e a foto entra como CAPA ILUSTRATIVA KR
- * (imageUrl null) até a foto real chegar — trocar quando ele
- * enviar o print. Produto diferente da única caixa de som já
+ * A CONFIRMAR. Entrou sem foto (CAPA ILUSTRATIVA KR), mas a
+ * FOTO FOI CORRIGIDA no mesmo dia 20/12/2026: a foto real do
+ * anúncio (torre preta com dois woofers e anéis de LED verdes,
+ * loja SelectKasa) foi recuperada do CDN oficial da Shopee —
+ * é a mesma foto usada na produção do vídeo do produto, com
+ * o arquivo local conferido byte a byte (MD5 igual). O preço
+ * segue A CONFIRMAR: a fonte da foto não confirmou os
+ * R$ 938,31. Produto diferente da única caixa de som já
  * cadastrada (JBL Go 4, portátil). Comissão não exibida —
  * fica "a confirmar". Ele escolheu esse produto pro carrossel
  * de amanhã (21/12/2026).
@@ -3384,7 +3389,8 @@ export const seedProducts: Product[] = [
     description: '',
     highlights: [],
     tags: [],
-    imageUrl: null,
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820m3-mnx6v3u4prlw0e',
     affiliateUrl: 'https://s.shopee.com.br/3qPbU7VxRa',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,

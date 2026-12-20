@@ -443,21 +443,19 @@ describe('catálogo Mercado Livre', () => {
     const halter = novos.find((p) => p.id.includes('halter-emborrachado'))
     expect(halter!.name).toContain('unidade')
   })
-  it('sem foto real só a lâmpada do TikTok, os 3 da leva de 19/12 à noite e a caixa de som Pulse de 20/12 (capa ilustrativa KR)', () => {
+  it('sem foto real só a lâmpada do TikTok e os 3 da leva de 19/12 à noite (capa ilustrativa KR)', () => {
     // Foto da lâmpada não é exposta fora do app do TikTok (link direto de
     // produto, sem og:image); os demais 47 sem foto ganharam a foto real em
     // 19/12. Os 3 novos (shorts cinta, creatina Growth e kit Empalux) têm
     // vídeo como mídia principal do anúncio — sem foto real por enquanto.
-    // A Caixa de Som Torre Pulse SP518 (20/12) entrou sem foto porque a
-    // página do anúncio não pôde ser lida na sessão do cadastro — capa
-    // ilustrativa KR até ele enviar o print.
+    // A Caixa de Som Torre Pulse SP518 (20/12) entrou sem foto, mas a foto
+    // real foi recuperada do CDN da Shopee no mesmo dia (ver teste dela).
     const semFoto = seedProducts.filter((p) => !p.imageUrl)
     expect(semFoto.map((p) => p.id)).toEqual([
       'lampada-noturna-led-sensor-usb',
       'shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw',
       'creatina-monohidratada-growth-supplements-shopee-akd3ifixee',
       'kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3',
-      'caixa-som-torre-pulse-sp518-2000w-bluetooth-led-shopee-3qpbu7vxra',
     ])
     const tiktokComFoto = seedProducts.filter(
       (p) => p.platform === 'tiktok-shop' && p.imageUrl,
@@ -1075,7 +1073,7 @@ describe('catálogo Mercado Livre', () => {
     )
     expect(ventiladores.length).toBeGreaterThanOrEqual(3)
   })
-  it('tem a Caixa de Som Torre Pulse SP518 da Shopee de 20/12 com link dele e capa ilustrativa', () => {
+  it('tem a Caixa de Som Torre Pulse SP518 da Shopee de 20/12 com link dele e foto real', () => {
     const novo = seedProducts.find(
       (p) =>
         p.id ===
@@ -1089,9 +1087,13 @@ describe('catálogo Mercado Livre', () => {
     // ser lida nesta sessão, então o preço fica A CONFIRMAR.
     expect(novo!.priceCents).toBe(93831)
     expect(novo!.affiliateUrl).toBe('https://s.shopee.com.br/3qPbU7VxRa')
-    // Sem foto real por enquanto: capa ilustrativa KR (imageUrl
-    // null) até ele enviar o print do anúncio.
-    expect(novo!.imageUrl).toBeNull()
+    // Foto real do anúncio recuperada do CDN oficial da Shopee
+    // em 20/12/2026 (mesma foto usada no vídeo do produto, arquivo
+    // local conferido byte a byte). Entrou como capa ilustrativa
+    // KR (imageUrl null) e foi corrigida no mesmo dia.
+    expect(novo!.imageUrl).toBe(
+      'https://down-br.img.susercontent.com/file/br-11134207-820m3-mnx6v3u4prlw0e',
+    )
     expect(novo!.name).toContain('Pulse SP518')
     // Produto diferente da única caixa de som já cadastrada
     // (JBL Go 4, portátil, também da Shopee).
