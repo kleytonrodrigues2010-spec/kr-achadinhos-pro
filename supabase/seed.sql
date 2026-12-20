@@ -995,3 +995,23 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 3 produtos da Shopee (20/12/2026): continuação da lista dos mais procurados e mais vendidos, links de afiliado gerados no painel dele e dados lidos das páginas dos anúncios no mesmo dia. Comissões NÃO exibidas no painel — ficam "a confirmar", nada lançado como venda. Todos com foto real principal confirmada.
+-- (1) Protetor Solar Facial PS-01 FPS 60 Principia (loja Principia Skincare, Oficial/Mall): R$ 49,14 (preço "de" R$ 53,99). Nota 4,9, 124,3 mil avaliações e +200 mil vendidos.
+-- (2) Liquidificador Mondial L-99 Turbo 550W 3 Velocidades (loja LOI BRASIL, Mall/Oficial): preço cadastrado R$ 96,61 = valor no Pix com cupom (R$ 112,99 sem cupom). Nota 4,9, 132,5 mil avaliações e +200 mil vendidos.
+-- (3) Aspirador de Pó e Água WAP GTW 10 1400W 10 Litros 127V (loja Webcontinental ES, Mall/Oficial): preço cadastrado R$ 238,55 = valor no Pix com cupom (R$ 279,00 sem cupom). Nota 4,9, 3 mil avaliações e +6 mil vendidos. Produto DIFERENTE da Lavadora de Alta Pressão WAP já cadastrada.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('protetor-solar-facial-ps-01-fps-60-principia-shopee-gszrbnlgl', 'Protetor Solar Facial PS-01 FPS 60 Principia', 'beleza', 'shopee', 4914, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mibo3qlzh3peb9', 'https://s.shopee.com.br/gSZRBNlGl', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('liquidificador-mondial-l-99-turbo-550w-shopee-w99esoobk', 'Liquidificador Mondial L-99 Turbo 550W 3 Velocidades', 'cozinha', 'shopee', 9661, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mc83lzgsjahsc3', 'https://s.shopee.com.br/W99EsOObk', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('aspirador-po-agua-wap-gtw-10-1400w-shopee-lpj2zp1wj', 'Aspirador de Pó e Água WAP GTW 10 1400W 10 Litros 127V', 'casa', 'shopee', 23855, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rdwc-m0z2bbz1q0sn91', 'https://s.shopee.com.br/Lpj2ZP1wj', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

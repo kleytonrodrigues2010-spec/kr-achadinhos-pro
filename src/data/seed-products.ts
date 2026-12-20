@@ -40,6 +40,18 @@ import type { Product } from '@/lib/types'
  * (R$ 129,99 nos outros métodos) — a areia entrou em "casa" porque o
  * site ainda não tem categoria pet. Comissões não exibidas no painel —
  * ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 3 da Shopee da mesma lista dos mais
+ * procurados e mais vendidos (links gerados no painel de afiliados dele,
+ * dados lidos dos anúncios no mesmo dia), todos com foto real:
+ * Protetor Solar Facial PS-01 FPS 60 Principia (loja Principia
+ * Skincare, Oficial/Mall) R$ 49,14 (preço "de" R$ 53,99), nota 4,9,
+ * 124,3 mil avaliações e +200 mil vendidos; Liquidificador Mondial
+ * L-99 Turbo 550W (loja LOI BRASIL, Mall/Oficial) R$ 96,61 no Pix com
+ * cupom (R$ 112,99 sem cupom), nota 4,9, 132,5 mil avaliações e
+ * +200 mil vendidos; e Aspirador de Pó e Água WAP GTW 10 1400W 10L
+ * 127V (loja Webcontinental ES, Mall/Oficial) R$ 238,55 no Pix com
+ * cupom (R$ 279,00 sem cupom), nota 4,9, 3 mil avaliações e +6 mil
+ * vendidos. Comissões não exibidas no painel — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2071,6 +2083,66 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mcuzzqxt5zjm27',
     affiliateUrl: 'https://s.shopee.com.br/4LLrnCsNWw',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'protetor-solar-facial-ps-01-fps-60-principia-shopee-gszrbnlgl',
+    name: 'Protetor Solar Facial PS-01 FPS 60 Principia',
+    category: 'beleza',
+    platform: 'shopee',
+    priceCents: 4914,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mibo3qlzh3peb9',
+    affiliateUrl: 'https://s.shopee.com.br/gSZRBNlGl',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'liquidificador-mondial-l-99-turbo-550w-shopee-w99esoobk',
+    name: 'Liquidificador Mondial L-99 Turbo 550W 3 Velocidades',
+    category: 'cozinha',
+    platform: 'shopee',
+    priceCents: 9661,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mc83lzgsjahsc3',
+    affiliateUrl: 'https://s.shopee.com.br/W99EsOObk',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'aspirador-po-agua-wap-gtw-10-1400w-shopee-lpj2zp1wj',
+    name: 'Aspirador de Pó e Água WAP GTW 10 1400W 10 Litros 127V',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 23855,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-7rdwc-m0z2bbz1q0sn91',
+    affiliateUrl: 'https://s.shopee.com.br/Lpj2ZP1wj',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(102)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(102)
-    expect(mergeCatalog(seedProducts)).toHaveLength(102)
+    expect(merged).toHaveLength(105)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(105)
+    expect(mergeCatalog(seedProducts)).toHaveLength(105)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 85 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 88 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(85)
+    expect(shopee).toHaveLength(88)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -569,5 +569,33 @@ describe('catálogo Mercado Livre', () => {
     const areia = novos.find((p) => p.id.includes('catbio'))
     expect(areia!.name).toContain('Catbio')
     expect(areia!.name).toContain('8Kg')
+  })
+  it('tem os 3 da Shopee de 20/12 (mais procurados, 2ª leva) com link dele, preço e foto real', () => {
+    const LEVA_20B_IDS = [
+      'protetor-solar-facial-ps-01-fps-60-principia-shopee-gszrbnlgl',
+      'liquidificador-mondial-l-99-turbo-550w-shopee-w99esoobk',
+      'aspirador-po-agua-wap-gtw-10-1400w-shopee-lpj2zp1wj',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20B_IDS.includes(p.id))
+    expect(novos).toHaveLength(3)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: Principia R$ 49,14 (de
+    // R$ 53,99); Mondial R$ 96,61 e WAP R$ 238,55 = Pix com cupom
+    // (R$ 112,99 e R$ 279,00 sem cupom).
+    expect(novos.map((p) => p.priceCents)).toEqual([4914, 9661, 23855])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/gSZRBNlGl',
+      'https://s.shopee.com.br/W99EsOObk',
+      'https://s.shopee.com.br/Lpj2ZP1wj',
+    ])
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual(['beleza', 'cozinha', 'casa'])
+    // O aspirador WAP GTW 10 é produto diferente da lavadora WAP já
+    // cadastrada — ids distintos, sem duplicidade.
+    const wap = seedProducts.filter((p) => p.name.includes('WAP'))
+    expect(new Set(wap.map((p) => p.id)).size).toBe(wap.length)
+    expect(wap.length).toBeGreaterThanOrEqual(2)
   })
 })
