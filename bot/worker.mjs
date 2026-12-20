@@ -3,7 +3,7 @@ import { collectGrowthInsights } from './growth-insights-core.mjs'
 
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
-const REVISION = 'radar-insights-v2'
+const REVISION = 'instagram-diagnostic-v3'
 function dedicatedStorage(env) {
   try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
 }
@@ -235,20 +235,48 @@ export function instagramCaption(product) {
   ].join('\n\n')
 }
 
+// Only allow official Meta hosts. Never follow redirects or log raw API messages.
+class InstagramDiagnosticError extends Error {
+  constructor(reason, response, data) {
+    super('Instagram: ' + reason)
+    this.diagnostic = { reason }
+    if (Number.isInteger(response?.status)) this.diagnostic.httpStatus = response.status
+    for (const [source, target] of [['code', 'metaCode'], ['error_subcode', 'metaSubcode']]) {
+      const value = data?.error?.[source]
+      if (Number.isSafeInteger(value) && value >= 0 && value <= 99999999) this.diagnostic[target] = value
+    }
+  }
+}
+
 function instagramApi(env, fetcher) {
   const version = env.INSTAGRAM_API_VERSION || 'v25.0'
   const userId = env.INSTAGRAM_USER_ID
-  if (!/^v\d+[.]\d+$/.test(version) || !/^\d+$/.test(userId)) throw new Error('Configuração do Instagram inválida')
-  const base = `https://graph.instagram.com/${version}`
+  const host = env.INSTAGRAM_API_HOST || 'graph.instagram.com'
+  if (!/^v\d+[.]\d+$/.test(version) || !/^\d+$/.test(userId) ||
+      !['graph.instagram.com', 'graph.facebook.com'].includes(host)) {
+    throw new InstagramDiagnosticError('configuration_invalid')
+  }
+  const base = `https://${host}/${version}`
   const headers = { Authorization: `Bearer ${env.INSTAGRAM_ACCESS_TOKEN}` }
   return {
     async call(path, params, method = 'POST') {
       const query = new URLSearchParams(params)
       const url = `${base}/${path}`
-      const result = await jsonRequest(method === 'GET' ? `${url}?${query}` : url, {
-        method, headers, ...(method === 'POST' ? { body: query } : {}),
-      }, fetcher)
-      if (result.error) throw new Error('Instagram recusou a solicitação')
+      let response
+      try {
+        response = await fetcher(method === 'GET' ? `${url}?${query}` : url, {
+          method, headers, ...(method === 'POST' ? { body: query } : {}),
+          redirect: 'manual', signal: AbortSignal.timeout(10000),
+        })
+      } catch {
+        throw new InstagramDiagnosticError('request_failed')
+      }
+      if (response.status >= 300 && response.status < 400) throw new InstagramDiagnosticError('redirect_blocked', response)
+      let result
+      try { result = await response.json() } catch {
+        throw new InstagramDiagnosticError('invalid_response', response)
+      }
+      if (!response.ok || result?.error) throw new InstagramDiagnosticError('api_rejected', response, result)
       return result
     },
     userId,
@@ -258,8 +286,9 @@ function instagramApi(env, fetcher) {
 async function verifiedInstagram(env, fetcher) {
   const api = instagramApi(env, fetcher)
   const profile = await api.call(api.userId, { fields: 'id,username' }, 'GET')
-  if (String(profile.id) !== api.userId || profile.username?.toLowerCase() !== 'krachadinhospro') {
-    throw new Error('Perfil do Instagram não confirmado')
+  if (String(profile?.id) !== api.userId || typeof profile?.username !== 'string' ||
+      profile.username.toLowerCase() !== 'krachadinhospro') {
+    throw new InstagramDiagnosticError('profile_mismatch')
   }
   return api
 }
@@ -361,7 +390,11 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
     try {
       await verifiedInstagram(env, fetcher)
       results.instagram = 'profile_verified'
-    } catch { results.instagram = 'validation_failed' }
+    } catch (error) {
+      results.instagram = 'validation_failed'
+      results.instagramDiagnostic = error instanceof InstagramDiagnosticError
+        ? error.diagnostic : { reason: 'unexpected_error' }
+    }
   }
   if (enabled(env.BOT_VALIDATE_INSTAGRAM_INSIGHTS)) {
     results.instagramInsights = 'not_configured'
@@ -442,4 +475,5 @@ export default {
     }))
   },
 }
+
 
