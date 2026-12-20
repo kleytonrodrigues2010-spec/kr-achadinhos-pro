@@ -1085,3 +1085,27 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 5 produtos da Shopee (20/12/2026): continuação da lista dos mais procurados e mais vendidos, links de afiliado gerados no painel dele e dados lidos das páginas dos anúncios no mesmo dia. Todos com foto real principal confirmada e na categoria tecnologia. Comissões NÃO exibidas no painel — ficam "a confirmar", nada lançado como venda — EXCETO a da JBL Go 4, exibida no painel como 9% por venda (potencial do painel; não entra na tabela commissions, que só registra comissão lançada).
+-- (1) iPhone 17 256GB 5G Tela 6,3" 48MP (loja ArizonaShop): preço cadastrado R$ 6.349,00 = valor no Pix com cupom (R$ 6.899,00 sem cupom; preço de oferta relâmpago, pode mudar). Nota 5,0, 796 avaliações e +1 mil vendidos.
+-- (2) Fire TV Stick HD 2ª Geração 2026 Amazon com Alexa (loja Magalu, Mall/Oficial): preço cadastrado R$ 278,87 = valor no Pix (R$ 293,54 nos outros métodos). Nota 5,0, 6 avaliações e 66 vendidos — anúncio novo da Magalu, volume ainda baixo.
+-- (3) Gift Card PlayStation Store R$ 150, código digital (produto digital da Shopee; vendedor não identificado na página desktop): R$ 150,00 (valor de face). Nota 5,0 e +7 mil vendidos. Natureza DIGITAL: é código enviado após a compra, não produto físico.
+-- (4) Microfone de Lapela Hollyland Lark M2 Combo Duo USB-C/Lightning/Câmera (loja ZeM Acessorios): preço cadastrado R$ 651,25 = valor no Pix (R$ 707,88 nos outros métodos; oferta relâmpago). Nota 5,0, 1,7 mil avaliações e +5 mil vendidos.
+-- (5) Caixa de Som JBL Go 4 Bluetooth Portátil à Prova D'água (loja Best Online, Oficial/Mall): preço cadastrado R$ 365,66 = valor no Pix (R$ 384,90 nos outros métodos). Nota 5,0, 1 avaliação e 1 vendido — original confirmado (marca JBL/Harman e homologação Anatel), volume baixo na Shopee e preço maior que o campeão do Mercado Livre (R$ 257,46). Comissão exibida no painel: 9%.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('iphone-17-256gb-5g-tela-63-48mp-shopee-80faeetpfz', 'iPhone 17 256GB 5G Tela 6,3" 48MP', 'tecnologia', 'shopee', 634900, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820mc-mng5po7spix0de', 'https://s.shopee.com.br/80FAEETpfZ', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('fire-tv-stick-hd-2-geracao-2026-amazon-alexa-shopee-8vbqp9rveg', 'Fire TV Stick HD 2ª Geração 2026 Amazon com Alexa', 'tecnologia', 'shopee', 27887, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258p-muwgpodhy2ve48', 'https://s.shopee.com.br/8VBQp9Rveg', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('gift-card-playstation-store-150-digital-shopee-8ks0cqsyzf', 'Gift Card PlayStation Store R$ 150 (Código Digital)', 'tecnologia', 'shopee', 15000, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134225-7r98o-lwegh7x8086u53', 'https://s.shopee.com.br/8Ks0cqSYzf', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('microfone-lapela-hollyland-lark-m2-combo-duo-shopee-aajeodlah2', 'Microfone de Lapela Hollyland Lark M2 Combo Duo (USB-C/Lightning/Câmera)', 'tecnologia', 'shopee', 65125, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-82582-mgcs5uyued5514', 'https://s.shopee.com.br/AAJeoDLaH2', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('caixa-som-jbl-go-4-bluetooth-portatil-prova-dagua-shopee-a00ebumdc1', 'Caixa de Som JBL Go 4 Bluetooth Portátil à Prova D''água', 'tecnologia', 'shopee', 36566, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgzbi4n1kxl138', 'https://s.shopee.com.br/A00EbuMDc1', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

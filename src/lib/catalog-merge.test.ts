@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(119)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(119)
-    expect(mergeCatalog(seedProducts)).toHaveLength(119)
+    expect(merged).toHaveLength(124)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(124)
+    expect(mergeCatalog(seedProducts)).toHaveLength(124)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 102 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 107 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(102)
+    expect(shopee).toHaveLength(107)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -719,5 +719,49 @@ describe('catálogo Mercado Livre', () => {
     expect(blackout!.name).toContain('Blackout')
     const retrovisor = novos.find((p) => p.id.includes('retrovisor'))
     expect(retrovisor!.name).toContain('Retrovisor')
+  })
+  it('tem os 5 da Shopee de 20/12 (mais procurados, 6ª leva) com link dele, preço e foto real', () => {
+    const LEVA_20F_IDS = [
+      'iphone-17-256gb-5g-tela-63-48mp-shopee-80faeetpfz',
+      'fire-tv-stick-hd-2-geracao-2026-amazon-alexa-shopee-8vbqp9rveg',
+      'gift-card-playstation-store-150-digital-shopee-8ks0cqsyzf',
+      'microfone-lapela-hollyland-lark-m2-combo-duo-shopee-aajeodlah2',
+      'caixa-som-jbl-go-4-bluetooth-portatil-prova-dagua-shopee-a00ebumdc1',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20F_IDS.includes(p.id))
+    expect(novos).toHaveLength(5)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026, todos no Pix: iPhone =
+    // Pix com cupom (R$ 6.899,00 sem cupom; oferta relâmpago), Fire TV
+    // Stick (outros métodos: R$ 293,54), Gift Card = valor de face,
+    // Hollyland (outros métodos: R$ 707,88; oferta relâmpago) e JBL
+    // (outros métodos: R$ 384,90).
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      634900, 27887, 15000, 65125, 36566,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/80FAEETpfZ',
+      'https://s.shopee.com.br/8VBQp9Rveg',
+      'https://s.shopee.com.br/8Ks0cqSYzf',
+      'https://s.shopee.com.br/AAJeoDLaH2',
+      'https://s.shopee.com.br/A00EbuMDc1',
+    ])
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual([
+      'tecnologia',
+      'tecnologia',
+      'tecnologia',
+      'tecnologia',
+      'tecnologia',
+    ])
+    // O Gift Card é produto digital (código), não mídia física.
+    const giftCard = novos.find((p) => p.id.includes('gift-card'))
+    expect(giftCard!.name).toContain('Gift Card')
+    const iphone = novos.find((p) => p.id.includes('iphone'))
+    expect(iphone!.name).toContain('iPhone 17')
+    const jbl = novos.find((p) => p.id.includes('jbl'))
+    expect(jbl!.name).toContain('JBL Go 4')
   })
 })

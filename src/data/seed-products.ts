@@ -107,6 +107,28 @@ import type { Product } from '@/lib/types'
  * Elástico (loja CONFC MODAS) R$ 65,54 (preço "de" R$ 113,00, oferta
  * relâmpago), nota 4,7, 6,7 mil avaliações e +10 mil vendidos.
  * Comissões não exibidas no painel — ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 5 da Shopee da mesma lista dos mais
+ * procurados e mais vendidos (links gerados no painel de afiliados dele,
+ * dados lidos dos anúncios no mesmo dia), todos com foto real e na
+ * categoria tecnologia: iPhone 17 256GB 5G Tela 6,3" 48MP (loja
+ * ArizonaShop) R$ 6.349,00 no Pix com cupom (R$ 6.899,00 sem cupom;
+ * preço de oferta relâmpago, pode mudar), nota 5,0, 796 avaliações e
+ * +1 mil vendidos; Fire TV Stick HD 2ª Geração 2026 Amazon com Alexa
+ * (loja Magalu, Mall/Oficial) R$ 278,87 no Pix (R$ 293,54 nos outros
+ * métodos), nota 5,0, 6 avaliações e 66 vendidos — anúncio novo da
+ * Magalu, volume ainda baixo; Gift Card PlayStation Store R$ 150
+ * (produto digital da Shopee, código enviado após a compra; vendedor
+ * não identificado na página desktop) R$ 150,00 (valor de face),
+ * nota 5,0 e +7 mil vendidos; Microfone de Lapela Hollyland Lark M2
+ * Combo Duo USB-C/Lightning/Câmera (loja ZeM Acessorios) R$ 651,25
+ * no Pix (R$ 707,88 nos outros métodos; oferta relâmpago), nota 5,0,
+ * 1,7 mil avaliações e +5 mil vendidos; e Caixa de Som JBL Go 4
+ * Bluetooth Portátil à Prova D'água (loja Best Online, Oficial/Mall)
+ * R$ 365,66 no Pix (R$ 384,90 nos outros métodos), nota 5,0, 1
+ * avaliação e 1 vendido — original confirmado (marca JBL/Harman e
+ * homologação Anatel), volume baixo na Shopee e preço maior que o
+ * campeão do Mercado Livre (R$ 257,46). Comissões: só a da JBL foi
+ * exibida no painel (9% por venda); as demais ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2478,6 +2500,106 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mhff9qok32mfb4',
     affiliateUrl: 'https://s.shopee.com.br/AAJemjEgLh',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'iphone-17-256gb-5g-tela-63-48mp-shopee-80faeetpfz',
+    name: 'iPhone 17 256GB 5G Tela 6,3" 48MP',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 634900,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820mc-mng5po7spix0de',
+    affiliateUrl: 'https://s.shopee.com.br/80FAEETpfZ',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'fire-tv-stick-hd-2-geracao-2026-amazon-alexa-shopee-8vbqp9rveg',
+    name: 'Fire TV Stick HD 2ª Geração 2026 Amazon com Alexa',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 27887,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8258p-muwgpodhy2ve48',
+    affiliateUrl: 'https://s.shopee.com.br/8VBQp9Rveg',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'gift-card-playstation-store-150-digital-shopee-8ks0cqsyzf',
+    name: 'Gift Card PlayStation Store R$ 150 (Código Digital)',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 15000,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134225-7r98o-lwegh7x8086u53',
+    affiliateUrl: 'https://s.shopee.com.br/8Ks0cqSYzf',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'microfone-lapela-hollyland-lark-m2-combo-duo-shopee-aajeodlah2',
+    name: 'Microfone de Lapela Hollyland Lark M2 Combo Duo (USB-C/Lightning/Câmera)',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 65125,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-82582-mgcs5uyued5514',
+    affiliateUrl: 'https://s.shopee.com.br/AAJeoDLaH2',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'caixa-som-jbl-go-4-bluetooth-portatil-prova-dagua-shopee-a00ebumdc1',
+    name: "Caixa de Som JBL Go 4 Bluetooth Portátil à Prova D'água",
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 36566,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgzbi4n1kxl138',
+    affiliateUrl: 'https://s.shopee.com.br/A00EbuMDc1',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,
