@@ -436,3 +436,38 @@ test('validação não roda sem autorização explícita ou no banco incorreto',
   assert.deepEqual(await validateIntegrations({...configured,BOT_VALIDATE_INTEGRATIONS:'true'},now,never),{status:'validação desativada'})
   assert.deepEqual(await validateIntegrations({...configured,BOT_ENABLED:'false',BOT_VALIDATE_INTEGRATIONS:'true'},now,never),{status:'validação desativada'})
 })
+
+test('Growth cria roteiro e legenda por tema e formato, sem publicar', async () => {
+  const { createGrowthPlan, renderGrowthMarkdown } = await import('./growth.mjs')
+  const plan = createGrowthPlan({ startDate: '2026-12-21' })
+  const kinds = { reel: 'cenas', carrossel: 'slides', stories: 'quadros' }
+  for (const item of plan.days) {
+    assert.equal(item.state, 'draft')
+    assert.equal(item.creative.kind, kinds[item.format])
+    assert.deepEqual(item.creative.steps.map(s => s.position), [1, 2, 3, 4, 5])
+    assert.equal(item.creative.steps[0].text, item.hook)
+    assert.ok(item.creative.caption.includes(item.hook))
+    assert.match(item.creative.affiliateDisclosure, /comissão/)
+    assert.match(item.creative.disclosureWhen, /caso/)
+    assert.ok(item.creative.steps.every(s => s.text && s.visual))
+  }
+  assert.equal(new Set(plan.days.map(x => x.creative.caption)).size, 7)
+  const markdown = renderGrowthMarkdown(plan)
+  assert.equal((markdown.match(/^## 2026-/gm) || []).length, 7)
+  assert.match(markdown, /nada foi publicado/)
+  assert.match(markdown, /pessoas únicas/)
+  assert.match(markdown, /compatibilidade/)
+})
+
+test('Growth separa alcance médio e soma sem inferir pessoas únicas', async () => {
+  const { summarizeGrowth } = await import('./growth.mjs')
+  const result = summarizeGrowth([
+    { postId: 'one', format: 'reel', reach: 100, saves: 2, shares: 4 },
+    { postId: 'two', format: 'reel', reach: 150, saves: 3, shares: 2 },
+  ])
+  assert.equal(result.formats[0].reach, 250)
+  assert.equal(result.formats[0].averageReachPerPost, 125)
+  assert.equal(result.formats[1].averageReachPerPost, null)
+  assert.match(result.reachNote, /não equivale a pessoas únicas/)
+  assert.equal(result.strongestFormat, null)
+})

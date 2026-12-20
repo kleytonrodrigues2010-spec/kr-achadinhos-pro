@@ -11,6 +11,39 @@ const TOPICS = [
   ['automotivo', 'Como verificar se um acessório é compatível com seu veículo', 'Confira modelo, especificação e instruções do fabricante.'],
   ['economia', 'Como decidir se uma promoção vale a pena', 'Compare preço final com frete e confira se a compra é necessária.'],
 ]
+// Educational copy only: no product, price, testimonial or promotion is presumed.
+const CONTENT = {
+  casa: ['Antes de colocar no carrinho, meça o espaço disponível.', 'Confira o material e as instruções de cuidado.', 'Compare o total com frete e veja se cabe no orçamento.'],
+  cozinha: ['Pense na tarefa que você faz com frequência na cozinha.', 'Confira as dimensões e se o material é adequado ao uso.', 'Veja como limpar e guardar o utensílio antes de decidir.'],
+  tecnologia: ['Confira o modelo do seu aparelho e o tipo de conexão.', 'Leia as especificações e as condições de garantia.', 'Compare as avaliações e a reputação do vendedor.'],
+  beleza: ['Leia a composição e as instruções do fabricante.', 'Confira se o produto é indicado para o uso que você procura.', 'Observe as avaliações sem tratar relatos como garantia de resultado.'],
+  academia: ['Escolha o acessório pela atividade que você pretende fazer.', 'Confira tamanho, material e indicação de uso.', 'Leia as instruções de conservação e segurança.'],
+  automotivo: ['Confirme o modelo e o ano do veículo.', 'Compare as especificações da peça com as do fabricante.', 'Se tiver dúvida sobre compatibilidade ou instalação, procure orientação especializada.'],
+  economia: ['Pergunte: eu realmente preciso deste produto?', 'Compare o valor total, incluindo entrega, com outras ofertas.', 'Confira as condições e a validade antes de comprar.'],
+}
+
+function createCreative(category, format, hook, callToAction) {
+  const tips = CONTENT[category]
+  const lines = [hook, ...tips, callToAction]
+  const caption = [hook + '.', ...tips, callToAction, '#KRachadinhos #CompraConsciente'].join('\n')
+  const instructions = {
+    reel: { kind: 'cenas', durationSecondsSuggested: 25,
+      steps: lines.map((copy, index) => ({ position: index + 1, text: copy, visual: index === 0
+        ? 'Mostre o título em texto grande.' : index === 4
+          ? 'Encerre com o convite na tela.' : 'Mostre a dica em texto e uma demonstração própria ou autorizada.' })) },
+    carrossel: { kind: 'slides',
+      steps: lines.map((copy, index) => ({ position: index + 1, text: copy, visual: index === 0
+        ? 'Capa com título legível.' : index === 4
+          ? 'Último slide com convite para salvar.' : 'Uma dica por slide, com exemplo visual próprio ou autorizado.' })) },
+    stories: { kind: 'quadros',
+      steps: lines.map((copy, index) => ({ position: index + 1, text: copy, visual: index === 4
+        ? 'Se desejar, adicione manualmente a caixa de perguntas.' : 'Texto grande e fundo de alto contraste.' })) },
+  }
+  return { ...instructions[format], caption,
+    affiliateDisclosure: 'Publicidade / link de afiliado: posso receber comissão se você comprar pelo meu link.',
+    disclosureWhen: 'Inclua o aviso de forma visível antes de publicar caso o conteúdo contenha links de afiliado ou seja publicidade.' }
+}
+
 const METRICS = ['reach', 'saves', 'shares']
 const OPTIONAL_METRICS = ['profileVisits', 'linkClicks']
 const validMetric = value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000
@@ -43,12 +76,13 @@ export function summarizeGrowth(records = []) {
     return { format, ...result,
       ...(result.posts === 0 ? { profileVisits: null, linkClicks: null } : {}),
       interactionsPer100Reached: result.reach ? Math.round((result.saves + result.shares) / result.reach * 10000) / 100 : null,
+      averageReachPerPost: result.posts ? Math.round(result.reach / result.posts) : null,
       sufficientSample: result.posts >= 3 && result.reach >= 300,
     }
   })
   const eligible = formats.filter(x => x.sufficientSample).sort((a, b) => b.interactionsPer100Reached - a.interactionsPer100Reached)
   const strongestFormat = eligible.length >= 2 && eligible[0].interactionsPer100Reached > eligible[1].interactionsPer100Reached ? eligible[0].format : null
-  return { formats, strongestFormat, recommendation: strongestFormat
+  return { formats, strongestFormat, reachNote: 'A soma de alcance de publicações não equivale a pessoas únicas.', recommendation: strongestFormat
     ? 'Teste mais uma peça do formato com maior taxa de salvamentos e compartilhamentos; mantenha um formato de comparação.'
     : 'Amostra insuficiente ou empate: teste formatos variados e registre as métricas reais antes de decidir.' }
 }
@@ -62,10 +96,12 @@ export function createGrowthPlan({ startDate, metrics = [] } = {}) {
     const date = new Date(start)
     date.setUTCDate(date.getUTCDate() + i)
     const format = rotation[i]
+    const callToAction = format === 'stories' ? 'Qual tema você quer ver a seguir? Responda aqui.' : 'Salve para consultar antes de comprar ou compartilhe com quem precisa.'
     return {
       date: date.toISOString().slice(0, 10),
       category, format, hook, brief,
-      callToAction: format === 'stories' ? 'Pergunte qual tema o público quer ver a seguir.' : 'Convide quem achou útil a salvar ou compartilhar.',
+      callToAction,
+      creative: createCreative(category, format, hook, callToAction),
       disclosure: DISCLOSURE,
       review: ['Confirmar informações e direitos de uso das imagens.', 'Se houver oferta, verificar preço final, validade e link oficial antes de divulgar.', 'Revisar a legenda e aprovar manualmente.'],
       state: 'draft',
@@ -75,10 +111,28 @@ export function createGrowthPlan({ startDate, metrics = [] } = {}) {
     autoPublish: false, days, analysis, note: 'Conteúdo educativo inicial. Não são ofertas reais, previsões de alcance ou horários ótimos.' }
 }
 
+export function renderGrowthMarkdown(plan) {
+  const lines = ['# KR Growth — calendário de conteúdo', '', 'Rascunhos para ' + plan.account + ' | Revisão manual; nada foi publicado.', '', plan.note, '']
+  for (const item of plan.days) {
+    lines.push('## ' + item.date + ' — ' + item.format + ' — ' + item.category, '', item.hook, '',
+      '### Roteiro (' + item.creative.kind + ')', '')
+    for (const step of item.creative.steps) lines.push(step.position + '. ' + step.text + ' — ' + step.visual)
+    lines.push('', '### Legenda sugerida', '', item.creative.caption, '', item.creative.disclosureWhen,
+      item.creative.affiliateDisclosure, '', '### Antes de publicar', '', ...item.review.map(x => '- [ ] ' + x), '')
+  }
+  lines.push('## Avaliação', '', plan.analysis.recommendation, '', plan.analysis.reachNote, '')
+  return lines.join('\n')
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const input = JSON.parse(await readFile(process.argv[2] || '/dev/stdin', 'utf8'))
-    console.log(JSON.stringify(createGrowthPlan(input), null, 2))
+    const args = process.argv.slice(2)
+    const markdown = args.includes('--markdown')
+    const paths = args.filter(arg => arg !== '--markdown')
+    if (paths.length > 1 || paths.some(arg => arg.startsWith('--'))) throw new Error('Argumento inválido.')
+    const input = JSON.parse(await readFile(paths[0] || '/dev/stdin', 'utf8'))
+    const plan = createGrowthPlan(input)
+    console.log(markdown ? renderGrowthMarkdown(plan) : JSON.stringify(plan, null, 2))
   } catch {
     console.error('Entrada inválida. Informe um JSON com startDate e métricas agregadas opcionais.')
     process.exitCode = 1

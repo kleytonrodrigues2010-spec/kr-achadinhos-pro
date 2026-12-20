@@ -42,9 +42,9 @@ Nunca coloque segredos no código, em variáveis VITE, no GitHub ou em conversas
 Na raiz do repositório: `node --test bot/worker.test.mjs`. Os testes usam respostas simuladas, sem acessar contas ou publicar conteúdo. Para testes de agendamento local com o Wrangler: `npx wrangler dev --test-scheduled` no diretório bot. A migração SQL e credenciais devem ser testadas no ambiente autorizado; os testes Node não comprovam funcionamento real das APIs.
 
 
-## KR Growth — planejamento orgânico (primeira versão local)
+## KR Growth — planejamento orgânico com roteiros (versão local)
 
-O módulo `growth.mjs` é independente do Worker e não usa rede, credenciais, seguidores artificiais, mensagens em massa nem publicação automática. Gera sete rascunhos educativos em português, com formato, tema, chamada para ação, aviso de afiliados e checklist de revisão. Não inventa ofertas, descontos ou métricas.
+O módulo `growth.mjs` é independente do Worker e não usa rede, credenciais, seguidores artificiais, mensagens em massa nem publicação automática. Gera sete rascunhos educativos em português, com formato, tema, chamada para ação, aviso de afiliados e checklist de revisão. Cada rascunho inclui cenas de Reel, slides de carrossel ou quadros de Stories, dicas específicas por tema, orientação visual e legenda pronta para revisão. Não inventa ofertas, descontos ou métricas.
 
 Exemplo na raiz do repositório:
 
@@ -52,7 +52,13 @@ Exemplo na raiz do repositório:
 echo '{"startDate":"2026-12-20","metrics":[]}' | node bot/growth.mjs
 ```
 
-Também aceita um caminho de arquivo JSON como argumento. `startDate` é a data local inicial AAAA-MM-DD. `metrics` é opcional: dados agregados de publicações reais, exportados ou anotados no painel oficial, em um mesmo período comparável. Cada registro contém `postId` (identificador da publicação, não de seguidor), `format` (reel, carrossel ou stories), `reach`, `saves`, `shares`, `profileVisits`, `linkClicks`. Alcance, salvamentos e compartilhamentos são obrigatórios. Visitas ao perfil e cliques são opcionais (nulos quando indisponíveis); não invente zeros. O módulo exige três posts e alcance somado de pelo menos 300 para cada um de dois formatos antes de sugerir um teste de conteúdo baseado em salvamentos e compartilhamentos. É uma heurística exploratória, não previsão nem garantia de alcance. O alcance somado não representa pessoas únicas na semana.
+Para gerar um calendário legível com roteiros e legendas para copiar e revisar manualmente:
+
+```sh
+echo '{"startDate":"2026-12-21","metrics":[]}' | node bot/growth.mjs --markdown > calendario.md
+```
+
+O calendário não inclui vídeos ou imagens produzidos, nem agenda publicações; o aviso de publicidade deve ser incluído de forma visível quando aplicável. Também aceita um caminho de arquivo JSON como argumento. `startDate` é a data local inicial AAAA-MM-DD. `metrics` é opcional: dados agregados de publicações reais, exportados ou anotados no painel oficial, em um mesmo período comparável. Cada registro contém `postId` (identificador da publicação, não de seguidor), `format` (reel, carrossel ou stories), `reach`, `saves`, `shares`, `profileVisits`, `linkClicks`. Alcance, salvamentos e compartilhamentos são obrigatórios. Visitas ao perfil e cliques são opcionais (nulos quando indisponíveis); não invente zeros. O módulo exige três posts e alcance somado de pelo menos 300 para cada um de dois formatos antes de sugerir um teste de conteúdo baseado em salvamentos e compartilhamentos. É uma heurística exploratória, não previsão nem garantia de alcance. O alcance somado não representa pessoas únicas na semana.
 
 A conexão oficial está preparada em um módulo separado (abaixo); falta autorização real e interface administrativa. Nenhum conteúdo é enviado e nenhum dado é coletado automaticamente. A execução CLI é local, sem instalar dependências. As flags de publicação continuam desligadas.
 
