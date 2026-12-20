@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(124)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(124)
-    expect(mergeCatalog(seedProducts)).toHaveLength(124)
+    expect(merged).toHaveLength(130)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(130)
+    expect(mergeCatalog(seedProducts)).toHaveLength(130)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 107 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 113 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(107)
+    expect(shopee).toHaveLength(113)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -763,5 +763,55 @@ describe('catálogo Mercado Livre', () => {
     expect(iphone!.name).toContain('iPhone 17')
     const jbl = novos.find((p) => p.id.includes('jbl'))
     expect(jbl!.name).toContain('JBL Go 4')
+  })
+  it('tem os 6 da Shopee de 20/12 (mais procurados, 7ª leva) com link dele, preço e foto real', () => {
+    const LEVA_20G_IDS = [
+      'bundle-nintendo-switch-2-mario-kart-world-preto-shopee-3b9utrdhq4',
+      'notebook-samsung-galaxy-book4-np750xgk-core-5-8gb-512gb-shopee-30quhyelb3',
+      'geladeira-brastemp-frost-free-385l-duplex-inox-brm46mk-shopee-2qx45feyw2',
+      'ar-condicionado-samsung-split-inverter-windfree-ai-12000-btus-shopee-2gddswfbr1',
+      'smart-tv-samsung-50-crystal-uhd-4k-un50u8000-shopee-3qpbh5baug',
+      'camiseta-brasil-torcedor-copa-2026-dry-fit-similar-shopee-a00ecr8kcn',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20G_IDS.includes(p.id))
+    expect(novos).toHaveLength(6)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: Switch 2 = Pix com
+    // cupom (R$ 4.199,00 sem cupom), Book4 = Pix (outros métodos:
+    // R$ 4.749,00), Brastemp = Pix com cupom (R$ 2.934,00 sem cupom),
+    // WindFree = Pix (outros métodos: R$ 2.277,17; sob encomenda,
+    // envio após 5 dias), TV = Pix (outros métodos: R$ 2.752,99) e
+    // camiseta (preço "de" R$ 39,87).
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      382628, 436908, 251528, 209500, 253275, 2393,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/3B9uTrdhq4',
+      'https://s.shopee.com.br/30qUHYeLB3',
+      'https://s.shopee.com.br/2qX45FeyW2',
+      'https://s.shopee.com.br/2gDdswfbr1',
+      'https://s.shopee.com.br/3qPbH5bAUG',
+      'https://s.shopee.com.br/A00EcR8kcN',
+    ])
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual([
+      'tecnologia',
+      'tecnologia',
+      'casa',
+      'casa',
+      'tecnologia',
+      'moda',
+    ])
+    // A camiseta é modelo SIMILAR de torcedor, não a camisa oficial:
+    // o nome e a descrição deixam isso explícito.
+    const camiseta = novos.find((p) => p.id.includes('camiseta-brasil'))
+    expect(camiseta!.name).toContain('Não Oficial')
+    expect(camiseta!.description).toContain('Não é a camisa oficial')
+    const switch2 = novos.find((p) => p.id.includes('switch-2'))
+    expect(switch2!.name).toContain('Nintendo Switch 2')
+    const tv = novos.find((p) => p.id.includes('smart-tv'))
+    expect(tv!.name).toContain('UN50U8000')
   })
 })

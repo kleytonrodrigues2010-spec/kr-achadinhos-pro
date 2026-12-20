@@ -129,6 +129,29 @@ import type { Product } from '@/lib/types'
  * homologação Anatel), volume baixo na Shopee e preço maior que o
  * campeão do Mercado Livre (R$ 257,46). Comissões: só a da JBL foi
  * exibida no painel (9% por venda); as demais ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 6 da Shopee da mesma lista dos mais
+ * procurados e mais vendidos (links gerados no painel de afiliados dele,
+ * dados lidos dos anúncios no mesmo dia), todos com foto real:
+ * Bundle Nintendo Switch 2 + Mario Kart World Preto (loja Webfones,
+ * Oficial/Mall Nintendo) R$ 3.826,28 no Pix com cupom (R$ 4.199,00 sem
+ * cupom), nota 4,9, 339 avaliações e 962 vendidos; Notebook Samsung
+ * Galaxy Book4 NP750XGK Core 5 8GB 512GB SSD 15,6" (loja Magalu,
+ * Oficial) R$ 4.369,08 no Pix (R$ 4.749,00 nos outros métodos), nota
+ * 5,0, 7 avaliações e 31 vendidos; Geladeira Brastemp Frost Free 385L
+ * Duplex Inox BRM46MK (loja brastempoficial, Oficial/Mall) R$ 2.515,28
+ * no Pix com cupom (R$ 2.934,00 sem cupom), nota 4,9, 1,7 mil
+ * avaliações e +3 mil vendidos; Ar-Condicionado Samsung Split Inverter
+ * WindFree AI 12.000 BTUs 220V (loja Engage Eletro, Oficial/Mall)
+ * R$ 2.095,00 no Pix (R$ 2.277,17 nos outros métodos), nota 4,9, 207
+ * avaliações e 734 vendidos — anúncio sob encomenda, envio após 5
+ * dias; Smart TV Samsung 50" Crystal UHD 4K UN50U8000 (loja Magalu,
+ * Oficial) R$ 2.532,75 no Pix (R$ 2.752,99 nos outros métodos), nota
+ * 4,9, 106 avaliações e 1.800 vendidos; e Camiseta Brasil Torcedor
+ * Copa 2026 Dry Fit (loja PARIISGRIFES) R$ 23,93 (preço "de" R$ 39,87),
+ * nota 5,0, 43 avaliações e 114 vendidos — MODELO SIMILAR de torcedor,
+ * NÃO é a camisa oficial da Seleção; loja nova (4 meses) com resposta
+ * de chat baixa, anotado. Comissões não exibidas no painel — ficam
+ * "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2600,6 +2623,127 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgzbi4n1kxl138',
     affiliateUrl: 'https://s.shopee.com.br/A00EbuMDc1',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'bundle-nintendo-switch-2-mario-kart-world-preto-shopee-3b9utrdhq4',
+    name: 'Bundle Nintendo Switch 2 + Mario Kart World Preto',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 382628,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820l5-mu110i5xnsarbe',
+    affiliateUrl: 'https://s.shopee.com.br/3B9uTrdhq4',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'notebook-samsung-galaxy-book4-np750xgk-core-5-8gb-512gb-shopee-30quhyelb3',
+    name: 'Notebook Samsung Galaxy Book4 NP750XGK Core 5 8GB 512GB SSD 15,6"',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 436908,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-825an-muc1bwdml8g3c5',
+    affiliateUrl: 'https://s.shopee.com.br/30qUHYeLB3',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'geladeira-brastemp-frost-free-385l-duplex-inox-brm46mk-shopee-2qx45feyw2',
+    name: 'Geladeira Brastemp Frost Free 385L Duplex Inox BRM46MK',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 251528,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8259u-mv2mlrt9jgna35',
+    affiliateUrl: 'https://s.shopee.com.br/2qX45FeyW2',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'ar-condicionado-samsung-split-inverter-windfree-ai-12000-btus-shopee-2gddswfbr1',
+    name: 'Ar-Condicionado Samsung Split Inverter WindFree AI 12.000 BTUs 220V',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 209500,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgqwgy9x7jls91',
+    affiliateUrl: 'https://s.shopee.com.br/2gDdswfbr1',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'smart-tv-samsung-50-crystal-uhd-4k-un50u8000-shopee-3qpbh5baug',
+    name: 'Smart TV Samsung 50" Crystal UHD 4K UN50U8000',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 253275,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8258d-muc1fkk1evid25',
+    affiliateUrl: 'https://s.shopee.com.br/3qPbH5bAUG',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'camiseta-brasil-torcedor-copa-2026-dry-fit-similar-shopee-a00ecr8kcn',
+    name: 'Camiseta Brasil Torcedor Copa 2026 Dry Fit (Modelo Similar — Não Oficial)',
+    category: 'moda',
+    platform: 'shopee',
+    priceCents: 2393,
+    description:
+      'Modelo similar de torcedor, inspirado na Seleção Brasileira. Não é a camisa oficial.',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-82598-mtpv9heqzoci03',
+    affiliateUrl: 'https://s.shopee.com.br/A00EcR8kcN',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

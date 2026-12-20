@@ -1109,3 +1109,29 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 6 produtos da Shopee (20/12/2026): continuação da lista dos mais procurados e mais vendidos, links de afiliado gerados no painel dele e dados lidos das páginas dos anúncios no mesmo dia. Todos com foto real principal confirmada. Comissões NÃO exibidas no painel — ficam "a confirmar", nada lançado como venda.
+-- (1) Bundle Nintendo Switch 2 + Mario Kart World Preto (loja Webfones, Oficial/Mall Nintendo): preço cadastrado R$ 3.826,28 = valor no Pix com cupom (R$ 4.199,00 sem cupom). Nota 4,9, 339 avaliações e 962 vendidos.
+-- (2) Notebook Samsung Galaxy Book4 NP750XGK Core 5 8GB 512GB SSD 15,6" (loja Magalu, Oficial): preço cadastrado R$ 4.369,08 = valor no Pix (R$ 4.749,00 nos outros métodos). Nota 5,0, 7 avaliações e 31 vendidos.
+-- (3) Geladeira Brastemp Frost Free 385L Duplex Inox BRM46MK (loja brastempoficial, Oficial/Mall): preço cadastrado R$ 2.515,28 = valor no Pix com cupom (R$ 2.934,00 sem cupom). Nota 4,9, 1,7 mil avaliações e +3 mil vendidos.
+-- (4) Ar-Condicionado Samsung Split Inverter WindFree AI 12.000 BTUs 220V (loja Engage Eletro, Oficial/Mall): preço cadastrado R$ 2.095,00 = valor no Pix (R$ 2.277,17 nos outros métodos). Nota 4,9, 207 avaliações e 734 vendidos. Anúncio SOB ENCOMENDA: envio após 5 dias.
+-- (5) Smart TV Samsung 50" Crystal UHD 4K UN50U8000 (loja Magalu, Oficial): preço cadastrado R$ 2.532,75 = valor no Pix (R$ 2.752,99 nos outros métodos). Nota 4,9, 106 avaliações e 1.800 vendidos.
+-- (6) Camiseta Brasil Torcedor Copa 2026 Dry Fit (loja PARIISGRIFES): R$ 23,93 (preço "de" R$ 39,87). Nota 5,0, 43 avaliações e 114 vendidos. MODELO SIMILAR de torcedor — NÃO é a camisa oficial da Seleção; o nome e a descrição no site deixam isso claro. Loja nova (4 meses) com resposta de chat baixa.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('bundle-nintendo-switch-2-mario-kart-world-preto-shopee-3b9utrdhq4', 'Bundle Nintendo Switch 2 + Mario Kart World Preto', 'tecnologia', 'shopee', 382628, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820l5-mu110i5xnsarbe', 'https://s.shopee.com.br/3B9uTrdhq4', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('notebook-samsung-galaxy-book4-np750xgk-core-5-8gb-512gb-shopee-30quhyelb3', 'Notebook Samsung Galaxy Book4 NP750XGK Core 5 8GB 512GB SSD 15,6"', 'tecnologia', 'shopee', 436908, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-825an-muc1bwdml8g3c5', 'https://s.shopee.com.br/30qUHYeLB3', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('geladeira-brastemp-frost-free-385l-duplex-inox-brm46mk-shopee-2qx45feyw2', 'Geladeira Brastemp Frost Free 385L Duplex Inox BRM46MK', 'casa', 'shopee', 251528, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8259u-mv2mlrt9jgna35', 'https://s.shopee.com.br/2qX45FeyW2', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('ar-condicionado-samsung-split-inverter-windfree-ai-12000-btus-shopee-2gddswfbr1', 'Ar-Condicionado Samsung Split Inverter WindFree AI 12.000 BTUs 220V', 'casa', 'shopee', 209500, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgqwgy9x7jls91', 'https://s.shopee.com.br/2gDdswfbr1', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('smart-tv-samsung-50-crystal-uhd-4k-un50u8000-shopee-3qpbh5baug', 'Smart TV Samsung 50" Crystal UHD 4K UN50U8000', 'tecnologia', 'shopee', 253275, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8258d-muc1fkk1evid25', 'https://s.shopee.com.br/3qPbH5bAUG', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('camiseta-brasil-torcedor-copa-2026-dry-fit-similar-shopee-a00ecr8kcn', 'Camiseta Brasil Torcedor Copa 2026 Dry Fit (Modelo Similar — Não Oficial)', 'moda', 'shopee', 2393, 'Modelo similar de torcedor, inspirado na Seleção Brasileira. Não é a camisa oficial.', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-82598-mtpv9heqzoci03', 'https://s.shopee.com.br/A00EcR8kcN', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
