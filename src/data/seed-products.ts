@@ -169,6 +169,16 @@ import type { Product } from '@/lib/types'
  * de 1 estrela questionando se o vendedor honra os 18 meses e o
  * anúncio marcava "últimas 5 unidades". Comissões não exibidas —
  * ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 2 do Mercado Livre, da lista de
+ * ferramentas (links gerados na Central de Afiliados dele, dados
+ * lidos dos anúncios no mesmo dia), todos com foto real: Jogo de
+ * Chave Boca e Estrela Combinada Aço 6–22mm 12 Peças (loja oficial
+ * The Black Tools, MercadoLíder Platinum) R$ 64,98 (preço "de"
+ * R$ 119,90), nota 5,0, 12 opiniões e +100 vendidos; e
+ * Esmerilhadeira Angular Bosch GWS 700 710W 115mm 127V (vendedor
+ * Inter Level Brasil, loja oficial, MercadoLíder Platinum)
+ * R$ 395,81, nota 4,9, 58 opiniões e +100 vendidos. Comissões não
+ * exibidas — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2821,6 +2831,46 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://http2.mlstatic.com/D_NQ_NP_649906-MLB116128758077_082026-O.webp',
     affiliateUrl: 'https://meli.la/24FVtJ4',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'jogo-de-chave-boca-e-estrela-combinada-aco-6-22mm-12-pecas-25h73cl',
+    name: 'Jogo de Chave Boca e Estrela Combinada Aço 6–22mm 12 Peças',
+    category: 'ferramentas',
+    platform: 'mercado-livre',
+    priceCents: 6498,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_2X_790140-MLA95310411029_112025-F.webp',
+    affiliateUrl: 'https://meli.la/25h73cL',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'esmerilhadeira-angular-bosch-gws-700-710w-115mm-127v-2qqdyfb',
+    name: 'Esmerilhadeira Angular Bosch GWS 700 710W 115mm 127V',
+    category: 'ferramentas',
+    platform: 'mercado-livre',
+    priceCents: 39581,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_2X_789300-MLA92719419044_102025-F.webp',
+    affiliateUrl: 'https://meli.la/2QQDYfb',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

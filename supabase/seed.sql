@@ -1155,3 +1155,21 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 2 produtos do Mercado Livre (20/12/2026): lista de ferramentas, links de afiliado gerados na Central de Afiliados dele e dados lidos das páginas dos anúncios no mesmo dia. Todos com foto real principal confirmada. Comissões NÃO exibidas — ficam "a confirmar", nada lançado como venda.
+-- (1) Jogo de Chave Boca e Estrela Combinada Aço 6–22mm 12 Peças (loja oficial The Black Tools, MercadoLíder Platinum): R$ 64,98 (preço "de" R$ 119,90). Nota 5,0, 12 opiniões e +100 vendidos.
+-- (2) Esmerilhadeira Angular Bosch GWS 700 710W 115mm 127V (vendedor Inter Level Brasil, loja oficial, MercadoLíder Platinum): R$ 395,81. Nota 4,9, 58 opiniões e +100 vendidos.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('jogo-de-chave-boca-e-estrela-combinada-aco-6-22mm-12-pecas-25h73cl', 'Jogo de Chave Boca e Estrela Combinada Aço 6–22mm 12 Peças', 'ferramentas', 'mercado-livre', 6498, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_2X_790140-MLA95310411029_112025-F.webp', 'https://meli.la/25h73cL', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('esmerilhadeira-angular-bosch-gws-700-710w-115mm-127v-2qqdyfb', 'Esmerilhadeira Angular Bosch GWS 700 710W 115mm 127V', 'ferramentas', 'mercado-livre', 39581, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_2X_789300-MLA92719419044_102025-F.webp', 'https://meli.la/2QQDYfb', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

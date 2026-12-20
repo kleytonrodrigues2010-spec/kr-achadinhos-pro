@@ -42,9 +42,9 @@ const LEVA_14_MODA_IDS = [
 ]
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 10 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 12 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(10)
+    expect(ml).toHaveLength(12)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(133)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(133)
-    expect(mergeCatalog(seedProducts)).toHaveLength(133)
+    expect(merged).toHaveLength(135)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(135)
+    expect(mergeCatalog(seedProducts)).toHaveLength(135)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -847,5 +847,37 @@ describe('catálogo Mercado Livre', () => {
     expect(echo!.name).toContain('Echo Dot 5ª Geração')
     const gemini = novos.find((p) => p.id.includes('gemini'))
     expect(gemini!.name).toContain('Gemini Advanced')
+  })
+  it('tem os 2 de ferramentas do Mercado Livre de 20/12 com link dele, preço e foto real', () => {
+    const LEVA_20ML_FERRAMENTAS_IDS = [
+      'jogo-de-chave-boca-e-estrela-combinada-aco-6-22mm-12-pecas-25h73cl',
+      'esmerilhadeira-angular-bosch-gws-700-710w-115mm-127v-2qqdyfb',
+    ]
+    const novos = seedProducts.filter((p) =>
+      LEVA_20ML_FERRAMENTAS_IDS.includes(p.id),
+    )
+    expect(novos).toHaveLength(2)
+    expect(novos.every((p) => p.platform === 'mercado-livre')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: jogo de chaves
+    // R$ 64,98 (preço "de" R$ 119,90); esmerilhadeira Bosch
+    // R$ 395,81.
+    expect(novos.map((p) => p.priceCents)).toEqual([6498, 39581])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://meli.la/25h73cL',
+      'https://meli.la/2QQDYfb',
+    ])
+    expect(novos.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
+      true,
+    )
+    expect(novos.map((p) => p.category)).toEqual([
+      'ferramentas',
+      'ferramentas',
+    ])
+    const chaves = novos.find((p) => p.id.includes('chave-boca'))
+    expect(chaves!.name).toContain('6–22mm')
+    const esmerilhadeira = novos.find((p) =>
+      p.id.includes('esmerilhadeira'),
+    )
+    expect(esmerilhadeira!.name).toContain('Bosch GWS 700')
   })
 })
