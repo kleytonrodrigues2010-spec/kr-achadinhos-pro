@@ -205,6 +205,35 @@ import type { Product } from '@/lib/types'
  * placeholder no site) foram trocadas pelas URLs og:image reais
  * dos anúncios, verificadas uma a uma retornando a foto real do
  * produto — ressalva de foto resolvida nos 5.
+ * Em 20/12/2026 entraram mais 7 do Mercado Livre, da lista dos
+ * mais compartilhados que ele mandou (links gerados na Central de
+ * Afiliados dele, dados lidos dos anúncios no mesmo dia): Kit 10
+ * Cuecas Boxer Lupo Algodão (loja oficial Osure, Platinum)
+ * R$ 175,49 (preço "de" R$ 449,99), nota 4,8, 45.312 opiniões e
+ * +100 mil vendidos — FOTO PENDENTE: a URL do anúncio retorna o
+ * GIF placeholder "imagem indisponível" do ML em todas as
+ * variantes testadas, cadastrada mesmo assim até a foto real ser
+ * reextraída do anúncio logado; Patinete Infantil 3 Rodas
+ * Dobrável LED ATENTU (loja oficial ATENTU) R$ 52,90 (preço "de"
+ * R$ 78,99), nota 4,6, 33.520 opiniões e +50 mil vendidos —
+ * entrou em "casa" porque o site ainda não tem categoria
+ * brinquedos; Kit 9 Pares Meias Puma Algodão Sapatilha Invisível
+ * (loja oficial Osure) R$ 69,80 (preço "de" R$ 199,98), nota 4,8,
+ * 83.841 opiniões e +250 mil vendidos; Cortador Fatiador Ralador
+ * de Legumes 16 Peças Mandolin Inox (loja oficial SóLar
+ * Variedades, FULL) R$ 39,77 (preço "de" R$ 59,90), nota 4,6,
+ * 11.598 opiniões e +10 mil vendidos; Perfume Árabe Asad Bourbon
+ * Lattafa 100ml Masculino (vendedor RAVISTORESP, Platinum)
+ * R$ 246,79 (preço "de" R$ 329,00), nota 4,8, 3.938 opiniões e
+ * +10 mil vendidos; Kit Caipirinha Profissional 7 Peças Inox
+ * Coqueteleira 750ml (vendedor Torvani Drinks, Platinum, FULL)
+ * R$ 71,01 (preço "de" R$ 78,90), nota 4,9, 7.068 opiniões e
+ * +10 mil vendidos; e Kit Eudora Siàge Cauterização dos Fios,
+ * shampoo + condicionador + máscara (vendedor 1981vendas,
+ * Platinum) R$ 166,99, nota 4,8, 144 opiniões e +500 vendidos.
+ * FOTOS: as do patinete e das meias Puma foram cadastradas na
+ * forma og:image (-O) porque a URL original (-R) era miniatura
+ * de 70px; as demais foram conferidas retornando a foto real.
  * Comissões não exibidas — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
@@ -2978,6 +3007,146 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://http2.mlstatic.com/D_NQ_NP_704332-MLA122293426921_112026-O-kit-ferro-de-solda-60w-estanho-com-fluxo-regulagem-premium-pontas-extras-220.webp',
     affiliateUrl: 'https://meli.la/1AQZ4Fo',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-10-cuecas-boxer-lupo-algodao-1nponp8',
+    name: 'Kit 10 Cuecas Boxer Lupo Algodão',
+    category: 'moda',
+    platform: 'mercado-livre',
+    priceCents: 17549,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_Q_NP_957127-MLA120130160188_102026-R-kit-10-cuecas-boxer-lupo-algodo-confortavel-box-original.webp',
+    affiliateUrl: 'https://meli.la/1NPoNp8',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'patinete-infantil-3-rodas-dobravel-led-atentu-1ukroto',
+    name: 'Patinete Infantil 3 Rodas Dobrável LED ATENTU',
+    category: 'casa',
+    platform: 'mercado-livre',
+    priceCents: 5290,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_811577-MLA122804456657_112026-O.webp',
+    affiliateUrl: 'https://meli.la/1uKRoTo',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-9-pares-meias-puma-algodao-sapatilha-invisivel-2lgbzfj',
+    name: 'Kit 9 Pares Meias Puma Algodão Sapatilha Invisível',
+    category: 'moda',
+    platform: 'mercado-livre',
+    priceCents: 6980,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_843727-MLB76879755653_062024-O-kit-9-pares-meias-puma-algodo-sapatilha-invisivel-original.webp',
+    affiliateUrl: 'https://meli.la/2LgbZFJ',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'cortador-fatiador-ralador-de-legumes-16-pecas-mandolin-inox-2rrccgr',
+    name: 'Cortador Fatiador Ralador de Legumes 16 Peças Mandolin Inox',
+    category: 'cozinha',
+    platform: 'mercado-livre',
+    priceCents: 3977,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_611990-MLA122182145281_112026-O.webp',
+    affiliateUrl: 'https://meli.la/2RrCCGR',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'perfume-arabe-asad-bourbon-lattafa-100ml-masculino-2zayizq',
+    name: 'Perfume Árabe Asad Bourbon Lattafa 100ml Masculino',
+    category: 'beleza',
+    platform: 'mercado-livre',
+    priceCents: 24679,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_724231-MLB103765649504_012026-O-perfume-arabe-asad-bourbon-lattafa-100ml-masculino.webp',
+    affiliateUrl: 'https://meli.la/2ZaYizq',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-caipirinha-profissional-7-pecas-inox-coqueteleira-750ml-1nklt69',
+    name: 'Kit Caipirinha Profissional 7 Peças Inox Coqueteleira 750ml',
+    category: 'cozinha',
+    platform: 'mercado-livre',
+    priceCents: 7101,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_786293-MLB115771473449_082026-O-kit-caipirinha-profissional-7-pecas-inox-coqueteleira-750-ml.webp',
+    affiliateUrl: 'https://meli.la/1NKLT69',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-eudora-siage-cauterizacao-dos-fios-2uhspay',
+    name: 'Kit Eudora Siàge Cauterização dos Fios (Shampoo + Condicionador + Máscara)',
+    category: 'beleza',
+    platform: 'mercado-livre',
+    priceCents: 16699,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_763677-MLA99851710235_112025-O.webp',
+    affiliateUrl: 'https://meli.la/2UHsPAY',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

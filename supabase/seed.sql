@@ -1195,3 +1195,31 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 7 produtos do Mercado Livre (20/12/2026): lista dos mais compartilhados enviada por ele, links de afiliado gerados na Central de Afiliados dele e dados lidos das páginas dos anúncios no mesmo dia. Comissões NÃO exibidas — ficam "a confirmar", nada lançado como venda.
+-- (1) Kit 10 Cuecas Boxer Lupo Algodão (loja oficial Osure, Platinum): R$ 175,49 (preço "de" R$ 449,99). Nota 4,8, 45.312 opiniões e +100 mil vendidos. FOTO PENDENTE: a URL do anúncio retorna o GIF placeholder "imagem indisponível" do ML em todas as variantes testadas (-R, -O e -F); cadastrada mesmo assim até a foto real ser reextraída do anúncio logado.
+-- (2) Patinete Infantil 3 Rodas Dobrável LED ATENTU (loja oficial ATENTU): R$ 52,90 (preço "de" R$ 78,99). Nota 4,6, 33.520 opiniões e +50 mil vendidos. Entrou em "casa" porque o site ainda não tem categoria brinquedos. Foto na forma og:image (-O): a URL original (-R) era miniatura de 70px.
+-- (3) Kit 9 Pares Meias Puma Algodão Sapatilha Invisível (loja oficial Osure): R$ 69,80 (preço "de" R$ 199,98). Nota 4,8, 83.841 opiniões e +250 mil vendidos. Foto na forma og:image (-O): a URL original (-R) era miniatura de 70px.
+-- (4) Cortador Fatiador Ralador de Legumes 16 Peças Mandolin Inox (loja oficial SóLar Variedades, FULL): R$ 39,77 (preço "de" R$ 59,90). Nota 4,6, 11.598 opiniões e +10 mil vendidos. Foto real confirmada.
+-- (5) Perfume Árabe Asad Bourbon Lattafa 100ml Masculino (vendedor RAVISTORESP, Platinum): R$ 246,79 (preço "de" R$ 329,00). Nota 4,8, 3.938 opiniões e +10 mil vendidos. Foto real confirmada.
+-- (6) Kit Caipirinha Profissional 7 Peças Inox Coqueteleira 750ml (vendedor Torvani Drinks, Platinum, FULL): R$ 71,01 (preço "de" R$ 78,90). Nota 4,9, 7.068 opiniões e +10 mil vendidos. Foto real confirmada.
+-- (7) Kit Eudora Siàge Cauterização dos Fios — Shampoo + Condicionador + Máscara (vendedor 1981vendas, Platinum): R$ 166,99. Nota 4,8, 144 opiniões e +500 vendidos. Foto real confirmada.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-10-cuecas-boxer-lupo-algodao-1nponp8', 'Kit 10 Cuecas Boxer Lupo Algodão', 'moda', 'mercado-livre', 17549, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_Q_NP_957127-MLA120130160188_102026-R-kit-10-cuecas-boxer-lupo-algodo-confortavel-box-original.webp', 'https://meli.la/1NPoNp8', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('patinete-infantil-3-rodas-dobravel-led-atentu-1ukroto', 'Patinete Infantil 3 Rodas Dobrável LED ATENTU', 'casa', 'mercado-livre', 5290, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_811577-MLA122804456657_112026-O.webp', 'https://meli.la/1uKRoTo', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('kit-9-pares-meias-puma-algodao-sapatilha-invisivel-2lgbzfj', 'Kit 9 Pares Meias Puma Algodão Sapatilha Invisível', 'moda', 'mercado-livre', 6980, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_843727-MLB76879755653_062024-O-kit-9-pares-meias-puma-algodo-sapatilha-invisivel-original.webp', 'https://meli.la/2LgbZFJ', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('cortador-fatiador-ralador-de-legumes-16-pecas-mandolin-inox-2rrccgr', 'Cortador Fatiador Ralador de Legumes 16 Peças Mandolin Inox', 'cozinha', 'mercado-livre', 3977, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_611990-MLA122182145281_112026-O.webp', 'https://meli.la/2RrCCGR', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('perfume-arabe-asad-bourbon-lattafa-100ml-masculino-2zayizq', 'Perfume Árabe Asad Bourbon Lattafa 100ml Masculino', 'beleza', 'mercado-livre', 24679, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_724231-MLB103765649504_012026-O-perfume-arabe-asad-bourbon-lattafa-100ml-masculino.webp', 'https://meli.la/2ZaYizq', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('kit-caipirinha-profissional-7-pecas-inox-coqueteleira-750ml-1nklt69', 'Kit Caipirinha Profissional 7 Peças Inox Coqueteleira 750ml', 'cozinha', 'mercado-livre', 7101, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_786293-MLB115771473449_082026-O-kit-caipirinha-profissional-7-pecas-inox-coqueteleira-750-ml.webp', 'https://meli.la/1NKLT69', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('kit-eudora-siage-cauterizacao-dos-fios-2uhspay', 'Kit Eudora Siàge Cauterização dos Fios (Shampoo + Condicionador + Máscara)', 'beleza', 'mercado-livre', 16699, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_763677-MLA99851710235_112025-O.webp', 'https://meli.la/2UHsPAY', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

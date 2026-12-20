@@ -42,9 +42,9 @@ const LEVA_14_MODA_IDS = [
 ]
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 16 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 23 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(16)
+    expect(ml).toHaveLength(23)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(139)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(139)
-    expect(mergeCatalog(seedProducts)).toHaveLength(139)
+    expect(merged).toHaveLength(146)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(146)
+    expect(mergeCatalog(seedProducts)).toHaveLength(146)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -922,5 +922,62 @@ describe('catálogo Mercado Livre', () => {
     expect(tramontina!.name).toContain('Tramontina 9 Peças')
     const solda = novos.find((p) => p.id.includes('solda'))
     expect(solda!.name).toContain('Ferro de Solda 60W')
+  })
+  it('tem os 7 do Mercado Livre de 20/12 (mais compartilhados) com link dele, preço e foto', () => {
+    const LEVA_20ML_COMPARTILHADOS_IDS = [
+      'kit-10-cuecas-boxer-lupo-algodao-1nponp8',
+      'patinete-infantil-3-rodas-dobravel-led-atentu-1ukroto',
+      'kit-9-pares-meias-puma-algodao-sapatilha-invisivel-2lgbzfj',
+      'cortador-fatiador-ralador-de-legumes-16-pecas-mandolin-inox-2rrccgr',
+      'perfume-arabe-asad-bourbon-lattafa-100ml-masculino-2zayizq',
+      'kit-caipirinha-profissional-7-pecas-inox-coqueteleira-750ml-1nklt69',
+      'kit-eudora-siage-cauterizacao-dos-fios-2uhspay',
+    ]
+    const novos = seedProducts.filter((p) =>
+      LEVA_20ML_COMPARTILHADOS_IDS.includes(p.id),
+    )
+    expect(novos).toHaveLength(7)
+    expect(novos.every((p) => p.platform === 'mercado-livre')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: cuecas Lupo
+    // R$ 175,49 (preço "de" R$ 449,99); patinete ATENTU R$ 52,90
+    // (preço "de" R$ 78,99); meias Puma R$ 69,80 (preço "de"
+    // R$ 199,98); cortador 16 peças R$ 39,77 (preço "de"
+    // R$ 59,90); Asad Bourbon R$ 246,79 (preço "de" R$ 329,00);
+    // kit caipirinha R$ 71,01 (preço "de" R$ 78,90); kit Eudora
+    // Siàge R$ 166,99.
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      17549, 5290, 6980, 3977, 24679, 7101, 16699,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://meli.la/1NPoNp8',
+      'https://meli.la/1uKRoTo',
+      'https://meli.la/2LgbZFJ',
+      'https://meli.la/2RrCCGR',
+      'https://meli.la/2ZaYizq',
+      'https://meli.la/1NKLT69',
+      'https://meli.la/2UHsPAY',
+    ])
+    expect(novos.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
+      true,
+    )
+    expect(novos.map((p) => p.category)).toEqual([
+      'moda',
+      'casa',
+      'moda',
+      'cozinha',
+      'beleza',
+      'cozinha',
+      'beleza',
+    ])
+    const cuecas = novos.find((p) => p.id.includes('cuecas'))
+    expect(cuecas!.name).toContain('Lupo')
+    const patinete = novos.find((p) => p.id.includes('patinete'))
+    expect(patinete!.name).toContain('ATENTU')
+    const meias = novos.find((p) => p.id.includes('meias'))
+    expect(meias!.name).toContain('Puma')
+    const asad = novos.find((p) => p.id.includes('asad'))
+    expect(asad!.name).toContain('Lattafa')
+    const eudora = novos.find((p) => p.id.includes('eudora'))
+    expect(eudora!.name).toContain('Siàge')
   })
 })
