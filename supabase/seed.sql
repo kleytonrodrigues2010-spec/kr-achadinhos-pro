@@ -1135,3 +1135,23 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 3 produtos do Mercado Livre (20/12/2026): rodada de diversificação de plataformas, links de afiliado gerados na Central de Afiliados dele e dados lidos das páginas dos anúncios no mesmo dia. Todos com foto real principal confirmada. Comissões NÃO exibidas — ficam "a confirmar", nada lançado como venda.
+-- (1) Kit Karssellé Shampoo 1L + Condicionador 1L + Máscara 500g Collagen (vendedor mercadocentral, MercadoLíder Platinum): R$ 56,99. Nota 4,3, 2.860 opiniões e +10 mil vendidos. A grafia da marca no anúncio é "Karssellé" e a nota 4,3 fica abaixo do padrão 4,7 das outras levas; é o kit campeão de vendas do ML (na Shopee o kit Karseell não aparecia na busca).
+-- (2) Amazon Echo Dot 5ª Geração com Alexa Preto Charcoal (loja oficial Alexa, MercadoLíder Platinum): R$ 391,92 (preço "de" R$ 649,00). Nota 4,8, 197.594 opiniões e +100 mil vendidos — o genuíno que faltava; na Shopee o anúncio Mall estava sem vendas.
+-- (3) Google Gemini Advanced AI Pro Digital 18 Meses (vendedor REDEKNIGHTLTDA): R$ 284,90 (preço "de" R$ 299,90 com cupom). Nota 4,6, 9 opiniões e +50 vendidos. Existe 1 avaliação de 1 estrela questionando se o vendedor honra os 18 meses e o anúncio marcava "últimas 5 unidades".
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-karsselle-shampoo-1l-condicionador-1l-mascara-500g-collagen-2pzfibh', 'Kit Karssellé Shampoo 1L + Condicionador 1L + Máscara 500g Collagen', 'beleza', 'mercado-livre', 5699, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_660221-MLB116758235129_082026-O-kit-karsselle-shampoo-1l-condicionador-1l-mascara-500g-.webp', 'https://meli.la/2PzfibH', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('amazon-echo-dot-5-geracao-com-alexa-preto-charcoal-1sefsnn', 'Amazon Echo Dot 5ª Geração com Alexa Preto Charcoal', 'tecnologia', 'mercado-livre', 39192, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_870521-MLA116780549468_092026-O.webp', 'https://meli.la/1SEfsnN', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('google-gemini-advanced-ai-pro-digital-18-meses-24fvtj4', 'Google Gemini Advanced AI Pro Digital 18 Meses', 'tecnologia', 'mercado-livre', 28490, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_649906-MLB116128758077_082026-O.webp', 'https://meli.la/24FVtJ4', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

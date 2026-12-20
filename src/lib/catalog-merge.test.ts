@@ -42,9 +42,9 @@ const LEVA_14_MODA_IDS = [
 ]
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 7 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 10 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(7)
+    expect(ml).toHaveLength(10)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(130)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(130)
-    expect(mergeCatalog(seedProducts)).toHaveLength(130)
+    expect(merged).toHaveLength(133)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(133)
+    expect(mergeCatalog(seedProducts)).toHaveLength(133)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -813,5 +813,39 @@ describe('catálogo Mercado Livre', () => {
     expect(switch2!.name).toContain('Nintendo Switch 2')
     const tv = novos.find((p) => p.id.includes('smart-tv'))
     expect(tv!.name).toContain('UN50U8000')
+  })
+  it('tem os 3 do Mercado Livre de 20/12 (diversificação) com link dele, preço e foto real', () => {
+    const LEVA_20ML_IDS = [
+      'kit-karsselle-shampoo-1l-condicionador-1l-mascara-500g-collagen-2pzfibh',
+      'amazon-echo-dot-5-geracao-com-alexa-preto-charcoal-1sefsnn',
+      'google-gemini-advanced-ai-pro-digital-18-meses-24fvtj4',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20ML_IDS.includes(p.id))
+    expect(novos).toHaveLength(3)
+    expect(novos.every((p) => p.platform === 'mercado-livre')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: Karssellé R$ 56,99;
+    // Echo Dot R$ 391,92 (preço "de" R$ 649,00); Gemini R$ 284,90
+    // (preço "de" R$ 299,90 com cupom).
+    expect(novos.map((p) => p.priceCents)).toEqual([5699, 39192, 28490])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://meli.la/2PzfibH',
+      'https://meli.la/1SEfsnN',
+      'https://meli.la/24FVtJ4',
+    ])
+    expect(novos.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
+      true,
+    )
+    expect(novos.map((p) => p.category)).toEqual([
+      'beleza',
+      'tecnologia',
+      'tecnologia',
+    ])
+    // A grafia da marca no anúncio do ML é "Karssellé".
+    const kit = novos.find((p) => p.id.includes('karsselle'))
+    expect(kit!.name).toContain('Karssellé')
+    const echo = novos.find((p) => p.id.includes('echo-dot'))
+    expect(echo!.name).toContain('Echo Dot 5ª Geração')
+    const gemini = novos.find((p) => p.id.includes('gemini'))
+    expect(gemini!.name).toContain('Gemini Advanced')
   })
 })

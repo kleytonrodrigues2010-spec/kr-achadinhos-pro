@@ -152,6 +152,23 @@ import type { Product } from '@/lib/types'
  * NÃO é a camisa oficial da Seleção; loja nova (4 meses) com resposta
  * de chat baixa, anotado. Comissões não exibidas no painel — ficam
  * "a confirmar".
+ * Em 20/12/2026 entraram 3 do Mercado Livre (links gerados na Central
+ * de Afiliados dele, dados lidos dos anúncios no mesmo dia), todos com
+ * foto real: Kit Karssellé Shampoo 1L + Condicionador 1L + Máscara
+ * 500g Collagen (vendedor mercadocentral, MercadoLíder Platinum)
+ * R$ 56,99, nota 4,3, 2.860 opiniões e +10 mil vendidos — a grafia da
+ * marca no anúncio é "Karssellé" e a nota 4,3 fica abaixo do padrão
+ * 4,7 das outras levas; é o kit campeão de vendas do ML, que não
+ * aparecia na busca da Shopee; Amazon Echo Dot 5ª Geração com Alexa
+ * Preto Charcoal (loja oficial Alexa, MercadoLíder Platinum)
+ * R$ 391,92 (preço "de" R$ 649,00), nota 4,8, 197.594 opiniões e
+ * +100 mil vendidos — o genuíno que faltava (na Shopee o anúncio Mall
+ * estava sem vendas); e Google Gemini Advanced AI Pro Digital 18
+ * Meses (vendedor REDEKNIGHTLTDA) R$ 284,90 (preço "de" R$ 299,90
+ * com cupom), nota 4,6, 9 opiniões e +50 vendidos — existe 1 avaliação
+ * de 1 estrela questionando se o vendedor honra os 18 meses e o
+ * anúncio marcava "últimas 5 unidades". Comissões não exibidas —
+ * ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2744,6 +2761,66 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://down-br.img.susercontent.com/file/sg-11134201-82598-mtpv9heqzoci03',
     affiliateUrl: 'https://s.shopee.com.br/A00EcR8kcN',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-karsselle-shampoo-1l-condicionador-1l-mascara-500g-collagen-2pzfibh',
+    name: 'Kit Karssellé Shampoo 1L + Condicionador 1L + Máscara 500g Collagen',
+    category: 'beleza',
+    platform: 'mercado-livre',
+    priceCents: 5699,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_660221-MLB116758235129_082026-O-kit-karsselle-shampoo-1l-condicionador-1l-mascara-500g-.webp',
+    affiliateUrl: 'https://meli.la/2PzfibH',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'amazon-echo-dot-5-geracao-com-alexa-preto-charcoal-1sefsnn',
+    name: 'Amazon Echo Dot 5ª Geração com Alexa Preto Charcoal',
+    category: 'tecnologia',
+    platform: 'mercado-livre',
+    priceCents: 39192,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_870521-MLA116780549468_092026-O.webp',
+    affiliateUrl: 'https://meli.la/1SEfsnN',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'google-gemini-advanced-ai-pro-digital-18-meses-24fvtj4',
+    name: 'Google Gemini Advanced AI Pro Digital 18 Meses',
+    category: 'tecnologia',
+    platform: 'mercado-livre',
+    priceCents: 28490,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_649906-MLB116128758077_082026-O.webp',
+    affiliateUrl: 'https://meli.la/24FVtJ4',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,
