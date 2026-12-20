@@ -42,9 +42,9 @@ const LEVA_14_MODA_IDS = [
 ]
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 29 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 31 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(29)
+    expect(ml).toHaveLength(31)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(152)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(152)
-    expect(mergeCatalog(seedProducts)).toHaveLength(152)
+    expect(merged).toHaveLength(154)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(154)
+    expect(mergeCatalog(seedProducts)).toHaveLength(154)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -1032,5 +1032,43 @@ describe('catálogo Mercado Livre', () => {
     const tvs = seedProducts.filter((p) => p.name.includes('Smart TV'))
     expect(new Set(tvs.map((p) => p.id)).size).toBe(tvs.length)
     expect(tvs.length).toBeGreaterThanOrEqual(2)
+  })
+  it('tem os 2 do Mercado Livre de 20/12 (selo MAIS COMPARTILHADO) com link dele, preço e foto', () => {
+    const LEVA_20ML_COMPARTILHADOS_C_IDS = [
+      'kit-12-toucas-cetim-anti-frizz-dormir-reutilizaveis-2jf8z4y',
+      'ventilador-mesa-ventisol-turbo-30cm-52w-6-pas-2n4gkpz',
+    ]
+    const novos = seedProducts.filter((p) =>
+      LEVA_20ML_COMPARTILHADOS_C_IDS.includes(p.id),
+    )
+    expect(novos).toHaveLength(2)
+    expect(novos.every((p) => p.platform === 'mercado-livre')).toBe(true)
+    // Preços lidos dos anúncios em 20/12/2026: kit 12 toucas de
+    // cetim R$ 29,99 (comissão de 16% exibida no hub); ventilador
+    // Ventisol Turbo 30cm R$ 109,00 (preço "de" R$ 141,55;
+    // comissão de 5% exibida no hub). Os dois têm o selo
+    // "MAIS COMPARTILHADO" na Central de Afiliados dele.
+    expect(novos.map((p) => p.priceCents)).toEqual([2999, 10900])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://meli.la/2Jf8z4y',
+      'https://meli.la/2n4gKpZ',
+    ])
+    expect(novos.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
+      true,
+    )
+    expect(novos.map((p) => p.category)).toEqual(['beleza', 'casa'])
+    const toucas = novos.find((p) => p.id.includes('toucas'))
+    expect(toucas!.name).toContain('Cetim')
+    const ventisol = novos.find((p) => p.id.includes('ventisol'))
+    expect(ventisol!.name).toContain('Ventisol')
+    // O Ventisol 30cm é produto diferente dos ventiladores já
+    // cadastrados (teto com luz e Electrolux 40cm, da Shopee).
+    const ventiladores = seedProducts.filter((p) =>
+      p.name.includes('Ventilador'),
+    )
+    expect(new Set(ventiladores.map((p) => p.id)).size).toBe(
+      ventiladores.length,
+    )
+    expect(ventiladores.length).toBeGreaterThanOrEqual(3)
   })
 })

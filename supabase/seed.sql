@@ -1249,3 +1249,21 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 2 produtos do Mercado Livre (20/12/2026): os dois com o selo "MAIS COMPARTILHADO" na Central de Afiliados dele, links de afiliado gerados na Central no mesmo dia e dados lidos das páginas dos anúncios. Comissões EXIBIDAS no hub (16% e 5%) — registradas nos comentários e no Rastreador, NÃO lançadas na tabela commissions.
+-- (1) Kit com 12 Toucas de Cetim Anti Frizz para Dormir Reutilizáveis (loja LOVEMAKE, MercadoLíder): R$ 29,99. Nota 4,8, 2.382 opiniões e +100 vendidos. Comissão de 16% exibida no hub. Foto real confirmada (WebP 484x500).
+-- (2) Ventilador de Mesa Ventisol Turbo 30cm 52W 6 Pás (loja oficial Lojas MM): R$ 109,00 (preço "de" R$ 141,55). Nota 4,7, 14 opiniões e +1.000 vendidos. Comissão de 5% exibida no hub. Produto diferente dos ventiladores já cadastrados (teto com luz e Electrolux 40cm, ambos da Shopee). FOTO PENDENTE: a URL na forma -F retorna o GIF placeholder "imagem indisponível" do ML (variantes -O simples e -O com slugs tentados também) — cadastrada mesmo assim até a foto real (og:image) ser reextraída do anúncio logado.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-12-toucas-cetim-anti-frizz-dormir-reutilizaveis-2jf8z4y', 'Kit com 12 Toucas de Cetim Anti Frizz para Dormir Reutilizáveis', 'beleza', 'mercado-livre', 2999, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_668016-MLU77964185815_072024-O.webp', 'https://meli.la/2Jf8z4y', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('ventilador-mesa-ventisol-turbo-30cm-52w-6-pas-2n4gkpz', 'Ventilador de Mesa Ventisol Turbo 30cm 52W 6 Pás', 'casa', 'mercado-livre', 10900, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_2X_845197-MLU74138019414_012024-F.webp', 'https://meli.la/2n4gKpZ', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

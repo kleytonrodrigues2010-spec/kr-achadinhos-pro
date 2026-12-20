@@ -263,6 +263,25 @@ import type { Product } from '@/lib/types'
  * cadastrada na forma og:image (-O) porque a URL original (-R)
  * era miniatura de 70px. Comissões não exibidas — ficam
  * "a confirmar".
+ *
+ * Em 20/12/2026 entraram mais 2 do Mercado Livre, os dois com o
+ * selo "MAIS COMPARTILHADO" na Central de Afiliados dele (links
+ * gerados na Central no mesmo dia; comissão exibida no hub,
+ * registrada nos comentários e no Rastreador, não lançada na
+ * tabela commissions): Kit com 12 Toucas de Cetim Anti Frizz
+ * para Dormir Reutilizáveis (loja LOVEMAKE, MercadoLíder)
+ * R$ 29,99, nota 4,8, 2.382 opiniões e +100 vendidos — comissão
+ * de 16% exibida no hub; e Ventilador de Mesa Ventisol Turbo
+ * 30cm 52W 6 Pás (loja oficial Lojas MM) R$ 109,00 (preço "de"
+ * R$ 141,55), nota 4,7, 14 opiniões e +1.000 vendidos —
+ * comissão de 5% exibida no hub. O ventilador é produto
+ * diferente dos já cadastrados (teto com luz e Electrolux 40cm,
+ * ambos da Shopee). FOTOS: a das toucas foi conferida retornando
+ * a foto real do produto (WebP 484×500); a do ventilador veio na
+ * forma -F e retorna o GIF placeholder "imagem indisponível" do
+ * ML (as variantes -O simples e -O com slugs tentados também) —
+ * cadastrada mesmo assim, PENDENTE de reextração da foto real
+ * (og:image) do anúncio logado, como nas correções anteriores.
  */
 export const seedProducts: Product[] = [
   {
@@ -3295,6 +3314,46 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://http2.mlstatic.com/D_NQ_NP_763470-MLA115323351322_082026-O.webp',
     affiliateUrl: 'https://meli.la/2i5YznG',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'kit-12-toucas-cetim-anti-frizz-dormir-reutilizaveis-2jf8z4y',
+    name: 'Kit com 12 Toucas de Cetim Anti Frizz para Dormir Reutilizáveis',
+    category: 'beleza',
+    platform: 'mercado-livre',
+    priceCents: 2999,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_668016-MLU77964185815_072024-O.webp',
+    affiliateUrl: 'https://meli.la/2Jf8z4y',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'ventilador-mesa-ventisol-turbo-30cm-52w-6-pas-2n4gkpz',
+    name: 'Ventilador de Mesa Ventisol Turbo 30cm 52W 6 Pás',
+    category: 'casa',
+    platform: 'mercado-livre',
+    priceCents: 10900,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_2X_845197-MLU74138019414_012024-F.webp',
+    affiliateUrl: 'https://meli.la/2n4gKpZ',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

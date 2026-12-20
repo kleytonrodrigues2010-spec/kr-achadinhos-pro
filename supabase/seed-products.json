@@ -2829,5 +2829,43 @@
     "dealOfDay": false,
     "isDemo": false,
     "updatedAt": "2026-12-20T00:00:00-03:00"
+  },
+  {
+    "id": "kit-12-toucas-cetim-anti-frizz-dormir-reutilizaveis-2jf8z4y",
+    "name": "Kit com 12 Toucas de Cetim Anti Frizz para Dormir Reutilizáveis",
+    "category": "beleza",
+    "platform": "mercado-livre",
+    "priceCents": 2999,
+    "description": "",
+    "highlights": [],
+    "tags": [],
+    "imageUrl": "https://http2.mlstatic.com/D_NQ_NP_668016-MLU77964185815_072024-O.webp",
+    "affiliateUrl": "https://meli.la/2Jf8z4y",
+    "affiliateLinkCreatedAt": "2026-12-20T00:00:00-03:00",
+    "affiliateLinkExpiresAt": null,
+    "compareGroup": null,
+    "featured": false,
+    "dealOfDay": false,
+    "isDemo": false,
+    "updatedAt": "2026-12-20T00:00:00-03:00"
+  },
+  {
+    "id": "ventilador-mesa-ventisol-turbo-30cm-52w-6-pas-2n4gkpz",
+    "name": "Ventilador de Mesa Ventisol Turbo 30cm 52W 6 Pás",
+    "category": "casa",
+    "platform": "mercado-livre",
+    "priceCents": 10900,
+    "description": "",
+    "highlights": [],
+    "tags": [],
+    "imageUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_845197-MLU74138019414_012024-F.webp",
+    "affiliateUrl": "https://meli.la/2n4gKpZ",
+    "affiliateLinkCreatedAt": "2026-12-20T00:00:00-03:00",
+    "affiliateLinkExpiresAt": null,
+    "compareGroup": null,
+    "featured": false,
+    "dealOfDay": false,
+    "isDemo": false,
+    "updatedAt": "2026-12-20T00:00:00-03:00"
   }
 ]
