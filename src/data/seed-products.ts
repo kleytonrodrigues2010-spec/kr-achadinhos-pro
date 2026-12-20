@@ -52,6 +52,24 @@ import type { Product } from '@/lib/types'
  * 127V (loja Webcontinental ES, Mall/Oficial) R$ 238,55 no Pix com
  * cupom (R$ 279,00 sem cupom), nota 4,9, 3 mil avaliações e +6 mil
  * vendidos. Comissões não exibidas no painel — ficam "a confirmar".
+ * Em 20/12/2026 entraram mais 4 da Shopee da mesma lista dos mais
+ * procurados e mais vendidos (links gerados no painel de afiliados dele,
+ * dados lidos dos anúncios no mesmo dia), todos com foto real:
+ * Tapete Higiênico Cachorro Pet Cães 50un 60x60 (loja ZENTRA IMPORTS)
+ * R$ 46,05 no Pix com cupom (R$ 46,99 sem cupom), nota 4,8, 4,4 mil
+ * avaliações e +8 mil vendidos — entrou em "casa" porque o site ainda
+ * não tem categoria pet (mesmo critério da Areia Catbio); Fralda
+ * Pampers Pants Ajuste Total Jumbo XG 66 Unidades (loja Pampers By
+ * Sage's, Mall) R$ 144,02 no Pix com cupom (R$ 151,60 nos outros
+ * métodos), nota 4,9, 58 avaliações e 472 vendidos — entrou em "casa"
+ * porque o site ainda não tem categoria bebê; Smartwatch Samsung
+ * Galaxy Fit 3 SM-R390 40mm Grafite (loja Mega Byte Magazine, Mall)
+ * R$ 243,94 no Pix com cupom (R$ 285,31 sem cupom), nota 5,0, 2,3 mil
+ * avaliações e +5 mil vendidos; e Floratta Red Desodorante Colônia
+ * O Boticário 75ml (loja Maisonn Essenza) R$ 137,92 no Pix com cupom
+ * (R$ 168,79 sem cupom), nota 5,0, 13 avaliações e 39 vendidos —
+ * loja NÃO-oficial e volume baixo; as avaliações afirmam produto
+ * original. Comissões não exibidas no painel — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -2143,6 +2161,86 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://down-br.img.susercontent.com/file/sg-11134201-7rdwc-m0z2bbz1q0sn91',
     affiliateUrl: 'https://s.shopee.com.br/Lpj2ZP1wj',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'tapete-higienico-cachorro-pet-50un-60x60-shopee-6vqmowlo7u',
+    name: 'Tapete Higiênico Cachorro Pet Cães 50un 60x60 Antivazamento',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 4605,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8259x-msfonx5h39je61',
+    affiliateUrl: 'https://s.shopee.com.br/6VQMOWlO7u',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'fralda-pampers-pants-ajuste-total-xg-66-shopee-6l6wcdm1st',
+    name: 'Fralda Pampers Pants Ajuste Total Jumbo XG 66 Unidades',
+    category: 'casa',
+    platform: 'shopee',
+    priceCents: 14402,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/13a9064d0bc94bccfa02db1fb13da312',
+    affiliateUrl: 'https://s.shopee.com.br/6L6wCDm1St',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'smartwatch-samsung-galaxy-fit-3-sm-r390-shopee-5vxpcgpc9k',
+    name: 'Smartwatch Samsung Galaxy Fit 3 SM-R390 40mm Grafite',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 24394,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-7rdwf-mcjnhbqzlmww8c',
+    affiliateUrl: 'https://s.shopee.com.br/5VXpCgpC9k',
+    affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-20T00:00:00-03:00',
+  },
+  {
+    id: 'floratta-red-desodorante-colonia-oboticario-75ml-shopee-5lep0nppuj',
+    name: 'Floratta Red Desodorante Colônia O Boticário 75ml',
+    category: 'beleza',
+    platform: 'shopee',
+    priceCents: 13792,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m6lkjzlhz19s7b',
+    affiliateUrl: 'https://s.shopee.com.br/5LEP0NppUj',
     affiliateLinkCreatedAt: '2026-12-20T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

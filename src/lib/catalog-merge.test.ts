@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(105)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(105)
-    expect(mergeCatalog(seedProducts)).toHaveLength(105)
+    expect(merged).toHaveLength(109)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(109)
+    expect(mergeCatalog(seedProducts)).toHaveLength(109)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 88 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 92 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(88)
+    expect(shopee).toHaveLength(92)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -597,5 +597,42 @@ describe('catálogo Mercado Livre', () => {
     const wap = seedProducts.filter((p) => p.name.includes('WAP'))
     expect(new Set(wap.map((p) => p.id)).size).toBe(wap.length)
     expect(wap.length).toBeGreaterThanOrEqual(2)
+  })
+  it('tem os 4 da Shopee de 20/12 (mais procurados, 3ª leva) com link dele, preço do Pix e foto real', () => {
+    const LEVA_20C_IDS = [
+      'tapete-higienico-cachorro-pet-50un-60x60-shopee-6vqmowlo7u',
+      'fralda-pampers-pants-ajuste-total-xg-66-shopee-6l6wcdm1st',
+      'smartwatch-samsung-galaxy-fit-3-sm-r390-shopee-5vxpcgpc9k',
+      'floratta-red-desodorante-colonia-oboticario-75ml-shopee-5lep0nppuj',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_20C_IDS.includes(p.id))
+    expect(novos).toHaveLength(4)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços cadastrados = valor no Pix com cupom, lidos dos anúncios em
+    // 20/12/2026 (sem cupom: R$ 46,99 / R$ 151,60 / R$ 285,31 / R$ 168,79).
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      4605, 14402, 24394, 13792,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/6VQMOWlO7u',
+      'https://s.shopee.com.br/6L6wCDm1St',
+      'https://s.shopee.com.br/5VXpCgpC9k',
+      'https://s.shopee.com.br/5LEP0NppUj',
+    ])
+    expect(
+      novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
+    ).toBe(true)
+    expect(novos.map((p) => p.category)).toEqual([
+      'casa',
+      'casa',
+      'tecnologia',
+      'beleza',
+    ])
+    // O tapete higiênico é item pet e a fralda é item bebê; entraram em
+    // "casa" porque o site ainda não tem essas categorias.
+    const tapete = novos.find((p) => p.id.includes('tapete-higienico'))
+    expect(tapete!.name).toContain('50un')
+    const floratta = novos.find((p) => p.id.includes('floratta'))
+    expect(floratta!.name).toContain('Floratta Red')
   })
 })

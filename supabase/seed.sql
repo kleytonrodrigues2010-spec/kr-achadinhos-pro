@@ -1015,3 +1015,25 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 4 produtos da Shopee (20/12/2026): continuação da lista dos mais procurados e mais vendidos, links de afiliado gerados no painel dele e dados lidos das páginas dos anúncios no mesmo dia. Comissões NÃO exibidas no painel — ficam "a confirmar", nada lançado como venda. Todos com foto real principal confirmada.
+-- (1) Tapete Higiênico Cachorro Pet Cães 50un 60x60 Antivazamento (loja ZENTRA IMPORTS): preço cadastrado R$ 46,05 = valor no Pix com cupom (R$ 46,99 sem cupom). Nota 4,8, 4,4 mil avaliações e +8 mil vendidos. Categoria "casa" porque o site ainda não tem categoria pet (mesmo critério da Areia Catbio).
+-- (2) Fralda Pampers Pants Ajuste Total Jumbo XG 66 Unidades (loja Pampers By Sage's, Mall): preço cadastrado R$ 144,02 = valor no Pix com cupom (R$ 151,60 nos outros métodos). Nota 4,9, 58 avaliações e 472 vendidos. Categoria "casa" porque o site ainda não tem categoria bebê.
+-- (3) Smartwatch Samsung Galaxy Fit 3 SM-R390 40mm Grafite (loja Mega Byte Magazine, Mall): preço cadastrado R$ 243,94 = valor no Pix com cupom (R$ 285,31 sem cupom). Nota 5,0, 2,3 mil avaliações e +5 mil vendidos.
+-- (4) Floratta Red Desodorante Colônia O Boticário 75ml (loja Maisonn Essenza): preço cadastrado R$ 137,92 = valor no Pix com cupom (R$ 168,79 sem cupom). Nota 5,0, 13 avaliações e 39 vendidos. ATENÇÃO: loja NÃO-oficial e volume baixo; as avaliações afirmam produto original.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('tapete-higienico-cachorro-pet-50un-60x60-shopee-6vqmowlo7u', 'Tapete Higiênico Cachorro Pet Cães 50un 60x60 Antivazamento', 'casa', 'shopee', 4605, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-8259x-msfonx5h39je61', 'https://s.shopee.com.br/6VQMOWlO7u', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('fralda-pampers-pants-ajuste-total-xg-66-shopee-6l6wcdm1st', 'Fralda Pampers Pants Ajuste Total Jumbo XG 66 Unidades', 'casa', 'shopee', 14402, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/13a9064d0bc94bccfa02db1fb13da312', 'https://s.shopee.com.br/6L6wCDm1St', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('smartwatch-samsung-galaxy-fit-3-sm-r390-shopee-5vxpcgpc9k', 'Smartwatch Samsung Galaxy Fit 3 SM-R390 40mm Grafite', 'tecnologia', 'shopee', 24394, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rdwf-mcjnhbqzlmww8c', 'https://s.shopee.com.br/5VXpCgpC9k', '2026-12-20T00:00:00-03:00', null, null, false, false, true),
+  ('floratta-red-desodorante-colonia-oboticario-75ml-shopee-5lep0nppuj', 'Floratta Red Desodorante Colônia O Boticário 75ml', 'beleza', 'shopee', 13792, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m6lkjzlhz19s7b', 'https://s.shopee.com.br/5LEP0NppUj', '2026-12-20T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
