@@ -5,6 +5,7 @@
   "workers_dev": true,
   "compatibility_date": "2026-12-01",
   "keep_vars": true,
+  "observability": { "logs": { "enabled": true, "invocation_logs": true, "persist": true, "head_sampling_rate": 1 }, "traces": { "enabled": false } },
   "triggers": { "crons": ["7,37 * * * *"] },
   "vars": {
     "SUPABASE_URL": "https://askkhthpplwfzvmmsztj.supabase.co",
