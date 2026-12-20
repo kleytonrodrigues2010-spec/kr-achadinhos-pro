@@ -943,3 +943,18 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Parafusadeira TORZA TOOL 21V 120N.M (noite de 19/12/2026): link curto de afiliado que o Kleyton mandou, dados lidos da página do anúncio na mesma noite. Preço cadastrado R$ 274,65 = valor no Pix com cupom (R$ 295,00 sem cupom); preço original R$ 518,00, desconto de 43%. Nota 4,9, 148 avaliações e 298 vendidos na página. Foto real principal confirmada na página do produto. Comissão NÃO exibida — fica "a confirmar", nada lançado como venda. Produto DIFERENTE das parafusadeiras já cadastradas (Nakasaki 25V e kit brushless de impacto — outra marca/anúncio).
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('parafusadeira-21v-120nm-torza-tool-shopee-30qt93xeos', 'Parafusadeira a Bateria 21V 120N.M Profissional Portátil Furadeira Parafusadeira 2 Baterias 2.0AH', 'ferramentas', 'shopee', 27465, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820ls-mndnbxbnng1uc7', 'https://s.shopee.com.br/30qT93xEos', '2026-12-19T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

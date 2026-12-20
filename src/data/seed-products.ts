@@ -20,7 +20,11 @@ import type { Product } from '@/lib/types'
  * cinta, regata drapeada, creatina Growth e kit 3 lâmpadas Empalux);
  * shorts cinta, creatina Growth e kit Empalux estão sem foto real por
  * enquanto (a mídia principal dos anúncios é vídeo) e ganharam capa
- * ilustrativa KR própria até a foto real chegar.
+ * ilustrativa KR própria até a foto real chegar. Na noite de 19/12/2026
+ * entrou também a Parafusadeira 21V 120N.M da TORZA TOOL (Shopee, link
+ * dele): R$ 274,65 no Pix com cupom (R$ 295,00 sem cupom), de R$ 518,00
+ * (-43%), com foto real; produto diferente das parafusadeiras já
+ * cadastradas (Nakasaki 25V e kit brushless).
  */
 export const seedProducts: Product[] = [
   {
@@ -1932,6 +1936,26 @@ export const seedProducts: Product[] = [
     tags: [],
     imageUrl: null,
     affiliateUrl: 'https://s.shopee.com.br/9pgn7ltEq3',
+    affiliateLinkCreatedAt: '2026-12-19T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-19T00:00:00-03:00',
+  },
+  {
+    id: 'parafusadeira-21v-120nm-torza-tool-shopee-30qt93xeos',
+    name: 'Parafusadeira a Bateria 21V 120N.M Profissional Portátil Furadeira Parafusadeira 2 Baterias 2.0AH',
+    category: 'ferramentas',
+    platform: 'shopee',
+    priceCents: 27465,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820ls-mndnbxbnng1uc7',
+    affiliateUrl: 'https://s.shopee.com.br/30qT93xEos',
     affiliateLinkCreatedAt: '2026-12-19T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
     compareGroup: null,

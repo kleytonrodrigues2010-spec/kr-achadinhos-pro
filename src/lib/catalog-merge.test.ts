@@ -53,9 +53,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(96)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(96)
-    expect(mergeCatalog(seedProducts)).toHaveLength(96)
+    expect(merged).toHaveLength(97)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(97)
+    expect(mergeCatalog(seedProducts)).toHaveLength(97)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -85,9 +85,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 79 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 80 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(79)
+    expect(shopee).toHaveLength(80)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -499,5 +499,26 @@ describe('catálogo Mercado Livre', () => {
     const empalux = novos.find((p) => p.id.includes('empalux'))
     expect(empalux!.category).toBe('casa')
     expect(empalux!.name).toContain('Kit 3')
+  })
+  it('tem a parafusadeira TORZA TOOL 21V da noite de 19/12 com link dele, preço do Pix com cupom e foto real', () => {
+    const torza = seedProducts.find(
+      (p) => p.id === 'parafusadeira-21v-120nm-torza-tool-shopee-30qt93xeos',
+    )
+    expect(torza).toBeDefined()
+    expect(torza!.platform).toBe('shopee')
+    expect(torza!.category).toBe('ferramentas')
+    // R$ 274,65 = Pix com cupom (R$ 295,00 sem cupom), lido do anúncio.
+    expect(torza!.priceCents).toBe(27465)
+    expect(torza!.affiliateUrl).toBe('https://s.shopee.com.br/30qT93xEos')
+    expect(torza!.imageUrl).toContain('img.susercontent.com')
+    // É outro produto: não confunde com as parafusadeiras já cadastradas.
+    expect(torza!.name).toContain('21V')
+    const outras = seedProducts.filter(
+      (p) => p.id.includes('parafusadeira') && p.id !== torza!.id,
+    )
+    expect(outras.map((p) => p.id)).toEqual([
+      'parafusadeira-furadeira-25v-nakasaki',
+      'kit-parafusadeira-furadeira-brushless-1vkh4hq',
+    ])
   })
 })
