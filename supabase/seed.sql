@@ -1283,3 +1283,26 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Leva de 7 produtos do Mercado Livre (21/12/2026): lote 1 do Radar ML 50, links de afiliado REAIS do Kleyton gerados por ele na Central de Afiliados do ML e aprovados no chat no mesmo dia. Comissão não exibida — fica "a confirmar", NÃO lançada na tabela commissions.
+-- Preços conferidos em fontes públicas em 21/12/2026 (a página do ML não pôde ser lida diretamente nesta sessão): Galaxy A07 R$ 1.589,00 (página do produto MLB54964804); Xbox Gift Card R$ 100,00 (valor de face); Kit 2 Refis Electrolux PE12 R$ 159,99 (página MLB44016982, preço "de" R$ 199,99); Bravecto 20-40kg R$ 216,47 (página MLB15982844, preço "de" R$ 263,99); SSD Kingston NV3 1TB R$ 1.109,00 (monitoramento de preços, 16/12/2026); Roku Streaming Stick HD R$ 189,91 (monitoramento de preços, dez/2026); Robô WAP W90 R$ 269,00 (monitoramento de preços, 19/12/2026).
+-- Fotos: og:image/formato -O do CDN oficial do ML, validadas uma a uma (arquivo real, não é o GIF "imagem indisponível") e conferidas visualmente: A07 violeta, 2 refis Acqua Pure, caixa Bravecto 20-40kg, SSD NV3 SNV3S/1000G, kit Roku HD e robô WAP preto. EXCEÇÃO: o Xbox Gift Card entra SEM foto (image_url null = capa ilustrativa KR) — nenhuma foto mlstatic válida do cartão BR de R$ 100 foi localizada (a única candidata era do cartão de US$ 50); trocar quando a foto real for recuperada.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('smartphone-samsung-galaxy-a07-256gb-8gb-violeta-2nhmwzm', 'Smartphone Samsung Galaxy A07 256GB 8GB RAM Violeta', 'tecnologia', 'mercado-livre', 158900, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_765861-MLA95532186080_102025-O.webp', 'https://meli.la/2nHMWzm', '2026-12-21T00:00:00-03:00', null, null, false, false, true),
+  ('xbox-cartao-presente-100-gift-card-digital-2zfacuv', 'Xbox Cartão Presente R$ 100 Gift Card Digital', 'games', 'mercado-livre', 10000, '', '[]'::jsonb, '[]'::jsonb, null, 'https://meli.la/2ZFACuv', '2026-12-21T00:00:00-03:00', null, null, false, false, true),
+  ('kit-2-refis-agua-electrolux-acqua-pure-pe12-1jtjk4h', 'Kit 2 Refis de Água Electrolux Acqua Pure PE12', 'casa', 'mercado-livre', 15999, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_764049-MLA114244626520_082026-O.webp', 'https://meli.la/1jTjK4h', '2026-12-21T00:00:00-03:00', null, null, false, false, true),
+  ('bravecto-caes-20-40kg-1000mg-msd-1xq2fas', 'Bravecto Cães 20-40kg 1000mg MSD 1 Comprimido Mastigável', 'pet', 'mercado-livre', 21647, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_713073-MLA87288318879_072025-O.jpg', 'https://meli.la/1xq2FAs', '2026-12-21T00:00:00-03:00', null, null, false, false, true),
+  ('ssd-kingston-nv3-1tb-m2-nvme-pcie-4-27t2pqr', 'SSD Kingston NV3 1TB M.2 NVMe PCIe 4.0', 'tecnologia', 'mercado-livre', 110900, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_2X_833639-MLA100380284238_122025-O.webp', 'https://meli.la/27t2Pqr', '2026-12-21T00:00:00-03:00', null, null, false, false, true),
+  ('roku-streaming-stick-hd-controle-por-voz-2rny5z8', 'Roku Streaming Stick HD Controle por Voz', 'tecnologia', 'mercado-livre', 18991, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_979514-MLB114050783405_072026-O.webp', 'https://meli.la/2rnY5z8', '2026-12-21T00:00:00-03:00', null, null, false, false, true),
+  ('robo-aspirador-wap-robot-w90-2n7qioh', 'Robô Aspirador WAP Robot W90 3 em 1', 'casa', 'mercado-livre', 26900, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_960906-MLB51835732900_102022-O-rob-aspirador-de-po-wap-robot-w90-30w-250ml-bivolt-preto.jpg', 'https://meli.la/2N7Qioh', '2026-12-21T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

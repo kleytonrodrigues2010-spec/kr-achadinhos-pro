@@ -81,20 +81,27 @@ describe('categorias', () => {
 })
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 31 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 38 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(31)
+    expect(ml).toHaveLength(38)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
-    expect(ml.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(true)
+    // Exceção única: o Xbox Gift Card R$ 100 (leva de 21/12/2026)
+    // entrou sem foto — nenhuma foto mlstatic válida do cartão BR
+    // foi localizada; usa a capa ilustrativa KR (imageUrl null).
+    expect(
+      ml
+        .filter((p) => p.id !== 'xbox-cartao-presente-100-gift-card-digital-2zfacuv')
+        .every((p) => p.imageUrl?.includes('mlstatic.com')),
+    ).toBe(true)
   })
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(155)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(155)
-    expect(mergeCatalog(seedProducts)).toHaveLength(155)
+    expect(merged).toHaveLength(162)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(162)
+    expect(mergeCatalog(seedProducts)).toHaveLength(162)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -482,19 +489,22 @@ describe('catálogo Mercado Livre', () => {
     const halter = novos.find((p) => p.id.includes('halter-emborrachado'))
     expect(halter!.name).toContain('unidade')
   })
-  it('sem foto real só a lâmpada do TikTok e os 3 da leva de 19/12 à noite (capa ilustrativa KR)', () => {
+  it('sem foto real só a lâmpada do TikTok, os 3 da leva de 19/12 à noite e o Xbox Gift Card de 21/12 (capa ilustrativa KR)', () => {
     // Foto da lâmpada não é exposta fora do app do TikTok (link direto de
     // produto, sem og:image); os demais 47 sem foto ganharam a foto real em
     // 19/12. Os 3 novos (shorts cinta, creatina Growth e kit Empalux) têm
     // vídeo como mídia principal do anúncio — sem foto real por enquanto.
     // A Caixa de Som Torre Pulse SP518 (20/12) entrou sem foto, mas a foto
     // real foi recuperada do CDN da Shopee no mesmo dia (ver teste dela).
+    // O Xbox Gift Card R$ 100 (21/12, lote 1 do Radar ML 50) entrou sem
+    // foto: nenhuma foto mlstatic válida do cartão BR foi localizada.
     const semFoto = seedProducts.filter((p) => !p.imageUrl)
     expect(semFoto.map((p) => p.id)).toEqual([
       'lampada-noturna-led-sensor-usb',
       'shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw',
       'creatina-monohidratada-growth-supplements-shopee-akd3ifixee',
       'kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3',
+      'xbox-cartao-presente-100-gift-card-digital-2zfacuv',
     ])
     const tiktokComFoto = seedProducts.filter(
       (p) => p.platform === 'tiktok-shop' && p.imageUrl,
@@ -1142,5 +1152,64 @@ describe('catálogo Mercado Livre', () => {
     )
     expect(new Set(caixas.map((p) => p.id)).size).toBe(caixas.length)
     expect(caixas.length).toBe(2)
+  })
+  it('tem os 7 do Mercado Livre de 21/12 (lote 1 do Radar ML 50) com link dele e preço', () => {
+    const LEVA_21ML_RADAR1_IDS = [
+      'smartphone-samsung-galaxy-a07-256gb-8gb-violeta-2nhmwzm',
+      'xbox-cartao-presente-100-gift-card-digital-2zfacuv',
+      'kit-2-refis-agua-electrolux-acqua-pure-pe12-1jtjk4h',
+      'bravecto-caes-20-40kg-1000mg-msd-1xq2fas',
+      'ssd-kingston-nv3-1tb-m2-nvme-pcie-4-27t2pqr',
+      'roku-streaming-stick-hd-controle-por-voz-2rny5z8',
+      'robo-aspirador-wap-robot-w90-2n7qioh',
+    ]
+    const novos = seedProducts.filter((p) =>
+      LEVA_21ML_RADAR1_IDS.includes(p.id),
+    )
+    expect(novos).toHaveLength(7)
+    expect(novos.every((p) => p.platform === 'mercado-livre')).toBe(true)
+    // Preços conferidos em fontes públicas em 21/12/2026 (a página
+    // do ML não pôde ser lida diretamente): Galaxy A07 R$ 1.589,00
+    // (página do produto); Xbox Gift Card R$ 100,00 (valor de
+    // face); refis Electrolux R$ 159,99 (página do produto);
+    // Bravecto R$ 216,47 (página do produto); SSD NV3 1TB
+    // R$ 1.109,00; Roku Stick HD R$ 189,91; robô WAP W90
+    // R$ 269,00 (monitoramentos de preço de dez/2026).
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      158900, 10000, 15999, 21647, 110900, 18991, 26900,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://meli.la/2nHMWzm',
+      'https://meli.la/2ZFACuv',
+      'https://meli.la/1jTjK4h',
+      'https://meli.la/1xq2FAs',
+      'https://meli.la/27t2Pqr',
+      'https://meli.la/2rnY5z8',
+      'https://meli.la/2N7Qioh',
+    ])
+    expect(novos.map((p) => p.category)).toEqual([
+      'tecnologia',
+      'games',
+      'casa',
+      'pet',
+      'tecnologia',
+      'tecnologia',
+      'casa',
+    ])
+    // Fotos reais do CDN do ML (formato -O), validadas e
+    // conferidas visualmente — menos o Xbox Gift Card, que entra
+    // com capa ilustrativa KR (imageUrl null).
+    const comFoto = novos.filter(
+      (p) => p.id !== 'xbox-cartao-presente-100-gift-card-digital-2zfacuv',
+    )
+    expect(comFoto.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
+      true,
+    )
+    const xbox = novos.find((p) => p.id.includes('xbox'))
+    expect(xbox!.imageUrl).toBeNull()
+    const bravecto = novos.find((p) => p.id.includes('bravecto'))
+    expect(bravecto!.name).toContain('Bravecto')
+    const ssd = novos.find((p) => p.id.includes('ssd-kingston'))
+    expect(ssd!.name).toContain('NV3 1TB')
   })
 })
