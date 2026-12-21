@@ -37,8 +37,8 @@ import type { Product } from '@/lib/types'
  * 256GB (loja Zema Oficial) R$ 1.267,67 no Pix (R$ 1.377,90 nos outros
  * métodos; estoque em 1 unidade na leitura) e Areia Higiênica
  * Biodegradável Catbio 8Kg (loja PET MANIA) R$ 123,50 no Pix
- * (R$ 129,99 nos outros métodos) — a areia entrou em "casa" porque o
- * site ainda não tem categoria pet. Comissões não exibidas no painel —
+ * (R$ 129,99 nos outros métodos) — a areia entrou em "casa" e foi
+ * movida para "pet" em 21/12/2026, quando a categoria foi criada. Comissões não exibidas no painel —
  * ficam "a confirmar".
  * Em 20/12/2026 entraram mais 3 da Shopee da mesma lista dos mais
  * procurados e mais vendidos (links gerados no painel de afiliados dele,
@@ -57,12 +57,12 @@ import type { Product } from '@/lib/types'
  * dados lidos dos anúncios no mesmo dia), todos com foto real:
  * Tapete Higiênico Cachorro Pet Cães 50un 60x60 (loja ZENTRA IMPORTS)
  * R$ 46,05 no Pix com cupom (R$ 46,99 sem cupom), nota 4,8, 4,4 mil
- * avaliações e +8 mil vendidos — entrou em "casa" porque o site ainda
- * não tem categoria pet (mesmo critério da Areia Catbio); Fralda
+ * avaliações e +8 mil vendidos — entrou em "casa" e foi movido
+ * para "pet" em 21/12/2026, quando a categoria foi criada; Fralda
  * Pampers Pants Ajuste Total Jumbo XG 66 Unidades (loja Pampers By
  * Sage's, Mall) R$ 144,02 no Pix com cupom (R$ 151,60 nos outros
- * métodos), nota 4,9, 58 avaliações e 472 vendidos — entrou em "casa"
- * porque o site ainda não tem categoria bebê; Smartwatch Samsung
+ * métodos), nota 4,9, 58 avaliações e 472 vendidos — entrou em "casa" e foi
+ * movida para "kids" em 21/12/2026, quando a categoria foi criada; Smartwatch Samsung
  * Galaxy Fit 3 SM-R390 40mm Grafite (loja Mega Byte Magazine, Mall)
  * R$ 243,94 no Pix com cupom (R$ 285,31 sem cupom), nota 5,0, 2,3 mil
  * avaliações e +5 mil vendidos; e Floratta Red Desodorante Colônia
@@ -2322,7 +2322,7 @@ export const seedProducts: Product[] = [
   {
     id: 'areia-higienica-biodegradavel-catbio-8kg-shopee-4llrncscnw',
     name: 'Areia Higiênica Biodegradável Catbio 8Kg (2 pacotes de 4kg) Max Clean Grãos Finos',
-    category: 'casa',
+    category: 'pet',
     platform: 'shopee',
     priceCents: 12350,
     description: '',
@@ -2402,7 +2402,7 @@ export const seedProducts: Product[] = [
   {
     id: 'tapete-higienico-cachorro-pet-50un-60x60-shopee-6vqmowlo7u',
     name: 'Tapete Higiênico Cachorro Pet Cães 50un 60x60 Antivazamento',
-    category: 'casa',
+    category: 'pet',
     platform: 'shopee',
     priceCents: 4605,
     description: '',
@@ -2422,7 +2422,7 @@ export const seedProducts: Product[] = [
   {
     id: 'fralda-pampers-pants-ajuste-total-xg-66-shopee-6l6wcdm1st',
     name: 'Fralda Pampers Pants Ajuste Total Jumbo XG 66 Unidades',
-    category: 'casa',
+    category: 'kids',
     platform: 'shopee',
     priceCents: 14402,
     description: '',

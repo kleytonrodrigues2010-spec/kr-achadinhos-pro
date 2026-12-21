@@ -576,6 +576,12 @@ const GENERIC_BG: Record<Product['category'], [string, string, string]> = {
   ferramentas: ['#101827', '#713f12', '#fbbf24'],
   automotivo: ['#101827', '#7f1d1d', '#f87171'],
   papelaria: ['#101827', '#881337', '#fda4af'],
+  pet: ['#101827', '#3f6212', '#bef264'],
+  kids: ['#101827', '#075985', '#7dd3fc'],
+  brinquedos: ['#101827', '#86198f', '#e879f9'],
+  games: ['#101827', '#312e81', '#a78bfa'],
+  jogos: ['#101827', '#7f1d1d', '#fda4af'],
+  flores: ['#101827', '#831843', '#f9a8d4'],
 }
 
 /** Capa ilustrativa genérica KR (preto/dourado) para produto real sem foto e sem capa própria. */

@@ -68,7 +68,7 @@ function Home() {
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-300">
               Produtos selecionados de tecnologia, casa, cozinha, beleza, moda,
-              academia, ferramentas e automotivo nas três plataformas, com busca
+              academia, ferramentas, automotivo, pet, kids, games e mais nas três plataformas, com busca
               inteligente, filtros e comparador de preços. A compra é feita
               sempre no site oficial da loja.
             </p>

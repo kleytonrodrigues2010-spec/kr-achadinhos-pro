@@ -16,6 +16,12 @@ export type CategoryId =
   | 'ferramentas'
   | 'automotivo'
   | 'papelaria'
+  | 'pet'
+  | 'kids'
+  | 'brinquedos'
+  | 'games'
+  | 'jogos'
+  | 'flores'
 
 export interface Product {
   id: string

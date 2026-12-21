@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { categories } from '@/data/fixtures'
 import { seedProducts } from '@/data/seed-products'
 import { mergeCatalog } from '@/lib/data'
 
@@ -40,6 +41,44 @@ const LEVA_14_MODA_IDS = [
   'camiseta-paris-torre-listras-algodao-shopee-5qacc37y5y',
   'tenis-9060-masculino-casual-esportivo-shopee-7pvgzhilgs',
 ]
+
+describe('categorias', () => {
+  it('tem as 15 categorias, incluindo as 6 criadas em 21/12/2026', () => {
+    expect(categories.map((c) => c.id)).toEqual([
+      'tecnologia',
+      'casa',
+      'cozinha',
+      'beleza',
+      'moda',
+      'academia',
+      'ferramentas',
+      'automotivo',
+      'papelaria',
+      'pet',
+      'kids',
+      'brinquedos',
+      'games',
+      'jogos',
+      'flores',
+    ])
+    // Toda categoria de produto do seed existe na lista oficial.
+    const ids = new Set(categories.map((c) => c.id))
+    expect(seedProducts.every((p) => ids.has(p.category))).toBe(true)
+  })
+  it('tem os itens pet em "pet" e a fralda em "kids" após a mudança', () => {
+    const pet = seedProducts.filter((p) => p.category === 'pet')
+    expect(pet.map((p) => p.id)).toEqual(
+      expect.arrayContaining([
+        'areia-higienica-biodegradavel-catbio-8kg-shopee-4llrncscnw',
+        'tapete-higienico-cachorro-pet-50un-60x60-shopee-6vqmowlo7u',
+      ]),
+    )
+    const kids = seedProducts.filter((p) => p.category === 'kids')
+    expect(kids.map((p) => p.id)).toContain(
+      'fralda-pampers-pants-ajuste-total-xg-66-shopee-6l6wcdm1st',
+    )
+  })
+})
 
 describe('catálogo Mercado Livre', () => {
   it('tem 31 produtos Mercado Livre com link meli.la e foto', () => {
@@ -564,10 +603,10 @@ describe('catálogo Mercado Livre', () => {
       'cozinha',
       'tecnologia',
       'tecnologia',
-      'casa',
+      'pet',
     ])
     // A areia Catbio é o primeiro item pet do catálogo; entrou em "casa"
-    // porque o site ainda não tem categoria pet.
+    // e foi movida para "pet" em 21/12/2026, quando a categoria foi criada.
     const areia = novos.find((p) => p.id.includes('catbio'))
     expect(areia!.name).toContain('Catbio')
     expect(areia!.name).toContain('8Kg')
@@ -625,13 +664,14 @@ describe('catálogo Mercado Livre', () => {
       novos.every((p) => p.imageUrl?.includes('img.susercontent.com')),
     ).toBe(true)
     expect(novos.map((p) => p.category)).toEqual([
-      'casa',
-      'casa',
+      'pet',
+      'kids',
       'tecnologia',
       'beleza',
     ])
     // O tapete higiênico é item pet e a fralda é item bebê; entraram em
-    // "casa" porque o site ainda não tem essas categorias.
+    // "casa" e foram movidos para "pet"/"kids" em 21/12/2026,
+    // quando as categorias foram criadas.
     const tapete = novos.find((p) => p.id.includes('tapete-higienico'))
     expect(tapete!.name).toContain('50un')
     const floratta = novos.find((p) => p.id.includes('floratta'))

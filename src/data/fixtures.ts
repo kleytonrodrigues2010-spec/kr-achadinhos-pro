@@ -26,6 +26,12 @@ export const categories: Category[] = [
   { id: 'ferramentas', label: 'Ferramentas', description: 'Manutenção e faça você mesmo' },
   { id: 'automotivo', label: 'Automotivo', description: 'Acessórios e cuidados com o carro' },
   { id: 'papelaria', label: 'Papelaria', description: 'Agendas, cadernos e escritório' },
+  { id: 'pet', label: 'Pet', description: 'Ração, higiene e acessórios para pets' },
+  { id: 'kids', label: 'Kids', description: 'Bebê e infantil' },
+  { id: 'brinquedos', label: 'Brinquedos', description: 'Brinquedos e diversão para crianças' },
+  { id: 'games', label: 'Games', description: 'Videogames, consoles e acessórios gamer' },
+  { id: 'jogos', label: 'Jogos', description: 'Tabuleiro, cartas e festa' },
+  { id: 'flores', label: 'Flores', description: 'Flores, buquês e presentes florais' },
 ]
 
 export const platforms: Platform[] = [

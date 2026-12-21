@@ -1,10 +1,16 @@
 import {
+  Baby,
+  Blocks,
   Car,
+  Dices,
+  Flower2,
+  Gamepad2,
   CookingPot,
   Dumbbell,
   Home,
   Laptop,
   NotebookPen,
+  PawPrint,
   Shirt,
   Sparkles,
   Wrench,
@@ -22,6 +28,12 @@ export const categoryIcons: Record<CategoryId, LucideIcon> = {
   ferramentas: Wrench,
   automotivo: Car,
   papelaria: NotebookPen,
+  pet: PawPrint,
+  kids: Baby,
+  brinquedos: Blocks,
+  games: Gamepad2,
+  jogos: Dices,
+  flores: Flower2,
 }
 
 /** Gradientes por categoria usados como arte enquanto não há imagem cadastrada. */
@@ -35,4 +47,10 @@ export const categoryGradients: Record<CategoryId, string> = {
   ferramentas: 'from-yellow-400/35 via-amber-500/10 to-transparent',
   automotivo: 'from-slate-300/30 via-cyan-400/10 to-transparent',
   papelaria: 'from-rose-300/30 via-orange-300/10 to-transparent',
+  pet: 'from-lime-300/30 via-green-400/10 to-transparent',
+  kids: 'from-sky-300/30 via-blue-300/10 to-transparent',
+  brinquedos: 'from-fuchsia-400/30 via-purple-400/10 to-transparent',
+  games: 'from-indigo-400/30 via-violet-500/10 to-transparent',
+  jogos: 'from-red-400/30 via-rose-400/10 to-transparent',
+  flores: 'from-pink-300/30 via-rose-300/10 to-transparent',
 }
