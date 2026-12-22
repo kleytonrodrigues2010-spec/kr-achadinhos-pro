@@ -520,13 +520,10 @@ code {
 }
 .kr-school-hero {
   width: 100%;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 4%,
-    black 97%,
-    transparent
-  );
+  mask-image:
+    linear-gradient(to right, transparent, black 4%, black 97%, transparent),
+    radial-gradient(circle at 98% 60%, transparent 0 4%, black 5%);
+  mask-composite: intersect;
   border-radius: 20px;
   box-shadow: 0 0 20px #08deed5e;
 }
