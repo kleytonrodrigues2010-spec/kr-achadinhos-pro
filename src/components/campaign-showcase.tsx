@@ -5,7 +5,13 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Gift,
+  Heart,
+  LayoutGrid,
+  ShieldCheck,
+  Sparkles,
   Tag,
+  Zap,
 } from 'lucide-react'
 import {
   brasilDate,
@@ -16,169 +22,306 @@ import {
 import type { Product } from '@/lib/types'
 import { ProductGrid } from '@/components/product-card'
 
+const core = [
+  'escolar',
+  'carnaval',
+  'pascoa',
+  'maes',
+  'junina',
+  'pais',
+  'criancas',
+  'halloween',
+  'black',
+  'natal',
+]
+type Rect = [number, number, number, number]
+// Artwork from the approved KR brand design, isolated with CSS. Labels and controls are real HTML.
+const cardArt: Record<string, Rect> = {
+  escolar: [29, 646, 166, 101],
+  carnaval: [209, 624, 148, 123],
+  pascoa: [371, 626, 147, 121],
+  maes: [531, 646, 146, 100],
+  junina: [691, 646, 147, 102],
+  pais: [851, 645, 147, 102],
+  criancas: [1013, 644, 145, 104],
+  halloween: [1173, 624, 150, 123],
+  black: [1338, 645, 143, 101],
+  natal: [1494, 625, 148, 123],
+}
+const asset = (name: string) => import.meta.env.BASE_URL + 'campaigns/' + name
+function Art({
+  rect,
+  school = false,
+  className = '',
+}: {
+  rect: Rect
+  school?: boolean
+  className?: string
+}) {
+  const [x, y, w, h] = rect
+  return (
+    <div
+      aria-hidden
+      className={'kr-art ' + className}
+      style={{ aspectRatio: w + '/' + h }}
+    >
+      <img
+        alt=""
+        draggable={false}
+        src={asset(school ? 'kr-school.webp' : 'kr-reference.webp')}
+        style={{
+          width: (1672 / w) * 100 + '%',
+          left: (-x / w) * 100 + '%',
+          top: 0,
+          transform: 'translateY(' + (-y / 941) * 100 + '%)',
+        }}
+      />
+    </div>
+  )
+}
 export function CampaignShowcase({ products }: { products: Product[] }) {
   const today = brasilDate()
   const year = Number(today.slice(0, 4))
   const [viewYear, setViewYear] = useState(year)
   const calendar = campaignsForYear(viewYear)
-  const defaultId =
-    calendar.find((c) => campaignState(c, today) === 'active')?.id ??
-    calendar.find((c) => campaignState(c, today) === 'upcoming')?.id ??
-    calendar[0].id
-  const [selected, setSelected] = useState(defaultId)
-  const startIndex = calendar.findIndex((item) => item.id === defaultId)
-  const orderedCalendar = [
-    ...calendar.slice(startIndex),
-    ...calendar.slice(0, startIndex),
-  ]
+  const active =
+    calendar.find((c) => campaignState(c, today) === 'active')?.id ?? 'escolar'
+  const [selected, setSelected] = useState(active)
+  const [slide, setSlide] = useState('overview')
+  const [all, setAll] = useState(false)
   const c = calendar.find((x) => x.id === selected) ?? calendar[0]
-  const state = campaignState(c, today)
   const matches = campaignProducts(products, c, today, new Date())
-  const seasonalArt =
-    c.id === 'natal'
-      ? import.meta.env.BASE_URL + 'campaigns/natal.webp'
-      : undefined
+  const slides = [
+    'overview',
+    ...core,
+    ...calendar.filter((x) => !core.includes(x.id)).map((x) => x.id),
+  ]
+  const mainCards = core
+    .map((id) => calendar.find((x) => x.id === id)!)
+    .filter(Boolean)
+  const select = (id: string) => {
+    setSlide(id)
+    if (id !== 'overview') setSelected(id)
+  }
+  const move = (d: number) =>
+    select(slides[(slides.indexOf(slide) + d + slides.length) % slides.length])
   const changeYear = (next: number) => {
     setViewYear(next)
-    setSelected(
+    const id =
       campaignsForYear(next).find((x) => campaignState(x, today) === 'active')
-        ?.id ?? 'escolar',
-    )
+        ?.id ?? 'escolar'
+    setSelected(id)
+    setSlide(id)
   }
   return (
     <section
       id="calendario-365"
       aria-label="KR Ofertas 365"
-      className="scroll-mt-24 bg-navy text-white"
+      className="kr-market"
     >
-      <div className="mx-auto max-w-content px-4 py-6 sm:px-6 sm:py-10">
-        <div className="relative overflow-hidden rounded-3xl border border-neon/40 bg-gradient-to-br from-[#06101f] via-[#0c253a] to-[#092c42] p-6 shadow-xl sm:p-10">
-          <div className="relative grid gap-5 md:grid-cols-[1.2fr_1fr] md:items-center">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-xs font-bold text-navy">
-                <CalendarDays className="size-4" /> KR OFERTAS 365
-              </span>
-              <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">
-                Ofertas para cada{' '}
-                <span className="text-gold">momento do ano</span>
-              </h2>
-              <p className="mt-3 text-slate-200">{c.description}</p>
-              <p className="mt-2 text-sm text-slate-300">
-                Campanhas temáticas • Preço e disponibilidade sujeitos à
-                confirmação.
-              </p>
-              <a
-                href="#vitrine-campanha"
-                className="mt-5 inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-bold text-navy"
-              >
-                Explorar achadinhos <ArrowRight className="size-5" />
-              </a>
-            </div>
-            <div
-              className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-neon/35 p-5"
-              style={{
-                background: 'linear-gradient(135deg,' + c.color + ',#061422)',
-              }}
-            >
-              {seasonalArt && (
-                <img
-                  src={seasonalArt}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              )}
-              {seasonalArt && (
-                <div className="absolute inset-0 bg-gradient-to-r from-[#061422]/95 via-[#061422]/50 to-transparent" />
-              )}
-              <div
-                className={
-                  'relative z-10 ' +
-                  (seasonalArt ? 'mr-auto max-w-[60%]' : 'text-center')
-                }
-                aria-live="polite"
-              >
-                <span aria-hidden className="block text-5xl sm:text-7xl">
-                  {c.emoji}
-                </span>
-                <p className="mt-3 text-2xl font-extrabold sm:text-3xl">
-                  {c.title}
+      <div className="kr-banner">
+        <div className="kr-banner-inner" aria-live="polite">
+          {slide === 'overview' ? (
+            <>
+              <Art rect={[76, 146, 394, 350]} className="kr-mascot" />
+              <div className="kr-hero-copy">
+                <h1>
+                  KR Ofertas <em>365 —</em>
+                </h1>
+                <h2>Economia o ano inteiro</h2>
+                <p>
+                  As melhores promoções, datas especiais e achadinhos
+                  <br className="hidden sm:block" /> das principais plataformas
+                  em um só lugar!
                 </p>
-                <p className="mt-2 text-sm text-white/90">
-                  {state === 'active'
-                    ? 'Campanha em destaque'
-                    : state === 'upcoming'
-                      ? 'Próxima temporada'
-                      : 'Calendário de referência'}
-                </p>
+                <a href="#vitrine-campanha" className="kr-cta">
+                  Ver ofertas <ArrowRight />
+                </a>
               </div>
-            </div>
-          </div>
+              <Art rect={[1187, 145, 405, 350]} className="kr-cart" />
+            </>
+          ) : (
+            <>
+              <div className="kr-season-copy">
+                <h1>
+                  Ofertas para cada <em>momento do ano</em>
+                </h1>
+                <p>{c.description}</p>
+                <p className="kr-season-note">
+                  {campaignState(c, today) === 'active'
+                    ? 'Campanha da época'
+                    : 'Calendário de campanhas'}{' '}
+                  · confira condições na loja.
+                </p>
+                <a href="#vitrine-campanha" className="kr-cta">
+                  Explorar achadinhos <ArrowRight />
+                </a>
+              </div>
+              {slide === 'escolar' ? (
+                <Art
+                  school
+                  rect={[610, 148, 1040, 400]}
+                  className="kr-school-hero"
+                />
+              ) : (
+                <div
+                  className="kr-season-hero"
+                  style={{ backgroundColor: c.color }}
+                >
+                  {slide === 'natal' ? (
+                    <img src={asset('natal.webp')} alt="" />
+                  ) : cardArt[c.id] ? (
+                    <Art rect={cardArt[c.id]} />
+                  ) : (
+                    <span className="kr-season-emoji">{c.emoji}</span>
+                  )}
+                  <strong>{c.title}</strong>
+                </div>
+              )}
+            </>
+          )}
         </div>
-        <div className="mt-7 flex items-center justify-between gap-2">
-          <h2 className="text-xl font-extrabold sm:text-2xl">
-            <CalendarDays className="mr-2 inline size-6 text-gold" /> Calendário{' '}
-            <span className="text-gold">365</span>
+        <button
+          type="button"
+          className="kr-arrow kr-prev"
+          onClick={() => move(-1)}
+          aria-label="Banner anterior"
+        >
+          <ChevronLeft />
+        </button>
+        <button
+          type="button"
+          className="kr-arrow kr-next"
+          onClick={() => move(1)}
+          aria-label="Próximo banner"
+        >
+          <ChevronRight />
+        </button>
+        <div className="kr-dots" aria-label="Banners em destaque">
+          {['overview', 'escolar', 'natal', 'virada'].map((id, i) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={
+                ['Ofertas 365', 'Volta às aulas', 'Natal', 'Réveillon'][i]
+              }
+              aria-pressed={slide === id}
+              onClick={() => select(id)}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="kr-calendar">
+        <div className="kr-calendar-heading">
+          <h2>
+            <CalendarDays /> Calendário de Promoções <em>365</em>
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="kr-year">
             <button
               disabled={viewYear <= year}
               onClick={() => changeYear(viewYear - 1)}
               aria-label="Ano anterior"
-              className="rounded-full border p-2 disabled:opacity-30"
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft />
             </button>
-            <span className="font-bold">{viewYear}</span>
+            <b>{viewYear}</b>
             <button
               disabled={viewYear >= year + 1}
               onClick={() => changeYear(viewYear + 1)}
               aria-label="Próximo ano"
-              className="rounded-full border p-2 disabled:opacity-30"
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight />
             </button>
           </div>
         </div>
-        <div className="mt-4 grid grid-flow-col auto-cols-[132px] gap-3 overflow-x-auto pb-3 sm:auto-cols-[150px]">
-          {orderedCalendar.map((item) => (
+        <div className="kr-season-cards">
+          {(all
+            ? [...mainCards, ...calendar.filter((x) => !core.includes(x.id))]
+            : mainCards
+          ).map((item) => (
             <button
               key={item.id}
               type="button"
-              aria-pressed={c.id === item.id}
+              aria-pressed={slide === item.id}
               aria-label={item.title + ' — ' + item.period}
-              onClick={() => setSelected(item.id)}
-              style={{
-                background:
-                  'linear-gradient(155deg,' + item.color + ',#0a1425)',
-              }}
-              className={
-                'min-h-36 rounded-xl border p-3 text-left text-white transition ' +
-                (c.id === item.id
-                  ? 'border-gold ring-2 ring-gold'
-                  : 'border-white/20 hover:border-neon')
-              }
+              onClick={() => select(item.id)}
+              className="kr-season-card"
+              style={{ '--season': item.color } as React.CSSProperties}
             >
-              <span aria-hidden className="block text-4xl">
-                {item.emoji}
-              </span>
-              <span className="mt-2 block font-extrabold leading-tight">
-                {item.title}
-              </span>
-              <span className="mt-1 block text-xs text-white/90">
+              <span className="kr-card-title">{item.title}</span>
+              {cardArt[item.id] ? (
+                <Art rect={cardArt[item.id]} />
+              ) : (
+                <span className="kr-card-emoji">{item.emoji}</span>
+              )}
+              <span className="kr-card-period">
+                <CalendarDays />
                 {item.period}
               </span>
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className="kr-all-campaigns"
+          onClick={() => setAll(!all)}
+        >
+          {all ? 'Mostrar principais campanhas' : 'Ver todas as 16 campanhas'}{' '}
+          <ChevronRight className="size-3" />
+        </button>
+        <div className="kr-benefits">
+          <Link to="/ofertas">
+            <Zap />
+            <span>
+              <b>Ofertas do Dia</b>
+              <small>Condições na plataforma</small>
+            </span>
+          </Link>
+          <Link to="/comparador">
+            <Tag />
+            <span>
+              <b>Comparador</b>
+              <small>Compare preços cadastrados</small>
+            </span>
+          </Link>
+          <Link to="/aviso-de-afiliados">
+            <ShieldCheck />
+            <span>
+              <b>Compra nas plataformas</b>
+              <small>Links de afiliado</small>
+            </span>
+          </Link>
+          <Link to="/catalogo" search={{}}>
+            <Gift />
+            <span>
+              <b>Achadinhos PRO</b>
+              <small>Seleção KR</small>
+            </span>
+          </Link>
+          <Link to="/favoritos">
+            <Heart />
+            <span>
+              <b>Favoritos</b>
+              <small>Salve seus achados</small>
+            </span>
+          </Link>
+          <Link to="/catalogo" search={{}}>
+            <LayoutGrid />
+            <span>
+              <b>Ofertas por categoria</b>
+              <small>Tecnologia, casa, moda e +</small>
+            </span>
+          </Link>
+        </div>
       </div>
       <div
         id="vitrine-campanha"
-        className="scroll-mt-24 bg-background text-foreground"
+        className="scroll-mt-36 bg-background text-foreground"
       >
         <div className="mx-auto max-w-content px-4 py-7 sm:px-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">
-              <Tag className="mr-2 inline size-5 text-highlight" />
+              <Sparkles className="mr-2 inline size-5 text-highlight" />
               {c.title} — seleção por categoria
             </h2>
             <Link
@@ -191,7 +334,7 @@ export function CampaignShowcase({ products }: { products: Product[] }) {
               Ver catálogo completo
             </Link>
           </div>
-          {matches.length > 0 ? (
+          {matches.length ? (
             <ProductGrid products={matches} />
           ) : (
             <p className="rounded-xl border bg-card p-4 text-muted-foreground">
@@ -201,7 +344,7 @@ export function CampaignShowcase({ products }: { products: Product[] }) {
           )}
           <p className="mt-3 text-xs text-muted-foreground">
             Publicidade: o KR pode receber comissão por compras feitas pelos
-            links de afiliado. Confirme o preço na plataforma.
+            links de afiliado. Confirme preço e disponibilidade na plataforma.
           </p>
         </div>
       </div>
