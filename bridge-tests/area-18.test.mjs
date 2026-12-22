@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {BASE,openCatalog,validOffer} from '../public/area-18/core.mjs';
+const c={url:BASE,key:'sb_publishable_test'};
+const reply=(data,status=200)=>new Response(JSON.stringify(data),{status});
+const offer={name:'Produto',price_cents:1900,platform:'shopee',affiliate_url:'https://s.shopee.com.br/Ab12'};
+test('sem sessão não consulta nada',async()=>{await assert.rejects(openCatalog(c,null,()=>{throw Error('unexpected request')}),/Autenticação/);});
+test('sem comprovação, nunca consulta catálogo',async()=>{let n=0;await assert.rejects(openCatalog(c,'token',async()=>{n++;return reply([])}),/não verificada/);assert.equal(n,1);});
+test('comprovação expirada e inválida bloqueada',async()=>{for(const expires_at of ['2000-01-01','invalid'])await assert.rejects(openCatalog(c,'token',async()=>reply([{expires_at}])),/não verificada/);});
+test('sessão autorizada: mantém link, não usa cache nem envia credenciais de navegador',async()=>{const calls=[];const result=await openCatalog(c,'token',async(url,opts)=>{calls.push([url,opts]);return calls.length===1?reply([{expires_at:'2099-01-01'}]):reply([offer,{...offer,affiliate_url:'https://evil.invalid/'}])});assert.deepEqual(result.rows,[offer]);assert.equal(calls.length,2);for(const [,opt] of calls){assert.equal(opt.headers.Authorization,'Bearer token');assert.equal(opt.cache,'no-store');assert.equal(opt.redirect,'error');assert.equal(opt.credentials,'omit');}});
+test('API negada falha fechada',async()=>{await assert.rejects(openCatalog(c,'token',async()=>reply({},403)),/não autorizado/);});
+test('links com domínio falso ou JavaScript são rejeitados',()=>{for(const affiliate_url of ['https://s.shopee.com.br.evil/a','javascript:alert(1)','http://s.shopee.com.br/a'])assert.equal(validOffer({...offer,affiliate_url}),false);});
+test('migração não escreve no catálogo geral e bloqueia escrita pelo cliente',()=>{const sql=readFileSync(new URL('../docs/area-18/install.sql',import.meta.url),'utf8');assert.doesNotMatch(sql,/insert into public\.products/i);assert.match(sql,/REVOKE ALL ON public.kr_age_access, public.kr_adult_products FROM PUBLIC, anon, authenticated/);assert.match(sql,/USING \(published AND EXISTS/);});

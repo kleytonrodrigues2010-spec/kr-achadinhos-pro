@@ -1,0 +1,17 @@
+# KR Achadinhos PRO — área reservada (revisão, não publicada)
+Rota estática /kr-achadinhos-pro/area-18/ com link discreto no menu. O catálogo público, buscador, comparador e a tabela products não recebem este lote. A página não leva produtos embutidos: consulta o Supabase somente depois de autenticação e de uma autorização de idade vigente. Não há autodeclaração como forma de acesso, nem inscrição aberta, coleta de documentos, CPF, data de nascimento ou biometria na aplicação.
+
+## Modelo de acesso proposto
+Piloto por convite. Um responsável verifica a maioridade por procedimento independente e confiável aprovado pelo proprietário (por exemplo, conferência presencial de documento autêntico e vínculo com a pessoa, sem conservar cópia), cria a conta pelo Supabase Auth, confirma que é a conta correta, e registra apenas UUID, instante e validade na tabela kr_age_access. A verificação remota automatizada não foi implementada. E-mail/senha sozinho não concede acesso; um menor não pode se aprovar. Nenhuma autorização deve ser criada até a verificação efetiva. Política e procedimento precisam de avaliação de privacidade, segurança, acessibilidade, prazo de retenção e adequação ao ECA Digital antes de abrir ao público.
+O administrador habilitado na interface comum não recebe permissão automática; somente operador privilegiado do banco registra/revoga acesso. Não usar service_role no navegador. Atribuir validade proporcional, revogar na dúvida, e excluir registros conforme política de retenção. Sem compartilhar credenciais. Não há fluxo de solicitação ou envio de documentos pela internet neste piloto.
+
+## Implantação com autorização separada
+1. Revisar PR e validar a migração em ambiente de teste; o CI executa a fixture SQL descartável, sem produção.
+2. Após autorização, criar tabelas com install.sql no catálogo correto, explicitamente sem alterar tabela products.
+3. Carregar lote privado de 34 itens (17 Shopee/17 Mercado Livre) com published=false. Dados ficam fora do bundle e não devem ser commitados em Git público. A versão anterior da branch já guardava TSV de afiliados em docs; a remoção no novo commit não apaga histórico público; links externos não são segredos nem podem ter acesso etário garantido pela loja.
+4. Conferir preço, estoque, destino, imagens autorizadas, identidade de produtos, elegibilidade nos programas e condições Pix antes de permitir publication individual/bulk. Não misturar com importação normal da Bridge.
+5. Após revisão e aprovação explícita, operador privilegiado pode publicar apenas IDs revisados na tabela kr_adult_products, adicionar acesso de usuário validado, e testar na URL da loja. Sem fallback de produtos. Nunca publicar com verificação simulada nem contas de teste reais.
+6. Para revogar acesso, definir revoked_at; para retirar ofertas, definir published=false. A autorização é consultada no banco a cada leitura; a interface revalida a cada 30s e limpa dados ao sair/ocultar a aba. Não há cache intencional de catálogo. Dados já recebidos por usuário autorizado podem ser copiados, e links podem ser compartilhados; o controle é do acesso à área, não ao anúncio de terceiros.
+
+## Limitações
+Sem verificador automático, sem fluxo de autoatendimento, sem fotos de produtos neste lote, sem garantia de aprovação legal. O teste remoto real ainda depende de autorização e configuração. Nenhuma migração, publicação ou contratação foi realizada.
