@@ -15,3 +15,6 @@ const seedLinks=[...new Set([...source.matchAll(/affiliateUrl:\s*['"]([^'"]+)['"
 const connected=url==='https://olmgjuwhoofxvyypnmnp.supabase.co' && publicKey
 writeFileSync(new URL('../dist/bridge/config.json',import.meta.url),JSON.stringify({url:connected?url:null,key:connected?key:null,seedLinks}))
 console.log('Bridge: '+(connected?'configuração pública do catálogo':'demonstração; configuração não reconhecida'))
+
+// Área +18: só a configuração pública, nunca os produtos ou senhas.
+writeFileSync(new URL('../dist/area-18/config.json',import.meta.url),JSON.stringify({url:connected?url:null,key:connected?key:null}))
