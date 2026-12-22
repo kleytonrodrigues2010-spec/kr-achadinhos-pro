@@ -97,6 +97,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <a href={`${import.meta.env.BASE_URL}area-18/`} className="rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground" aria-label="Área reservada para maiores de 18 anos">+18</a>
         </nav>
         <HeaderSearch className="ml-auto hidden w-64 md:block lg:w-44 xl:w-64" />
         <div className="ml-auto flex items-center gap-1 md:ml-0">
@@ -127,6 +128,7 @@ export function SiteHeader() {
                       {item.label}
                     </Link>
                   ))}
+                  <a href={`${import.meta.env.BASE_URL}area-18/`} className="rounded-md px-3 py-3 text-base font-medium hover:bg-accent">Área reservada +18</a>
                 </nav>
               </div>
             </SheetContent>
