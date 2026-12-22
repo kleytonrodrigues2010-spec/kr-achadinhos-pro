@@ -27,3 +27,7 @@ Data da auditoria: 22/12/2026. Não publicado em produção.
 ## Testes executáveis
 `node --test bridge-tests/core.test.mjs`: testes unitários e transporte HTTP simulado, sem acessar produção. Testam plataforma, domínio falso, preservação de URL, deduplicação, preço, TSV, vencimento, imagem, lotes, autorização, envio autenticado e paginação.
 A validação do SQL contra banco de teste, do build integral e a integração real com login/publicação permanecem pendentes. A demonstração não comprova conexão real.
+
+### Revisão da integração e permissões (22/12/2026)
+A consulta somente leitura ao catálogo real confirmou 10 produtos, zero URLs exatamente duplicadas, RLS ativa e ausência de GRANT SELECT para anon/authenticated e INSERT para authenticated. A instalação proposta agora concede apenas SELECT (visitantes veem publicados pela política existente) e INSERT a authenticated (a política existente autoriza somente administradores). A instalação aborta caso as políticas auditadas tenham mudado. Não altera produtos já cadastrados nem executa o SQL automaticamente.
+O workflow `.github/workflows/bridge-review.yml` executa testes Node, migração e verificações de segurança em um PostgreSQL 17 descartável, além da compilação integral sem credenciais. Não usa o banco de produção nem publica o site. A fixture simula as permissões ausentes encontradas no catálogo ativo.

@@ -1,6 +1,22 @@
 -- REVISAO: executar somente após aprovação e backup, no projeto do catálogo
 -- olmgjuwhoofxvyypnmnp, nunca no banco dedicado do bot.
 begin;
+-- O catálogo auditado tem RLS ativa e políticas de leitura pública de
+-- publicados e escrita somente de administradores, mas falta GRANT.
+-- Não alteramos as políticas nem concedemos UPDATE/DELETE adicionais.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_class WHERE oid='public.products'::regclass AND relrowsecurity)
+    OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products'
+      AND policyname='products_admin_all' AND cmd='ALL' AND qual='is_admin()' AND with_check='is_admin()' AND roles=ARRAY['public']::name[])
+    OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products'
+      AND policyname='products_public_read' AND cmd='SELECT' AND qual='(published = true)' AND roles=ARRAY['public']::name[])
+    OR (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='products') <> 2
+  THEN RAISE EXCEPTION 'Políticas do catálogo divergentes: revisar manualmente antes de conceder acesso';
+  END IF;
+END $$;
+GRANT SELECT ON public.products TO anon, authenticated;
+GRANT INSERT ON public.products TO authenticated;
 -- O banco existente aceita mercadolivre; o site usa mercado-livre.
 -- Mantém Amazon e valores legados intactos; não reescreve registros.
 alter table public.products drop constraint products_platform_check;

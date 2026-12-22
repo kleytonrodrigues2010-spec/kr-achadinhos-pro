@@ -2,6 +2,7 @@
 -- Prova de isolamento e comportamento da migração em banco descartável.
 SET ROLE anon;
 DO $$ BEGIN
+ IF (SELECT count(*) FROM public.products) <> 1 THEN RAISE EXCEPTION 'leitura pública indisponível'; END IF;
   BEGIN PERFORM count(*) FROM public.kr_bridge_queue; RAISE EXCEPTION 'anon conseguiu ler fila';
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   BEGIN PERFORM * FROM public.kr_bridge_publish(ARRAY['00000000-0000-4000-8000-000000000099'::uuid]); RAISE EXCEPTION 'anon executou RPC';
@@ -13,6 +14,8 @@ SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',false);
 DO $$ BEGIN
  IF (SELECT count(*) FROM public.kr_bridge_queue) <> 0 THEN RAISE EXCEPTION 'fila vazou para não admin'; END IF;
+ BEGIN INSERT INTO public.products(id,name,affiliate_url,platform) VALUES('denied','Não autorizado','https://meli.la/denied','mercado-livre'); RAISE EXCEPTION 'produto inserido por não admin';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  BEGIN INSERT INTO public.kr_bridge_queue(affiliate_url,platform) VALUES('https://meli.la/denied','mercado-livre'); RAISE EXCEPTION 'inserção não admin aceita';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
  BEGIN PERFORM * FROM public.kr_bridge_publish(ARRAY['00000000-0000-4000-8000-000000000099'::uuid]); RAISE EXCEPTION 'RPC não admin aceito';
