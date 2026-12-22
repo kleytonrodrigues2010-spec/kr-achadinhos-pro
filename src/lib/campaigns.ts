@@ -74,7 +74,7 @@ export function campaignsForYear(year: number): Campaign[] {
     make(
       'verao',
       'Festival de Verão',
-      'Dez–Mar',
+      'Jan–Mar',
       'Itens para o calor, passeio e casa.',
       '☀️',
       '#087ea4',

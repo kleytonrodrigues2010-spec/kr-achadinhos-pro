@@ -1,4 +1,4 @@
-/* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
+/* global TextEncoder, crypto, Response */
 import { collectGrowthInsights, InsightsDiagnosticError } from './growth-insights-core.mjs'
 
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'

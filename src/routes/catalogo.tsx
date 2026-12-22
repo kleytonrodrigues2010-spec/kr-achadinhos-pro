@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AffiliateDisclosure, DemoNotice } from '@/components/demo-notice'
 import { ProductGrid } from '@/components/product-card'
 import { Button } from '@/components/ui/button'
@@ -26,19 +26,38 @@ const sortOptions: { id: SortId; label: string }[] = [
   { id: 'maior-preco', label: 'Maior preço' },
 ]
 
-function pick<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
-  return typeof value === 'string' && (allowed as readonly string[]).includes(value)
+function pick<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+): T | undefined {
+  return typeof value === 'string' &&
+    (allowed as readonly string[]).includes(value)
     ? (value as T)
     : undefined
 }
 
 export const Route = createFileRoute('/catalogo')({
   validateSearch: (search: Record<string, unknown>): ProductFilters => ({
-    q: typeof search.q === 'string' && search.q.trim() ? search.q.slice(0, 80) : undefined,
-    plataforma: pick<PlatformId>(search.plataforma, platforms.map((p) => p.id)),
-    categoria: pick<CategoryId>(search.categoria, categories.map((c) => c.id)),
-    preco: pick<PriceRangeId>(search.preco, priceRanges.map((r) => r.id)),
-    ordem: pick<SortId>(search.ordem, sortOptions.map((s) => s.id)),
+    q:
+      typeof search.q === 'string' && search.q.trim()
+        ? search.q.slice(0, 80)
+        : undefined,
+    plataforma: pick<PlatformId>(
+      search.plataforma,
+      platforms.map((p) => p.id),
+    ),
+    categoria: pick<CategoryId>(
+      search.categoria,
+      categories.map((c) => c.id),
+    ),
+    preco: pick<PriceRangeId>(
+      search.preco,
+      priceRanges.map((r) => r.id),
+    ),
+    ordem: pick<SortId>(
+      search.ordem,
+      sortOptions.map((s) => s.id),
+    ),
   }),
   head: () =>
     pageHead({
@@ -81,31 +100,29 @@ function Catalogo() {
   const { products } = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = useNavigate({ from: '/catalogo' })
-  const [q, setQ] = useState(search.q ?? '')
+  const q = search.q ?? ''
   const [showFilters, setShowFilters] = useState(false)
 
-  // mantém o campo sincronizado quando a busca muda pela URL (ex.: busca do cabeçalho)
-  useEffect(() => {
-    setQ((prev) => ((prev.trim() || undefined) === search.q ? prev : (search.q ?? '')))
-  }, [search.q])
+  // A URL é a fonte única da consulta, inclusive para a busca do cabeçalho.
+  const setQ = (value: string) =>
+    void navigate({
+      search: (prev) => ({ ...prev, q: value.slice(0, 80) || undefined }),
+      replace: true,
+    })
 
-  // atualiza a URL enquanto digita, com pequeno atraso
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const next = q.trim() || undefined
-      if (next !== search.q) {
-        void navigate({ search: (prev) => ({ ...prev, q: next }), replace: true })
-      }
-    }, 250)
-    return () => clearTimeout(t)
-  }, [q, search.q, navigate])
-
-  const results = useMemo(() => filterProducts(products, search), [products, search])
+  const results = useMemo(
+    () => filterProducts(products, search),
+    [products, search],
+  )
 
   const set = (patch: Partial<ProductFilters>) =>
     void navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true })
 
-  const activeCount = [search.plataforma, search.categoria, search.preco].filter(Boolean).length
+  const activeCount = [
+    search.plataforma,
+    search.categoria,
+    search.preco,
+  ].filter(Boolean).length
   const hasAny = activeCount > 0 || !!search.q
 
   const categoryLabel = categories.find((c) => c.id === search.categoria)?.label
@@ -114,7 +131,9 @@ function Catalogo() {
     <main className="mx-auto max-w-content px-4 py-10 sm:px-6">
       <header className="mb-6">
         <h1 className="text-3xl font-extrabold sm:text-4xl">
-          {categoryLabel ? `Catálogo: ${categoryLabel}` : 'Catálogo de produtos'}
+          {categoryLabel
+            ? `Catálogo: ${categoryLabel}`
+            : 'Catálogo de produtos'}
         </h1>
         <p className="mt-2 text-muted-foreground">
           Pesquise por nome, característica ou uso — a busca entende sinônimos e
@@ -125,7 +144,10 @@ function Catalogo() {
       <div className="mb-6 flex flex-col gap-3 sm:flex-row">
         <label className="relative flex-1">
           <span className="sr-only">Pesquisar no catálogo</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
             type="search"
             value={q}
@@ -135,13 +157,23 @@ function Catalogo() {
           />
         </label>
         <div className="flex gap-3">
-          <Select value={search.ordem ?? 'relevancia'} onValueChange={(v) => set({ ordem: v === 'relevancia' ? undefined : (v as SortId) })}>
-            <SelectTrigger className="h-12! w-full rounded-xl sm:w-48" aria-label="Ordenar por">
+          <Select
+            value={search.ordem ?? 'relevancia'}
+            onValueChange={(v) =>
+              set({ ordem: v === 'relevancia' ? undefined : (v as SortId) })
+            }
+          >
+            <SelectTrigger
+              className="h-12! w-full rounded-xl sm:w-48"
+              aria-label="Ordenar por"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {sortOptions.map((o) => (
-                <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>
+                <SelectItem key={o.id} value={o.id}>
+                  {o.label}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -165,9 +197,22 @@ function Catalogo() {
           className={cn('space-y-6 lg:block', showFilters ? 'block' : 'hidden')}
         >
           <FilterGroup title="Plataforma">
-            <Chip active={!search.plataforma} onClick={() => set({ plataforma: undefined })}>Todas</Chip>
+            <Chip
+              active={!search.plataforma}
+              onClick={() => set({ plataforma: undefined })}
+            >
+              Todas
+            </Chip>
             {platforms.map((p) => (
-              <Chip key={p.id} active={search.plataforma === p.id} onClick={() => set({ plataforma: search.plataforma === p.id ? undefined : p.id })}>
+              <Chip
+                key={p.id}
+                active={search.plataforma === p.id}
+                onClick={() =>
+                  set({
+                    plataforma: search.plataforma === p.id ? undefined : p.id,
+                  })
+                }
+              >
                 <span className="inline-flex items-center gap-1.5">
                   <PlatformMark platform={p.id} className="size-4" />
                   {p.label}
@@ -176,17 +221,41 @@ function Catalogo() {
             ))}
           </FilterGroup>
           <FilterGroup title="Categoria">
-            <Chip active={!search.categoria} onClick={() => set({ categoria: undefined })}>Todas</Chip>
+            <Chip
+              active={!search.categoria}
+              onClick={() => set({ categoria: undefined })}
+            >
+              Todas
+            </Chip>
             {categories.map((c) => (
-              <Chip key={c.id} active={search.categoria === c.id} onClick={() => set({ categoria: search.categoria === c.id ? undefined : c.id })}>
+              <Chip
+                key={c.id}
+                active={search.categoria === c.id}
+                onClick={() =>
+                  set({
+                    categoria: search.categoria === c.id ? undefined : c.id,
+                  })
+                }
+              >
                 {c.label}
               </Chip>
             ))}
           </FilterGroup>
           <FilterGroup title="Preço">
-            <Chip active={!search.preco} onClick={() => set({ preco: undefined })}>Qualquer</Chip>
+            <Chip
+              active={!search.preco}
+              onClick={() => set({ preco: undefined })}
+            >
+              Qualquer
+            </Chip>
             {priceRanges.map((r) => (
-              <Chip key={r.id} active={search.preco === r.id} onClick={() => set({ preco: search.preco === r.id ? undefined : r.id })}>
+              <Chip
+                key={r.id}
+                active={search.preco === r.id}
+                onClick={() =>
+                  set({ preco: search.preco === r.id ? undefined : r.id })
+                }
+              >
                 {r.label}
               </Chip>
             ))}
@@ -196,7 +265,6 @@ function Catalogo() {
               variant="ghost"
               size="sm"
               onClick={() => {
-                setQ('')
                 void navigate({ search: {}, replace: true })
               }}
             >
@@ -209,7 +277,9 @@ function Catalogo() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
               <strong className="text-foreground">{results.length}</strong>{' '}
-              {results.length === 1 ? 'produto encontrado' : 'produtos encontrados'}
+              {results.length === 1
+                ? 'produto encontrado'
+                : 'produtos encontrados'}
               {search.q && <> para “{search.q}”</>}
             </p>
           </div>
@@ -217,8 +287,13 @@ function Catalogo() {
             <ProductGrid products={results} />
           ) : (
             <div className="grid place-items-center rounded-2xl border border-dashed px-6 py-16 text-center">
-              <SearchX className="mb-3 size-10 text-muted-foreground" aria-hidden />
-              <h2 className="text-lg font-semibold">Nenhum produto encontrado</h2>
+              <SearchX
+                className="mb-3 size-10 text-muted-foreground"
+                aria-hidden
+              />
+              <h2 className="text-lg font-semibold">
+                Nenhum produto encontrado
+              </h2>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Tente outras palavras ou remova algum filtro.
               </p>
@@ -226,7 +301,6 @@ function Catalogo() {
                 className="mt-4"
                 variant="outline"
                 onClick={() => {
-                  setQ('')
                   void navigate({ search: {}, replace: true })
                 }}
               >
@@ -242,10 +316,18 @@ function Catalogo() {
   )
 }
 
-function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+function FilterGroup({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
   return (
     <fieldset>
-      <legend className="mb-2.5 text-xs font-bold tracking-wider text-muted-foreground uppercase">{title}</legend>
+      <legend className="mb-2.5 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+        {title}
+      </legend>
       <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
   )

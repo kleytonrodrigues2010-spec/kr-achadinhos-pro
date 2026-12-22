@@ -5,7 +5,7 @@ const brl = new Intl.NumberFormat('pt-BR', {
 
 export function formatBRL(cents: number): string {
   // Intl usa espaço não separável entre "R$" e o valor; normalizamos para espaço comum.
-  return brl.format(cents / 100).replace(/ /g, ' ')
+  return brl.format(cents / 100).replace(/\u00a0/g, ' ')
 }
 
 /** Remove acentos e caixa para comparações tolerantes. */

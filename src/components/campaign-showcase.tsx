@@ -26,10 +26,18 @@ export function CampaignShowcase({ products }: { products: Product[] }) {
     calendar.find((c) => campaignState(c, today) === 'upcoming')?.id ??
     calendar[0].id
   const [selected, setSelected] = useState(defaultId)
+  const startIndex = calendar.findIndex((item) => item.id === defaultId)
+  const orderedCalendar = [
+    ...calendar.slice(startIndex),
+    ...calendar.slice(0, startIndex),
+  ]
   const c = calendar.find((x) => x.id === selected) ?? calendar[0]
   const state = campaignState(c, today)
   const matches = campaignProducts(products, c, today, new Date())
-  const artwork = matches.find((p) => p.imageUrl)
+  const seasonalArt =
+    c.id === 'natal'
+      ? import.meta.env.BASE_URL + 'campaigns/natal.webp'
+      : undefined
   const changeYear = (next: number) => {
     setViewYear(next)
     setSelected(
@@ -67,24 +75,27 @@ export function CampaignShowcase({ products }: { products: Product[] }) {
               </a>
             </div>
             <div
-              className="relative flex min-h-44 items-center justify-center overflow-hidden rounded-2xl border border-neon/35 p-5"
+              className="relative flex min-h-56 items-center justify-center overflow-hidden rounded-2xl border border-neon/35 p-5"
               style={{
                 background: 'linear-gradient(135deg,' + c.color + ',#061422)',
               }}
             >
-              {artwork?.imageUrl && (
+              {seasonalArt && (
                 <img
-                  src={artwork.imageUrl}
-                  alt={artwork.name}
-                  loading="lazy"
-                  className="absolute inset-y-0 right-0 h-full w-1/2 object-contain opacity-90"
+                  src={seasonalArt}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
+              )}
+              {seasonalArt && (
+                <div className="absolute inset-0 bg-gradient-to-r from-[#061422]/95 via-[#061422]/50 to-transparent" />
               )}
               <div
                 className={
                   'relative z-10 ' +
-                  (artwork?.imageUrl ? 'mr-auto max-w-[52%]' : 'text-center')
+                  (seasonalArt ? 'mr-auto max-w-[60%]' : 'text-center')
                 }
+                aria-live="polite"
               >
                 <span aria-hidden className="block text-5xl sm:text-7xl">
                   {c.emoji}
@@ -129,11 +140,12 @@ export function CampaignShowcase({ products }: { products: Product[] }) {
           </div>
         </div>
         <div className="mt-4 grid grid-flow-col auto-cols-[132px] gap-3 overflow-x-auto pb-3 sm:auto-cols-[150px]">
-          {calendar.map((item) => (
+          {orderedCalendar.map((item) => (
             <button
               key={item.id}
               type="button"
               aria-pressed={c.id === item.id}
+              aria-label={item.title + ' — ' + item.period}
               onClick={() => setSelected(item.id)}
               style={{
                 background:
