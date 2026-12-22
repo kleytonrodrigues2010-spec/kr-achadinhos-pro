@@ -1,3 +1,4 @@
+import { GrowthReviewPanel } from '@/components/growth-review-panel'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { AlertTriangle, BookOpen, Plus, Radar } from 'lucide-react'
 import { formatDateBR } from '@/components/link-status-badge'
@@ -53,6 +54,8 @@ function AdminHome() {
         </p>
         <Button asChild><Link to="/admin/radar"><Radar /> Abrir o Radar</Link></Button>
       </section>
+
+      <GrowthReviewPanel products={products} />
 
       {alerts.length > 0 && (
         <section aria-labelledby="alertas" className="rounded-2xl border border-gold/50 bg-gold/10 p-5">

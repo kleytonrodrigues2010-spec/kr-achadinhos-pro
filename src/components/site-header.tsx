@@ -98,6 +98,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
+        <Link to="/" hash="calendario-365" className="hidden shrink-0 rounded-full bg-gold px-3 py-2 text-xs font-bold text-navy xl:inline-flex">Ofertas 365</Link>
         <HeaderSearch className="ml-auto hidden w-64 md:block lg:w-44 xl:w-64" />
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <FavoritesLink />
@@ -115,6 +116,7 @@ export function SiteHeader() {
               </SheetHeader>
               <div className="flex flex-col gap-4 px-4">
                 <HeaderSearch onDone={() => setOpen(false)} />
+                <Link to="/" hash="calendario-365" onClick={()=>setOpen(false)} className="rounded-lg bg-gold p-3 font-bold text-navy">Calendário 365</Link>
                 <nav aria-label="Menu móvel" className="flex flex-col">
                   {[...nav, { to: '/favoritos', label: 'Favoritos' } as const].map((item) => (
                     <Link

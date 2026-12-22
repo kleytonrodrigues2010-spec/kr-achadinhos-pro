@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>KR Growth — Painel de conteúdo</title>
+<style>
+:root{color-scheme:dark;--bg:#10131a;--panel:#1a202b;--line:#303947;--muted:#aeb9c9;--gold:#faca6e;--cyan:#6be2d1;--ink:#f4f7fa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px 18px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:32px}.brand{display:flex;align-items:center;gap:12px}.logo{display:grid;place-items:center;width:50px;height:50px;border:1px solid var(--gold);border-radius:14px;color:var(--gold);font-weight:900;font-size:21px}.muted,small{color:var(--muted)}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(28px,5vw,42px);line-height:1.15;letter-spacing:-1px}h2{font-size:22px}h3{font-size:18px}.status{color:var(--cyan);border:1px solid #34695f;padding:8px 12px;border-radius:24px;font-size:13px}.hero{margin-bottom:22px}.panel,.day{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}.filters,.actions,.formatstats{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:block;color:var(--muted);font-size:14px}input,select,textarea,button{font:inherit;border-radius:9px}input,select,textarea{width:100%;min-width:0;background:#111720;border:1px solid #465366;color:var(--ink);padding:10px 12px}button{border:1px solid #465366;background:#283343;color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}button.primary{background:var(--gold);border-color:var(--gold);color:#211606;font-weight:700}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}button:disabled{opacity:.45;cursor:not-allowed}.filters label{flex:1;min-width:145px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 26px}.stat{background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:12px}.stat b{display:block;font-size:26px;color:var(--gold)}.stat span{color:var(--muted);font-size:13px}.day summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:center;justify-content:space-between}.day summary::-webkit-details-marker{display:none}.day summary:after{content:'+';font-size:24px;color:var(--gold)}.day[open] summary:after{content:'−'}.day summary h3{margin:7px 0 0}.tag{color:var(--cyan);font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.8px}.daybody{border-top:1px solid var(--line);margin-top:16px;padding-top:18px}.daybody ol{padding-left:24px}.daybody li{padding:6px 0}.caption{white-space:pre-wrap;background:#101720;border-radius:10px;padding:14px;overflow-wrap:anywhere}.review label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:var(--ink)}.review input{width:20px;height:20px;flex:none;accent-color:var(--cyan)}.notice{color:var(--muted);font-size:14px;margin-top:12px}.formatstats>div{flex:1;min-width:140px;border:1px solid var(--line);padding:12px;border-radius:10px}.formatstats b{display:block;color:var(--cyan);font-size:21px}.metricrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.metricrow label:first-child{grid-column:span 2}#feedback{min-height:24px;color:var(--cyan);margin:10px 0}.metric-list{padding-left:20px}.metric-list li{margin:6px 0;overflow-wrap:anywhere}.metric-list button{margin-left:8px;padding:5px 10px;min-height:36px}footer{color:var(--muted);font-size:13px;margin-top:24px}@media(max-width:540px){main{padding:18px 12px 44px}.panel,.day{padding:15px}.stat{padding:10px}.stat b{font-size:22px}.stat span{font-size:12px}.metricrow{grid-template-columns:repeat(2,minmax(0,1fr))}.actions button{flex:1}.day summary{gap:8px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><div class="logo" aria-hidden="true">KR</div><div><strong>KR ACHADINHOS PRO</strong><div class="muted">@krachadinhospro</div></div></div><span class="status">● Modo manual · offline</span></header>
+<section class="hero"><h1>Conteúdo que conecta.</h1><p class="muted">Planeje, revise e acompanhe seus conteúdos sem seguidores artificiais e sem publicação automática.</p></section>
+<section class="panel" aria-labelledby="week-title"><h2 id="week-title">Planejar semana</h2><div class="filters"><label>Data inicial<input type="date" id="start" required></label><button id="generate" class="primary">Gerar 7 dias</button><button id="download">Exportar calendário</button></div><p id="feedback" role="status" aria-live="polite"></p></section>
+<section class="stats" aria-label="Resumo da semana"><div class="stat"><b id="planned">0</b><span>Rascunhos</span></div><div class="stat"><b id="reviewed">0</b><span>Revisados</span></div><div class="stat"><b id="records">0</b><span>Métricas registradas</span></div></section>
+<section aria-labelledby="content-title"><h2 id="content-title">Calendário editorial</h2><div id="days"></div></section>
+<section class="panel" aria-labelledby="metrics-title"><h2 id="metrics-title">Resultados reais</h2><p class="muted">Insira métricas agregadas do Instagram para publicações em períodos comparáveis. Não registre dados de seguidores.</p>
+<form id="metric-form"><div class="metricrow"><label>Identificador do post<input id="postId" required maxlength="80" pattern="[A-Za-z0-9_\-]+" placeholder="reel-01"></label><label>Formato<select id="format"><option value="reel">Reel</option><option value="carrossel">Carrossel</option><option value="stories">Stories</option></select></label><label>Alcance<input id="reach" type="number" min="0" max="100000000" step="1" required inputmode="numeric"></label><label>Salvamentos<input id="saves" type="number" min="0" max="100000000" step="1" required inputmode="numeric"></label><label>Compartilhamentos<input id="shares" type="number" min="0" max="100000000" step="1" required inputmode="numeric"></label><label>Visitas ao perfil (opcional)<input id="profileVisits" type="number" min="0" max="100000000" step="1" inputmode="numeric"></label><label>Cliques (opcional)<input id="linkClicks" type="number" min="0" max="100000000" step="1" inputmode="numeric"></label></div><button type="submit" class="primary">Salvar métrica</button></form>
+<p id="metric-feedback" class="notice" aria-live="polite"></p><ul id="metric-list" class="metric-list"></ul><div id="formats" class="formatstats"></div><p id="recommendation" class="notice"></p><p class="notice">Alcance somado não equivale a pessoas únicas. Uma amostra pequena não garante resultados futuros.</p>
+<div class="actions"><button id="export">Exportar dados JSON</button><label>Importar dados JSON<input id="import" type="file" accept=".json,application/json"></label></div></section>
+<footer>Dados e revisões ficam somente nesta sessão. Exporte o JSON para continuar depois. Nenhum token, conexão externa ou publicação é usado neste painel.</footer>
+</main>
+<script type="module">
+const FORMATS = ['reel', 'carrossel', 'stories']
+const TOPICS = [
+  ['casa', 'Checklist para comparar ofertas de casa antes de comprar', 'Mostre como conferir medidas, material e frete.'],
+  ['cozinha', 'Como escolher um utensílio de cozinha que você realmente vai usar', 'Compare funções e dimensões sem afirmar preços ou descontos não verificados.'],
+  ['tecnologia', 'Três cuidados antes de comprar acessórios de tecnologia', 'Explique compatibilidade, garantia e avaliação do vendedor.'],
+  ['beleza', 'O que conferir antes de comprar um produto de beleza', 'Mostre composição, instruções e avaliações; não prometa resultados.'],
+  ['academia', 'Como comparar acessórios para treino', 'Mostre tamanho, material e uso indicado, sem promessas de saúde.'],
+  ['automotivo', 'Como verificar se um acessório é compatível com seu veículo', 'Confira modelo, especificação e instruções do fabricante.'],
+  ['economia', 'Como decidir se uma promoção vale a pena', 'Compare preço final com frete e confira se a compra é necessária.'],
+]
+// Educational copy only: no product, price, testimonial or promotion is presumed.
+const CONTENT = {
+  casa: ['Antes de colocar no carrinho, meça o espaço disponível.', 'Confira o material e as instruções de cuidado.', 'Compare o total com frete e veja se cabe no orçamento.'],
+  cozinha: ['Pense na tarefa que você faz com frequência na cozinha.', 'Confira as dimensões e se o material é adequado ao uso.', 'Veja como limpar e guardar o utensílio antes de decidir.'],
+  tecnologia: ['Confira o modelo do seu aparelho e o tipo de conexão.', 'Leia as especificações e as condições de garantia.', 'Compare as avaliações e a reputação do vendedor.'],
+  beleza: ['Leia a composição e as instruções do fabricante.', 'Confira se o produto é indicado para o uso que você procura.', 'Observe as avaliações sem tratar relatos como garantia de resultado.'],
+  academia: ['Escolha o acessório pela atividade que você pretende fazer.', 'Confira tamanho, material e indicação de uso.', 'Leia as instruções de conservação e segurança.'],
+  automotivo: ['Confirme o modelo e o ano do veículo.', 'Compare as especificações da peça com as do fabricante.', 'Se tiver dúvida sobre compatibilidade ou instalação, procure orientação especializada.'],
+  economia: ['Pergunte: eu realmente preciso deste produto?', 'Compare o valor total, incluindo entrega, com outras ofertas.', 'Confira as condições e a validade antes de comprar.'],
+}
+
+function createCreative(category, format, hook, callToAction) {
+  const tips = CONTENT[category]
+  const lines = [hook, ...tips, callToAction]
+  const caption = [hook + '.', ...tips, callToAction, '#KRachadinhos #CompraConsciente'].join('\n')
+  const instructions = {
+    reel: { kind: 'cenas', durationSecondsSuggested: 25,
+      steps: lines.map((copy, index) => ({ position: index + 1, text: copy, visual: index === 0
+        ? 'Mostre o título em texto grande.' : index === 4
+          ? 'Encerre com o convite na tela.' : 'Mostre a dica em texto e uma demonstração própria ou autorizada.' })) },
+    carrossel: { kind: 'slides',
+      steps: lines.map((copy, index) => ({ position: index + 1, text: copy, visual: index === 0
+        ? 'Capa com título legível.' : index === 4
+          ? 'Último slide com convite para salvar.' : 'Uma dica por slide, com exemplo visual próprio ou autorizado.' })) },
+    stories: { kind: 'quadros',
+      steps: lines.map((copy, index) => ({ position: index + 1, text: copy, visual: index === 4
+        ? 'Se desejar, adicione manualmente a caixa de perguntas.' : 'Texto grande e fundo de alto contraste.' })) },
+  }
+  return { ...instructions[format], caption,
+    affiliateDisclosure: 'Publicidade / link de afiliado: posso receber comissão se você comprar pelo meu link.',
+    disclosureWhen: 'Inclua o aviso de forma visível antes de publicar caso o conteúdo contenha links de afiliado ou seja publicidade.' }
+}
+
+const METRICS = ['reach', 'saves', 'shares']
+const OPTIONAL_METRICS = ['profileVisits', 'linkClicks']
+const validMetric = value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000
+const DISCLOSURE = 'Se houver link de afiliado, posso receber comissão pela compra. Preços e disponibilidade podem mudar.'
+const MAX_POSTS = 500
+
+function day(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Informe a data inicial no formato AAAA-MM-DD.')
+  const date = new Date(value + 'T00:00:00Z')
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw new Error('Data inicial inválida.')
+  return date
+}
+
+export function summarizeGrowth(records = []) {
+  if (!Array.isArray(records) || records.length > MAX_POSTS) throw new Error('Informe até 500 registros agregados.')
+  const byFormat = Object.fromEntries(FORMATS.map(format => [format, { posts: 0, reach: 0, saves: 0, shares: 0, profileVisits: 0, linkClicks: 0 }]))
+  const seen = new Set()
+  for (const record of records) {
+    if (!record || typeof record.postId !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(record.postId)
+      || !FORMATS.includes(record.format) || seen.has(record.postId)) throw new Error('Registro inválido ou publicação duplicada.')
+    if (METRICS.some(key => !validMetric(record[key])) || OPTIONAL_METRICS.some(key => record[key] != null && !validMetric(record[key]))) throw new Error('Métricas precisam ser inteiros não negativos e completos.')
+    seen.add(record.postId)
+    const result = byFormat[record.format]
+    result.posts++
+    for (const key of METRICS) result[key] += record[key]
+    for (const key of OPTIONAL_METRICS) result[key] = result[key] === null || record[key] == null ? null : result[key] + record[key]
+  }
+  const formats = FORMATS.map(format => {
+    const result = byFormat[format]
+    return { format, ...result,
+      ...(result.posts === 0 ? { profileVisits: null, linkClicks: null } : {}),
+      interactionsPer100Reached: result.reach ? Math.round((result.saves + result.shares) / result.reach * 10000) / 100 : null,
+      averageReachPerPost: result.posts ? Math.round(result.reach / result.posts) : null,
+      sufficientSample: result.posts >= 3 && result.reach >= 300,
+    }
+  })
+  const eligible = formats.filter(x => x.sufficientSample).sort((a, b) => b.interactionsPer100Reached - a.interactionsPer100Reached)
+  const strongestFormat = eligible.length >= 2 && eligible[0].interactionsPer100Reached > eligible[1].interactionsPer100Reached ? eligible[0].format : null
+  return { formats, strongestFormat, reachNote: 'A soma de alcance de publicações não equivale a pessoas únicas.', recommendation: strongestFormat
+    ? 'Teste mais uma peça do formato com maior taxa de salvamentos e compartilhamentos; mantenha um formato de comparação.'
+    : 'Amostra insuficiente ou empate: teste formatos variados e registre as métricas reais antes de decidir.' }
+}
+
+export function createGrowthPlan({ startDate, metrics = [] } = {}) {
+  const start = day(startDate)
+  const analysis = summarizeGrowth(metrics)
+  const rotation = ['reel', 'carrossel', 'stories', 'reel', 'carrossel', 'stories', 'reel']
+  if (analysis.strongestFormat) rotation[6] = analysis.strongestFormat
+  const days = TOPICS.map(([category, hook, brief], i) => {
+    const date = new Date(start)
+    date.setUTCDate(date.getUTCDate() + i)
+    const format = rotation[i]
+    const callToAction = format === 'stories' ? 'Qual tema você quer ver a seguir? Responda aqui.' : 'Salve para consultar antes de comprar ou compartilhe com quem precisa.'
+    return {
+      date: date.toISOString().slice(0, 10),
+      category, format, hook, brief,
+      callToAction,
+      creative: createCreative(category, format, hook, callToAction),
+      disclosure: DISCLOSURE,
+      review: ['Confirmar informações e direitos de uso das imagens.', 'Se houver oferta, verificar preço final, validade e link oficial antes de divulgar.', 'Revisar a legenda e aprovar manualmente.'],
+      state: 'draft',
+    }
+  })
+  return { account: '@krachadinhospro', timezone: 'America/Sao_Paulo', mode: 'manual_review',
+    autoPublish: false, days, analysis, note: 'Conteúdo educativo inicial. Não são ofertas reais, previsões de alcance ou horários ótimos.' }
+}
+
+export function renderGrowthMarkdown(plan) {
+  const lines = ['# KR Growth — calendário de conteúdo', '', 'Rascunhos para ' + plan.account + ' | Revisão manual; nada foi publicado.', '', plan.note, '']
+  for (const item of plan.days) {
+    lines.push('## ' + item.date + ' — ' + item.format + ' — ' + item.category, '', item.hook, '',
+      '### Roteiro (' + item.creative.kind + ')', '')
+    for (const step of item.creative.steps) lines.push(step.position + '. ' + step.text + ' — ' + step.visual)
+    lines.push('', '### Legenda sugerida', '', item.creative.caption, '', item.creative.disclosureWhen,
+      item.creative.affiliateDisclosure, '', '### Antes de publicar', '', ...item.review.map(x => '- [ ] ' + x), '')
+  }
+  lines.push('## Avaliação', '', plan.analysis.recommendation, '', plan.analysis.reachNote, '')
+  return lines.join('\n')
+}
+
+
+const $ = id => document.getElementById(id);
+const state = {metrics:[], reviews:{}, plan:null};
+const say = message => { $('feedback').textContent=message; $('metric-feedback').textContent=message; };
+const node = (tag,text,cls) => { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(cls)e.className=cls; return e; };
+const btn = (text,handler) => {const e=node('button',text);e.type='button';e.addEventListener('click',handler);return e;};
+const keyFor = item => item.date+'|'+item.category+'|'+item.format;
+const validReviewKey = key => /^\d{4}-\d{2}-\d{2}\|(casa|cozinha|tecnologia|beleza|academia|automotivo|economia)\|(reel|carrossel|stories)$/.test(key);
+function countReviewed(){ $('reviewed').textContent=state.plan.days.filter(item=>item.review.every((_,i)=>state.reviews[keyFor(item)]?.[i]===true)).length; }
+function download(name,text,mime){const url=URL.createObjectURL(new Blob([text],{type:mime}));const a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function copy(text){try{await navigator.clipboard.writeText(text);say('Legenda copiada. Revise e publique manualmente.');}catch{say('Cópia indisponível. Selecione o texto da legenda e copie manualmente.');}}
+function render(){
+  const plan=state.plan; $('planned').textContent=plan.days.length;$('records').textContent=state.metrics.length;countReviewed();
+  const days=$('days');days.replaceChildren();
+  for(const [index,item] of plan.days.entries()){
+    const d=node('details',undefined,'day');d.open=index===0;const sum=node('summary');const heading=node('div');
+    heading.append(node('span',item.date.split('-').reverse().join('/')+' · '+item.category+' · '+item.format,'tag'),node('h3',item.hook));sum.append(heading);d.append(sum);
+    const body=node('div',undefined,'daybody');body.append(node('h3','Roteiro — '+item.creative.kind));const ol=node('ol');
+    for(const step of item.creative.steps){const li=node('li');li.append(node('strong',step.text),node('div',step.visual,'muted'));ol.append(li);}
+    body.append(ol,node('h3','Legenda para revisão'));const caption=item.creative.caption+'\n\n'+item.creative.affiliateDisclosure;
+    body.append(node('p',caption,'caption'),btn('Copiar legenda',()=>copy(caption)),node('p',item.creative.disclosureWhen,'notice'));
+    const review=node('div',undefined,'review');review.append(node('h3','Checklist de revisão'));const k=keyFor(item);
+    item.review.forEach((text,i)=>{const label=node('label');const check=node('input');check.type='checkbox';check.checked=state.reviews[k]?.[i]===true;check.addEventListener('change',()=>{state.reviews[k]??=[false,false,false];state.reviews[k][i]=check.checked;countReviewed();});label.append(check,node('span',text));review.append(label);});
+    body.append(review);d.append(body);days.append(d);
+  }
+  $('metric-list').replaceChildren();for(const m of state.metrics){const li=node('li',m.postId+' · '+m.format+' · alcance '+m.reach);li.append(btn('Remover',()=>{state.metrics=state.metrics.filter(x=>x.postId!==m.postId);regenerate();}));$('metric-list').append(li);}
+  $('formats').replaceChildren();for(const f of plan.analysis.formats){const el=node('div');el.append(node('span',f.format),node('b',f.averageReachPerPost===null?'—':String(f.averageReachPerPost)),node('small','alcance médio · '+f.posts+' posts'));$('formats').append(el);}
+  $('recommendation').textContent=plan.analysis.recommendation;
+}
+function regenerate(){try{state.plan=createGrowthPlan({startDate:$('start').value,metrics:state.metrics});render();say('Semana pronta para revisão.');}catch(error){say(error.message);}}
+const todayParts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+$('start').value=todayParts.year+'-'+todayParts.month+'-'+todayParts.day;
+$('generate').addEventListener('click',regenerate);
+$('download').addEventListener('click',()=>{if(state.plan)download('KR-Growth-calendario.md',renderGrowthMarkdown(state.plan),'text/markdown;charset=utf-8');});
+$('metric-form').addEventListener('submit',event=>{event.preventDefault();try{const m={postId:$('postId').value,format:$('format').value};for(const field of ['reach','saves','shares','profileVisits','linkClicks']){m[field]=$(field).value===''?null:Number($(field).value);}const candidate=[...state.metrics,m];const plan=createGrowthPlan({startDate:$('start').value,metrics:candidate});state.metrics=candidate;state.plan=plan;event.target.reset();render();say('Métrica salva.');}catch(error){say(error.message);}});
+$('export').addEventListener('click',()=>download('KR-Growth-dados.json',JSON.stringify({startDate:state.plan.days[0].date,metrics:state.metrics,reviews:state.reviews},null,2),'application/json'));
+$('import').addEventListener('change',async event=>{try{const file=event.target.files[0];if(!file)return;if(file.size>1000000)throw Error('Arquivo acima de 1 MB.');const data=JSON.parse(await file.text());const candidate=createGrowthPlan({startDate:data.startDate,metrics:data.metrics});const reviews={};if(data.reviews!=null){if(typeof data.reviews!=='object'||Array.isArray(data.reviews)||Object.keys(data.reviews).length>500)throw Error('Revisões inválidas.');for(const [k,v] of Object.entries(data.reviews)){if(!validReviewKey(k)||!Array.isArray(v)||v.length!==3||v.some(x=>typeof x!=='boolean'))throw Error('Revisões inválidas.');reviews[k]=v;}} state.metrics=data.metrics??[];state.reviews=reviews;state.plan=candidate;$('start').value=data.startDate;render();say('Dados importados.');}catch(error){say('Importação recusada: '+error.message);}finally{event.target.value='';}});
+regenerate();
+</script></body></html>

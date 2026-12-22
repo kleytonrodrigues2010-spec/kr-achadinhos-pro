@@ -1,3 +1,4 @@
+import { CampaignShowcase } from '@/components/campaign-showcase'
 import { Link } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
 import { ArrowRight, Clapperboard, Flame, Heart, MessageCircle, Scale, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react'
@@ -50,6 +51,7 @@ function Home() {
   const comparisons = buildComparisons(products).length
   return (
     <main>
+      <CampaignShowcase products={products} />
       {/* Hero / dashboard */}
       <section className="relative overflow-hidden bg-navy text-white">
         <div className="bg-grid absolute inset-0" aria-hidden />
