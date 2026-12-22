@@ -1,5 +1,14 @@
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, writeFileSync } from 'node:fs'
 // Fallback SPA do GitHub Pages: rotas como /catalogo e /produto/:id
 // são servidas pelo 404.html, que carrega o mesmo app.
 copyFileSync(new URL('../dist/index.html', import.meta.url), new URL('../dist/404.html', import.meta.url))
 console.log('dist/404.html criado (fallback SPA do GitHub Pages)')
+
+// Área +18: somente configuração pública do projeto auditado, nunca credenciais privilegiadas.
+const url=process.env.VITE_SUPABASE_URL?.trim()
+const key=process.env.VITE_SUPABASE_ANON_KEY?.trim()
+let publicKey=false
+if(key?.startsWith('sb_publishable_')) publicKey=true
+else if(key){try{publicKey=JSON.parse(Buffer.from(key.split('.')[1],'base64url').toString()).role==='anon'}catch{/* inválida */}}
+const connected=url==='https://olmgjuwhoofxvyypnmnp.supabase.co'&&publicKey
+writeFileSync(new URL('../dist/area-18/config.json',import.meta.url),JSON.stringify({url:connected?url:null,key:connected?key:null}))
