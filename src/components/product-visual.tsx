@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { categoryGradients, categoryIcons } from '@/components/category-icon'
 import { cn } from '@/lib/utils'
 import type { Product } from '@/lib/types'
@@ -112,15 +113,41 @@ function Scene({ kind }: { kind: CoverKind }) {
           {[104, 200, 296].map((cx, i) => (
             <g key={cx} transform={`translate(0 ${i === 1 ? -18 : 0})`}>
               <circle cx={cx} cy="196" r="62" fill="#fef9c3" opacity="0.16" />
-              <rect x={cx - 15} y="98" width="30" height="11" rx="3" fill="#d1d5db" />
-              <rect x={cx - 12} y="111" width="24" height="10" rx="3" fill="#9ca3af" />
+              <rect
+                x={cx - 15}
+                y="98"
+                width="30"
+                height="11"
+                rx="3"
+                fill="#d1d5db"
+              />
+              <rect
+                x={cx - 12}
+                y="111"
+                width="24"
+                height="10"
+                rx="3"
+                fill="#9ca3af"
+              />
               <path
                 d={`M${cx - 20} 124 L${cx + 20} 124 L${cx + 11} 144 L${cx - 11} 144 z`}
                 fill="#e5e7eb"
               />
               <circle cx={cx} cy="192" r="47" fill="#fefce8" />
-              <circle cx={cx} cy="192" r="47" fill="url(#kr-shade)" opacity="0.18" />
-              <circle cx={cx - 15} cy="176" r="12" fill="#ffffff" opacity="0.85" />
+              <circle
+                cx={cx}
+                cy="192"
+                r="47"
+                fill="url(#kr-shade)"
+                opacity="0.18"
+              />
+              <circle
+                cx={cx - 15}
+                cy="176"
+                r="12"
+                fill="#ffffff"
+                opacity="0.85"
+              />
             </g>
           ))}
           <path
@@ -137,16 +164,57 @@ function Scene({ kind }: { kind: CoverKind }) {
       return (
         <g>
           <rect x="104" y="88" width="192" height="28" rx="12" fill="#052e16" />
-          <rect x="104" y="88" width="192" height="28" rx="12" fill="none" stroke="#4ade80" strokeWidth="3" />
+          <rect
+            x="104"
+            y="88"
+            width="192"
+            height="28"
+            rx="12"
+            fill="none"
+            stroke="#4ade80"
+            strokeWidth="3"
+          />
           <path
             d="M96 132 q0 -16 16 -16 h176 q16 0 16 16 v150 q0 22 -22 22 h-164 q-22 0 -22 -22 z"
             fill="#1f2937"
           />
-          <rect x="122" y="152" width="156" height="102" rx="12" fill="#052e16" />
-          <rect x="122" y="152" width="156" height="102" rx="12" fill="none" stroke="#4ade80" strokeWidth="3" />
+          <rect
+            x="122"
+            y="152"
+            width="156"
+            height="102"
+            rx="12"
+            fill="#052e16"
+          />
+          <rect
+            x="122"
+            y="152"
+            width="156"
+            height="102"
+            rx="12"
+            fill="none"
+            stroke="#4ade80"
+            strokeWidth="3"
+          />
           <rect x="142" y="176" width="116" height="16" rx="8" fill="#4ade80" />
-          <rect x="142" y="204" width="88" height="12" rx="6" fill="#bbf7d0" opacity="0.8" />
-          <rect x="142" y="224" width="100" height="12" rx="6" fill="#bbf7d0" opacity="0.55" />
+          <rect
+            x="142"
+            y="204"
+            width="88"
+            height="12"
+            rx="6"
+            fill="#bbf7d0"
+            opacity="0.8"
+          />
+          <rect
+            x="142"
+            y="224"
+            width="100"
+            height="12"
+            rx="6"
+            fill="#bbf7d0"
+            opacity="0.55"
+          />
           <path d="M120 304 q80 -34 160 0 z" fill="#f8fafc" opacity="0.9" />
         </g>
       )
@@ -179,8 +247,15 @@ function Scene({ kind }: { kind: CoverKind }) {
             strokeLinecap="round"
             opacity="0.6"
           />
-          <path d="M318 108 l7 16 16 7 -16 7 -7 16 -7 -16 -16 -7 16 -7 z" fill="#fde68a" />
-          <path d="M84 190 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z" fill="#fde68a" opacity="0.85" />
+          <path
+            d="M318 108 l7 16 16 7 -16 7 -7 16 -7 -16 -16 -7 16 -7 z"
+            fill="#fde68a"
+          />
+          <path
+            d="M84 190 l5 12 12 5 -12 5 -5 12 -5 -12 -12 -5 12 -5 z"
+            fill="#fde68a"
+            opacity="0.85"
+          />
         </g>
       )
     case 'lampada':
@@ -692,12 +767,18 @@ export function ProductVisual({
   priority?: boolean
 }) {
   const Icon = categoryIcons[product.category]
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   // URLs legadas /imagens/* (Netlify Blobs) não existem mais: usa a capa/arte
-  if (product.imageUrl && /^https:\/\//.test(product.imageUrl)) {
+  if (
+    product.imageUrl &&
+    failedSrc !== product.imageUrl &&
+    /^https:\/\//.test(product.imageUrl)
+  ) {
     const src = product.imageUrl
     return (
       <img
         src={src}
+        onError={() => setFailedSrc(src)}
         alt={product.name}
         width={width}
         height={width}
@@ -707,6 +788,8 @@ export function ProductVisual({
       />
     )
   }
+  if (failedSrc && failedSrc === product.imageUrl && !product.isDemo)
+    return <GenericCover product={product} className={className} />
   if (coverFor(product))
     return <ProductCover product={product} className={className} />
   if (!product.isDemo)

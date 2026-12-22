@@ -17,7 +17,8 @@ code {
 }
 
 :root {
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Sora', 'Inter', system-ui, sans-serif;
   --content-width: 76rem;
   --reading-width: 44rem;
@@ -174,4 +175,832 @@ code {
 
 .text-glow {
   text-shadow: 0 0 24px rgb(34 211 238 / 0.45);
+}
+
+/* KR marketplace — approved neon visual system */
+.kr-header,
+.kr-market {
+  background: #03101f;
+  color: #f6f9ff;
+}
+.kr-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid #2b7594;
+}
+.kr-header-main {
+  max-width: 1700px;
+  margin: auto;
+  min-height: 72px;
+  padding: 8px 3%;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 48px);
+}
+.kr-brand {
+  flex: none;
+}
+.kr-brand > span > svg {
+  width: 54px;
+  height: 54px;
+}
+.kr-brand > span > span > span:first-child {
+  font-size: clamp(19px, 2.15vw, 36px);
+  font-weight: 900;
+}
+.kr-brand > span > span > span:last-child {
+  color: #edf4f9;
+  font-size: clamp(11px, 1vw, 15px);
+  margin-top: 5px;
+}
+.kr-header-search {
+  flex: 1;
+  min-width: 0;
+}
+.kr-header-search input {
+  background: #061322 !important;
+  border: 1.5px solid #89a8c2 !important;
+  color: white !important;
+  font-size: 14px;
+  height: 46px;
+}
+.kr-header-search input::placeholder {
+  color: #b8c7d5;
+}
+.kr-search-submit {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px 40px 40px 12px;
+  background: #06dded;
+  color: #042030;
+}
+.kr-search-submit svg {
+  width: 24px;
+  height: 24px;
+}
+.kr-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.kr-account {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.kr-account svg,
+.kr-header-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.kr-header-icon {
+  color: white;
+}
+.kr-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 6px 1.5%;
+  border-top: 1px solid #2a4e66;
+  max-width: 1700px;
+  margin: auto;
+}
+.kr-categories,
+.kr-special {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 13px;
+  padding: 8px 15px;
+  font-weight: 850;
+  white-space: nowrap;
+  background: #08deed;
+  color: #041424;
+  flex: none;
+}
+.kr-nav-bar svg {
+  width: 23px;
+  height: 23px;
+  flex: none;
+}
+.kr-nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.kr-nav-links > a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: clamp(11px, 1.13vw, 17px);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.kr-nav-links > a:not(.kr-special) svg {
+  color: #ffda13;
+}
+.kr-special {
+  background: #ffcf07 !important;
+}
+.kr-nav-links > a:hover,
+.kr-account:hover {
+  opacity: 0.8;
+}
+.kr-category-menu {
+  position: absolute;
+  left: 1.5%;
+  top: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: calc(100% - 3%);
+  gap: 5px;
+  padding: 16px;
+  border: 1px solid #1cd9ef;
+  border-radius: 0 0 15px 15px;
+  background: #081d30;
+  box-shadow: 0 15px 30px #000a;
+}
+.kr-category-menu a {
+  padding: 10px;
+  border-radius: 8px;
+}
+.kr-category-menu a:hover {
+  background: #13445d;
+}
+.kr-mobile-bottom {
+  display: none;
+}
+.kr-market {
+  scroll-margin-top: 130px;
+  background: radial-gradient(
+    ellipse at 48% 15%,
+    #0b3450 0%,
+    #031220 46%,
+    #03101f 80%
+  );
+}
+.kr-banner {
+  max-width: 1700px;
+  position: relative;
+  margin: auto;
+  border-bottom: 1px solid #176e92;
+  box-shadow: inset 0 -10px 60px #12668935;
+  overflow: hidden;
+}
+.kr-banner-inner {
+  display: grid;
+  grid-template-columns: 27% 45% 28%;
+  align-items: center;
+  min-height: 320px;
+  padding: 0 3.1%;
+  background: radial-gradient(ellipse at 50% 100%, #0c811b00, #041526bb 90%);
+  position: relative;
+}
+.kr-art {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+.kr-art img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  display: block;
+}
+.kr-mascot,
+.kr-cart {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 7%,
+    black 91%,
+    transparent 100%
+  );
+  width: 100%;
+  max-height: 340px;
+  align-self: center;
+}
+.kr-hero-copy {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  padding: 18px 0 28px;
+}
+.kr-hero-copy h1,
+.kr-season-copy h1 {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-shadow: 0 4px 12px #000;
+}
+.kr-hero-copy h1 {
+  font-size: clamp(32px, 4.4vw, 78px);
+  white-space: nowrap;
+}
+.kr-market em {
+  font-style: inherit;
+  color: #ffda0c;
+}
+.kr-hero-copy h2 {
+  font-family: var(--font-body);
+  font-size: clamp(19px, 3.1vw, 52px);
+  font-weight: 950;
+  font-style: italic;
+  line-height: 1.1;
+  color: #041324;
+  background: #04d9ec;
+  border-radius: 12px;
+  margin: 10px auto 12px;
+  letter-spacing: -0.045em;
+  padding: 4px 8px;
+  box-shadow: 0 0 20px #00c8ff38;
+}
+.kr-hero-copy p,
+.kr-season-copy p {
+  font-size: clamp(13px, 1.45vw, 23px);
+  line-height: 1.25;
+  color: #f4f8fd;
+  margin: 14px 0;
+}
+.kr-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 9px 35px;
+  font-weight: 950;
+  font-size: clamp(18px, 2.1vw, 36px);
+  font-style: italic;
+  line-height: 1.12;
+  border-radius: 99px;
+  background: linear-gradient(#ffe336, #ffc400);
+  color: #091221;
+  box-shadow:
+    0 0 23px #ffcb0060,
+    inset 0 2px 0 #fff59e;
+  white-space: nowrap;
+}
+.kr-cta:hover {
+  filter: brightness(1.12);
+}
+.kr-cta svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.kr-arrow {
+  border: 1.5px solid #b7cadc;
+  border-radius: 50%;
+  position: absolute;
+  z-index: 3;
+  top: 47%;
+  height: 40px;
+  width: 40px;
+  display: grid;
+  place-items: center;
+  background: #041320aa;
+}
+.kr-prev {
+  left: 1%;
+}
+.kr-next {
+  right: 1%;
+}
+.kr-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 9px;
+  z-index: 4;
+}
+.kr-dots button {
+  width: 12px;
+  height: 12px;
+  background: #8a9aab;
+  border-radius: 50%;
+}
+.kr-dots button[aria-pressed='true'] {
+  background: #05dbef;
+  box-shadow: 0 0 10px #00c7e7;
+}
+.kr-banner-inner:has(.kr-season-copy) {
+  grid-template-columns: 34% 66%;
+  padding: 12px 4% 26px;
+  gap: 15px;
+}
+.kr-season-copy {
+  padding: 5px 0 5px 5px;
+}
+.kr-season-copy h1 {
+  font-size: clamp(25px, 3.4vw, 58px);
+  line-height: 1.02;
+}
+.kr-season-copy h1 em {
+  display: block;
+}
+.kr-season-copy .kr-season-note {
+  font-size: 12px;
+  color: #b4d4e5;
+}
+.kr-school-hero {
+  width: 100%;
+  mask-image:
+    linear-gradient(to right, transparent, black 4%, black 97%, transparent),
+    radial-gradient(circle at 98% 60%, transparent 0 4%, black 5%);
+  mask-composite: intersect;
+  border-radius: 20px;
+  box-shadow: 0 0 20px #08deed5e;
+}
+.kr-season-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  max-height: 350px;
+  border: 2px solid #04d9ed;
+  border-radius: 26px;
+  box-shadow: 0 0 24px #00d5ff70;
+  display: grid;
+  place-items: center;
+}
+.kr-season-hero > img,
+.kr-season-hero > .kr-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kr-season-hero:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #001220aa, transparent);
+}
+.kr-season-hero strong {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(30px, 5vw, 70px);
+  font-weight: 950;
+  font-style: italic;
+  text-shadow: 0 3px 12px #000;
+}
+.kr-season-emoji {
+  font-size: 100px;
+}
+.kr-calendar {
+  max-width: 1700px;
+  margin: auto;
+  padding: 8px 1.5% 18px;
+}
+.kr-calendar-heading {
+  border: 1px solid #53b0ce;
+  border-radius: 15px 15px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  background: #061a2a;
+  gap: 10px;
+}
+.kr-calendar-heading h2 {
+  font-size: clamp(20px, 2.15vw, 36px);
+  font-family: var(--font-body);
+  font-weight: 950;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kr-calendar-heading h2 svg {
+  color: #ffd500;
+  width: 1.15em;
+  height: 1.15em;
+}
+.kr-year {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+}
+.kr-year button {
+  padding: 4px;
+  border: 1px solid #367491;
+  border-radius: 50%;
+}
+.kr-year button:disabled {
+  opacity: 0.3;
+}
+.kr-year svg {
+  width: 15px;
+  height: 15px;
+}
+.kr-season-cards {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 7px;
+  margin: 12px 0 0;
+}
+.kr-season-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 165px;
+  border: 2px solid color-mix(in srgb, var(--season), white 33%);
+  border-radius: 17px;
+  background: linear-gradient(160deg, var(--season), #050e1d 120%);
+  overflow: hidden;
+  box-shadow: inset 0 2px 9px #ffffff25;
+  color: #fff;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.kr-season-card:hover,
+.kr-season-card[aria-pressed='true'] {
+  box-shadow: 0 0 17px color-mix(in srgb, var(--season), white 15%);
+  border-color: #ffdc30;
+  transform: translateY(-2px);
+}
+.kr-card-title {
+  font-size: clamp(13px, 1.65vw, 27px);
+  font-weight: 950;
+  font-style: italic;
+  line-height: 1.04;
+  text-shadow: 0 2px 3px #0008;
+  min-height: 2.1em;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 5px 4px 0;
+  letter-spacing: -0.035em;
+}
+.kr-season-card .kr-art {
+  width: 100%;
+  height: auto;
+  flex: 0 0 auto;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 8%,
+    black 95%,
+    transparent
+  );
+}
+.kr-card-period {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 2px;
+  background: #0003;
+  font-size: clamp(10px, 1.05vw, 15px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.kr-card-period svg {
+  width: 1em;
+  height: 1em;
+}
+.kr-card-emoji {
+  font-size: 44px;
+  text-align: center;
+  padding: 8px;
+}
+.kr-all-campaigns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #75dff6;
+  font-size: 12px;
+  margin: 7px 1px 12px auto;
+}
+.kr-benefits {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border: 1px solid #6c92ac;
+  border-radius: 17px;
+  padding: 12px 8px;
+  background: #041321;
+}
+.kr-benefits a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 7px;
+  border-right: 1px solid #4c6578;
+}
+.kr-benefits a:last-child {
+  border-right: 0;
+}
+.kr-benefits svg {
+  width: 31px;
+  height: 31px;
+  flex: none;
+  color: #05d8ed;
+}
+.kr-benefits a:nth-child(even) svg {
+  color: #ffda09;
+}
+.kr-benefits b,
+.kr-benefits small {
+  display: block;
+  line-height: 1.15;
+}
+.kr-benefits b {
+  font-size: 12px;
+}
+.kr-benefits small {
+  font-size: 10px;
+  color: #c4d5e4;
+  margin-top: 4px;
+}
+@media (max-width: 1100px) {
+  .kr-header-main {
+    gap: 15px;
+  }
+  .kr-header-actions {
+    gap: 4px;
+  }
+  .kr-account span {
+    display: none;
+  }
+  .kr-season-cards {
+    grid-template-columns: repeat(10, minmax(105px, 1fr));
+    overflow-x: auto;
+    padding: 3px 0 7px;
+  }
+  .kr-benefits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kr-benefits a:nth-child(3) {
+    border: 0;
+  }
+  .kr-banner-inner {
+    min-height: 280px;
+  }
+}
+@media (max-width: 640px) {
+  .kr-header-main {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    padding: 6px 12px;
+    min-height: 0;
+  }
+  .kr-brand > span > svg {
+    width: 36px;
+    height: 36px;
+  }
+  .kr-brand > span > span > span:first-child {
+    font-size: 18px;
+  }
+  .kr-header-search {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .kr-header-search input {
+    height: 38px;
+    font-size: 12px;
+  }
+  .kr-search-submit {
+    width: 45px;
+  }
+  .kr-search-submit svg {
+    width: 19px;
+  }
+  .kr-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0;
+  }
+  .kr-header-actions .kr-account,
+  .kr-header-actions > .kr-header-icon {
+    display: none;
+  }
+  .kr-header-actions > button {
+    width: 32px;
+    height: 32px;
+  }
+  .kr-nav-bar {
+    padding: 5px 10px;
+    gap: 12px;
+  }
+  .kr-categories {
+    padding: 6px 9px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+  .kr-nav-links {
+    gap: 15px;
+  }
+  .kr-nav-links > a {
+    font-size: 12px;
+  }
+  .kr-nav-bar svg {
+    width: 17px;
+    height: 17px;
+  }
+  .kr-banner-inner {
+    min-height: 0;
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 25px 25px;
+    gap: 0;
+  }
+  .kr-hero-copy {
+    grid-column: 1/-1;
+    grid-row: 1;
+    padding: 5px 0 0;
+  }
+  .kr-hero-copy h1 {
+    font-size: clamp(28px, 8vw, 43px);
+  }
+  .kr-hero-copy h2 {
+    font-size: clamp(19px, 5.6vw, 30px);
+    margin: 5px auto 8px;
+  }
+  .kr-hero-copy p {
+    font-size: 12px;
+    margin: 7px 0 9px;
+  }
+  .kr-cta {
+    font-size: 16px;
+    padding: 8px 20px;
+    gap: 12px;
+  }
+  .kr-mascot,
+  .kr-cart {
+    grid-row: 2;
+    max-height: 130px;
+    width: 100%;
+    max-width: 145px;
+    justify-self: center;
+  }
+  .kr-arrow {
+    width: 29px;
+    height: 29px;
+    top: 56%;
+  }
+  .kr-arrow svg {
+    width: 18px;
+  }
+  .kr-dots {
+    bottom: 7px;
+    gap: 7px;
+  }
+  .kr-dots button {
+    width: 9px;
+    height: 9px;
+  }
+  .kr-banner-inner:has(.kr-season-copy) {
+    grid-template-columns: 1fr;
+    padding: 10px 27px 24px;
+    gap: 8px;
+  }
+  .kr-season-copy {
+    text-align: center;
+    padding: 0;
+  }
+  .kr-season-copy h1 {
+    font-size: 28px;
+  }
+  .kr-season-copy p {
+    margin: 6px 0;
+  }
+  .kr-season-copy .kr-season-note {
+    font-size: 10px;
+  }
+  .kr-school-hero {
+    width: 100%;
+  }
+  .kr-season-hero {
+    min-height: 120px;
+    max-height: 155px;
+    border-radius: 16px;
+  }
+  .kr-calendar {
+    padding: 8px 10px 12px;
+  }
+  .kr-calendar-heading {
+    padding: 7px 6px;
+    gap: 3px;
+  }
+  .kr-calendar-heading h2 {
+    font-size: 17px;
+    gap: 3px;
+    letter-spacing: -0.04em;
+  }
+  .kr-year {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .kr-year button {
+    padding: 1px;
+  }
+  .kr-season-cards {
+    grid-template-columns: repeat(10, 112px);
+    gap: 7px;
+    margin-top: 5px;
+  }
+  .kr-season-card {
+    min-height: 145px;
+    border-radius: 13px;
+  }
+  .kr-card-title {
+    font-size: 17px;
+  }
+  .kr-card-period {
+    font-size: 11px;
+  }
+  .kr-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 9px 5px;
+  }
+  .kr-benefits a {
+    justify-content: flex-start;
+    padding: 4px;
+  }
+  .kr-benefits a:nth-child(3) {
+    border-right: 1px solid #4c6578;
+  }
+  .kr-benefits a:nth-child(even) {
+    border: 0;
+  }
+  .kr-benefits svg {
+    width: 23px;
+    height: 23px;
+  }
+  .kr-benefits b {
+    font-size: 11px;
+  }
+  .kr-benefits small {
+    font-size: 9px;
+  }
+  .kr-all-campaigns {
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+  .kr-mobile-bottom {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-around;
+    background: #031423f5;
+    border-top: 1px solid #1babc4;
+    padding: 6px 2px calc(7px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .kr-mobile-bottom a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    min-width: 58px;
+    color: #c7d7e8;
+  }
+  .kr-mobile-bottom a svg {
+    width: 20px;
+    height: 20px;
+  }
+  .kr-mobile-bottom a[data-status='active'] {
+    color: #05d9ed;
+  }
+  body {
+    padding-bottom: 58px;
+  }
+  .kr-category-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kr-season-card {
+    transition: none;
+  }
 }
