@@ -21,7 +21,7 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 -- Replica o problema de grants ausentes no catálogo real.
 REVOKE ALL ON public.products FROM anon, authenticated;
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
-CREATE POLICY products_public_read ON public.products FOR SELECT USING (published);
+CREATE POLICY products_public_read ON public.products FOR SELECT USING (published = true);
 CREATE POLICY products_admin_all ON public.products FOR ALL
  USING (public.is_admin()) WITH CHECK (public.is_admin());
 INSERT INTO public.products(id,name,affiliate_url,platform,price_cents)
