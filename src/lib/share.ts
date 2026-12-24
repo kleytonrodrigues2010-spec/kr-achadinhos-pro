@@ -6,7 +6,8 @@ import type { Product } from '@/lib/types'
 // URL pública final (GitHub Pages). Ajuste com VITE_SITE_URL se o nome do
 // repositório ou o domínio mudar.
 export const SITE_URL = (
-  import.meta.env.VITE_SITE_URL || 'https://kleytonrodrigues2010-spec.github.io/kr-achadinhos-pro'
+  import.meta.env.VITE_SITE_URL ||
+  'https://kleytonrodrigues2010-spec.github.io/kr-achadinhos-pro'
 ).replace(/\/$/, '')
 
 export function productPath(p: Product): string {
@@ -17,7 +18,35 @@ export function whatsappUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`
 }
 
-export type SocialNetwork = 'whatsapp' | 'instagram' | 'facebook' | 'telegram' | 'x'
+/** Texto padrão para compartilhar a home da loja (barra de compartilhamento). */
+export const SITE_SHARE_TEXT =
+  'Olha essa loja de achadinhos: KR Achadinhos PRO — ofertas da Shopee, Mercado Livre e TikTok Shop num só lugar 👇'
+
+/** Texto + URL da home, pronto para WhatsApp e para o compartilhamento nativo. */
+export function siteShareMessage(url: string = SITE_URL): string {
+  return `${SITE_SHARE_TEXT}\n${url}`
+}
+
+export function facebookShareUrl(url: string = SITE_URL): string {
+  return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`
+}
+
+export function xShareUrl(
+  text: string = SITE_SHARE_TEXT,
+  url: string = SITE_URL,
+): string {
+  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`
+}
+
+export function telegramShareUrl(
+  text: string = SITE_SHARE_TEXT,
+  url: string = SITE_URL,
+): string {
+  return `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`
+}
+
+export type SocialNetwork =
+  'whatsapp' | 'instagram' | 'facebook' | 'telegram' | 'x'
 export type Tone = 'direto' | 'animado' | 'informativo'
 
 export const networks: { id: SocialNetwork; label: string }[] = [
@@ -51,8 +80,11 @@ export function generateSocialText(
     : formatBRL(p.priceCents)
   const link = activeAffiliateUrl(p) ?? `${origin}${productPath(p)}`
   const bullets = p.highlights.slice(0, 3)
-  const bold = (s: string) => (network === 'whatsapp' || network === 'telegram' ? `*${s}*` : s)
-  const demoTag = p.isDemo ? '⚠️ Produto demonstrativo — exemplo de texto.\n\n' : ''
+  const bold = (s: string) =>
+    network === 'whatsapp' || network === 'telegram' ? `*${s}*` : s
+  const demoTag = p.isDemo
+    ? '⚠️ Produto demonstrativo — exemplo de texto.\n\n'
+    : ''
   const disclosure =
     network === 'x'
       ? '#publi Link de afiliado.'
