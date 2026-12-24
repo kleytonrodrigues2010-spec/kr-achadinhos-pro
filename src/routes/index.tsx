@@ -5,6 +5,7 @@ import { categoryIcons } from '@/components/category-icon'
 import { AffiliateDisclosure, DemoNotice } from '@/components/demo-notice'
 import { PlatformMark } from '@/components/platform-badge'
 import { ProductGrid } from '@/components/product-card'
+import { CampaignCalendar, SeasonalBanner } from '@/components/seasonal-banner'
 import { HeaderSearch } from '@/components/site-header'
 import { SectionHeading } from '@/components/section-heading'
 import { Button } from '@/components/ui/button'
@@ -133,6 +134,10 @@ function Home() {
       </section>
 
       <div className="mx-auto max-w-content space-y-16 px-4 pt-8 sm:px-6">
+        {/* Banner sazonal automático + Calendário de Promoções 365 */}
+        <SeasonalBanner products={products} />
+        <CampaignCalendar products={products} />
+
         {products.some((p) => p.isDemo) && <DemoNotice />}
 
         {/* Categorias */}
