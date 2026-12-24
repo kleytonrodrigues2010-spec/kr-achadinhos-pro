@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(162)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(162)
-    expect(mergeCatalog(seedProducts)).toHaveLength(162)
+    expect(merged).toHaveLength(163)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(163)
+    expect(mergeCatalog(seedProducts)).toHaveLength(163)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -371,7 +371,26 @@ describe('catálogo Mercado Livre', () => {
     // É outro produto: não confundir com o ventilador de teto já cadastrado.
     expect(ventilador!.id).not.toBe('ventilador-teto-luz-controle-remoto-ovqiv')
     const tiktok = seedProducts.filter((p) => p.platform === 'tiktok-shop')
-    expect(tiktok).toHaveLength(10)
+    expect(tiktok).toHaveLength(11)
+  })
+  it('tem a Luminária LED Bastão do TikTok Shop com foto real e link compartilhado pelo Kleyton em 24/12', () => {
+    const luminaria = seedProducts.find(
+      (p) => p.id === 'luminaria-led-bastao-recarregavel-magnetica-touch',
+    )
+    expect(luminaria).toBeTruthy()
+    expect(luminaria!.platform).toBe('tiktok-shop')
+    expect(luminaria!.category).toBe('casa')
+    // R$ 23,99 (de R$ 60,00, -60%) lido da página real do anúncio.
+    expect(luminaria!.priceCents).toBe(2399)
+    expect(luminaria!.affiliateUrl).toBe(
+      'https://vt.tiktok.com/ZS9a3DXdT79AB-FMzQz/',
+    )
+    // Foto real do anúncio (ibyteimg, forma limpa sem assinatura).
+    expect(luminaria!.imageUrl).toContain('ibyteimg.com')
+    // É outro produto: não confundir com a lâmpada noturna com sensor
+    // do TikTok nem com a smart luminária com sensor da Shopee.
+    expect(luminaria!.id).not.toBe('lampada-noturna-led-sensor-usb')
+    expect(luminaria!.id).not.toBe('smart-luminaria-led-sensor-movimento')
   })
   it('tem o Travesseiro Ortopédico Borboleta Cervical com foto real e link gerado no painel dele em 19/12', () => {
     const travesseiro = seedProducts.find(

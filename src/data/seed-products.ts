@@ -300,6 +300,17 @@ import type { Product } from '@/lib/types'
  * cadastrada (JBL Go 4, portátil). Comissão não exibida —
  * fica "a confirmar". Ele escolheu esse produto pro carrossel
  * de amanhã (21/12/2026).
+ *
+ * Em 24/12/2026 entrou 1 do TikTok Shop, do link que ele
+ * compartilhou no chat: Luminária LED Bastão Recarregável
+ * Magnética Touch com Controle Remoto — R$ 23,99 (de R$ 60,00,
+ * -60%), nota 4,7 e 38,6 mil vendidos lidos da página real do
+ * anúncio na sessão dele, com foto real (CDN ibyteimg, forma
+ * limpa sem parâmetros de assinatura). Produto diferente da
+ * lâmpada noturna com sensor (TikTok) e da smart luminária com
+ * sensor (Shopee) já cadastradas: esta é bastão de sobrepor
+ * com suporte magnético, touch, 3 cores de luz e controle
+ * remoto. Comissão não exibida na página — fica "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -3536,5 +3547,25 @@ export const seedProducts: Product[] = [
     dealOfDay: false,
     isDemo: false,
     updatedAt: '2026-12-21T00:00:00-03:00',
+  },
+  {
+    id: 'luminaria-led-bastao-recarregavel-magnetica-touch',
+    name: 'Luminária LED Bastão Recarregável Magnética Touch com Controle Remoto',
+    category: 'casa',
+    platform: 'tiktok-shop',
+    priceCents: 2399,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/3ea64160a38c475897eed77725db968d~tplv-aphluv4xwc-resize-webp:630:630.webp',
+    affiliateUrl: 'https://vt.tiktok.com/ZS9a3DXdT79AB-FMzQz/',
+    affiliateLinkCreatedAt: '2026-12-24T00:00:00-03:00',
+    affiliateLinkExpiresAt: '2027-04-03T00:00:00-03:00',
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-24T00:00:00-03:00',
   },
 ]

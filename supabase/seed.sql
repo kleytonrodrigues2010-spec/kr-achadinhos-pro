@@ -1306,3 +1306,21 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Em 24/12/2026: Luminária LED Bastão do TikTok Shop (link dele lido da
+-- página real do anúncio: R$ 23,99, de R$ 60,00; nota 4,7; 38,6 mil
+-- vendidos). Comissão não exibida na página — fica "a confirmar".
+-- Link do TikTok Shop vence em 100 dias: 03/04/2027.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('luminaria-led-bastao-recarregavel-magnetica-touch', 'Luminária LED Bastão Recarregável Magnética Touch com Controle Remoto', 'casa', 'tiktok-shop', 2399, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/3ea64160a38c475897eed77725db968d~tplv-aphluv4xwc-resize-webp:630:630.webp', 'https://vt.tiktok.com/ZS9a3DXdT79AB-FMzQz/', '2026-12-24T00:00:00-03:00', '2027-04-03T00:00:00-03:00', null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
