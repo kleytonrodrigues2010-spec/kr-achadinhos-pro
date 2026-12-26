@@ -21,7 +21,10 @@ class Element {
 }
 function boot(){
   const map=Object.fromEntries(ids.map(id=>[id,new Element(id==='draftSelect'?'select':'div')]))
+  for(const match of template.matchAll(/<[^>]+\bid="([^"]+)"[^>]*\bdisabled\b[^>]*>/g))map[match[1]].disabled=true
   let now=start, clipboard='', downloads=[]
+  map.offerForm.reset=()=>{map.offerForm.fields={}}
+  map.offerForm.elements={namedItem:k=>({set value(v){(map.offerForm.fields??={})[k]=v}})}
   class Clock extends Date{static now(){return now} constructor(...a){super(...(a.length?a:[now]))}}
   map.review.children=[...template.match(/<fieldset id="review">([\s\S]*?)<\/fieldset>/)[1].matchAll(/value="([^"]+)"/g)].map(m=>Object.assign(new Element('input'),{value:m[1]}))
   const document={getElementById:id=>{if(!map[id])throw new Error('Missing element '+id);return map[id]},createElement:tag=>{const n=new Element(tag);if(tag==='a')n.click=()=>{};return n}}
@@ -36,7 +39,7 @@ function boot(){
 const fields={name:'Organizador de gaveta (TESTE NÃO PUBLICAR)',platform:'shopee',category:'organizacao',price:'29.90',verified:'2026-12-26T20:00:00Z',affiliateUrl:'https://s.shopee.com.br/TESTE-NAO-PUBLICAR',evidence:'Fixture sintética, não é anúncio',feature:'Divisórias ajustáveis',useCase:'organizar gavetas',caution:'Confira medidas.',channel:['instagram','site'],affiliateConfirmed:'on',eligible:'on',available:'on',factsVerified:'on',contentRights:'on',regular:'on'}
 test('template e bundle reproduzíveis, IDs únicos e sem dependência remota executável',()=>{
   assert.equal(new Set(ids).size,ids.length)
-  assert.equal(built,template.replace('/*__CORE__*/',()=>read('core.mjs')).replace('/*__UI__*/',()=>read('ui.mjs')))
+  assert.equal(built,template.replace('/*__CORE__*/',()=>read('core.mjs')).replace('/*__HANDOFF__*/',()=>read('handoff.mjs')).replace('/*__UI__*/',()=>read('ui.mjs')))
   assert.doesNotMatch(built,/<script[^>]+src=|<iframe|\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b/)
 })
 test('inicia vazio e calendário educativo de sete dias',()=>{const {map}=boot();assert.equal(map.nReady.textContent,'0');assert.equal(map.nDrafts.textContent,'0');assert.equal(map.calendar.children.length,7);assert.equal(map.copy.disabled,true)})
@@ -78,4 +81,23 @@ test('comissão muda de estado e não soma duas vezes; exporta e limpa sessão',
 test('importação inválida preserva sessão anterior; remoção é local',()=>{
   const b=boot();b.submit('offerForm',fields);b.importInput({offers:'invalid'});assert.match(b.map.metricsMessage.textContent,/Erro/);assert.equal(b.map.nReady.textContent,'1')
   b.map.radar.children[0].children[2].click();assert.equal(b.map.nReady.textContent,'0')
+})
+test('handoff do catálogo: somente preenche ficha e remove confirmações anteriores',()=>{
+  const b=boot(),{map}=b
+  b.submit('offerForm',fields)
+  const input={schema:'kr-growth-handoff/v1',origin:'site',exportedAt:'2026-12-26T20:00:00.000Z',candidates:[{id:'p2',name:'Organizador de livros',category:'casa',platform:'mercado-livre',affiliateUrl:'https://meli.la/TESTE-NAO-PUBLICAR?x=1&y=a%2Fb',priceCents:3990,linkCreatedAt:null,linkExpiresAt:null,affiliateConfirmed:true,verifiedAt:'2026-12-26T20:00:00Z',channels:['instagram']}]}
+  map.handoffInput.value=JSON.stringify(input);map.handoffImport.click()
+  assert.match(map.handoffMessage.textContent,/1 candidatos/)
+  assert.equal(map.nDrafts.textContent,'2') // old offer only
+  map.handoffLoad.click()
+  assert.equal(map.offerForm.fields.affiliateUrl,input.candidates[0].affiliateUrl)
+  assert.equal(map.offerForm.fields.price,'39.90')
+  for(const k of ['affiliateConfirmed','regular','verified','channel','eligible','contentRights','evidence'])assert.equal(map.offerForm.fields[k],undefined)
+  assert.match(map.handoffMessage.textContent,/Nenhum dado aprovado/)
+  map.clear.click();assert.equal(map.handoffLoad.disabled,true)
+})
+test('handoff restrito e arquivo inválido não criam rascunhos',()=>{
+  const b=boot(),{map}=b
+  map.handoffInput.value=JSON.stringify({schema:'kr-growth-handoff/v1',origin:'bridge',exportedAt:'2026-12-26T20:00:00.000Z',candidates:[{id:'p1',name:'Melatonina',category:'academia',platform:'shopee',affiliateUrl:'https://s.shopee.com.br/TESTE',priceCents:1000,linkCreatedAt:null,linkExpiresAt:null}]})
+  map.handoffImport.click();assert.match(map.handoffMessage.textContent,/Erro/);assert.equal(map.nDrafts.textContent,'0');assert.equal(map.handoffLoad.disabled,true)
 })

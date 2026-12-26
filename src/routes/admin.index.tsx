@@ -8,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { GrowthHandoff } from '@/components/admin/growth-handoff'
 import { Button } from '@/components/ui/button'
 import { platforms } from '@/data/fixtures'
 import { summarizeByPlatform } from '@/lib/commissions'
@@ -53,6 +54,8 @@ function AdminHome() {
         </p>
         <Button asChild><Link to="/admin/radar"><Radar /> Abrir o Radar</Link></Button>
       </section>
+
+      <GrowthHandoff products={products} />
 
       {alerts.length > 0 && (
         <section aria-labelledby="alertas" className="rounded-2xl border border-gold/50 bg-gold/10 p-5">
