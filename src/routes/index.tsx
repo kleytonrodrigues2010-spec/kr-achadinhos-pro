@@ -31,7 +31,7 @@ export const Route = createFileRoute('/')({
     pageHead({
       title: SITE_NAME,
       description:
-        'Achadinhos selecionados da Shopee, do Mercado Livre e do TikTok Shop: ofertas em destaque, promoções do dia, comparador de preços, busca inteligente e filtros por categoria e preço.',
+        'Achadinhos selecionados da Shopee, do Mercado Livre, do TikTok Shop e da Amazon: ofertas em destaque, promoções do dia, comparador de preços, busca inteligente e filtros por categoria e preço.',
       path: '/',
     }),
   loader: () => getCatalog(),
@@ -92,7 +92,7 @@ function Home() {
           <div>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-neon/40 bg-neon/10 px-3 py-1 text-xs font-semibold text-neon">
               <Zap className="size-3.5 fill-gold text-gold" aria-hidden />
-              Shopee + Mercado Livre + TikTok Shop em um só lugar
+              Shopee + Mercado Livre + TikTok Shop + Amazon
             </p>
             <h1 className="font-display text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
               Achadinhos <span className="text-neon text-glow">inteligentes</span>,
@@ -102,7 +102,7 @@ function Home() {
             <p className="mt-5 max-w-xl text-lg text-slate-300">
               Produtos selecionados de tecnologia, casa, cozinha, beleza, moda,
               academia, ferramentas, automotivo, pet, kids, games e mais nas
-              três plataformas, com busca inteligente, filtros e comparador de
+              plataformas, com busca inteligente, filtros e comparador de
               preços. A compra é feita sempre no site oficial da loja.
             </p>
             <div className="mt-7 max-w-lg [&_input]:h-12 [&_input]:border-white/15 [&_input]:bg-white/10 [&_input]:text-white [&_input]:placeholder:text-slate-400">
@@ -150,7 +150,7 @@ function Home() {
             </div>
             <ul
               aria-label="Produtos por plataforma"
-              className="mt-3 grid grid-cols-3 gap-2"
+              className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2"
             >
               {platforms.map((pl) => (
                 <li key={pl.id}>
@@ -335,7 +335,7 @@ function Home() {
             <Scale className="mb-3 size-7 text-neon" aria-hidden />
             <h3 className="text-xl font-bold">Comparador de preços</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Veja o mesmo produto na Shopee, no Mercado Livre e no TikTok Shop
+              Veja o mesmo produto em diferentes plataformas
               lado a lado, quando houver preços reais cadastrados.
             </p>
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-highlight">

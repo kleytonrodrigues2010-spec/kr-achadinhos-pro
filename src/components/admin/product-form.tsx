@@ -78,7 +78,7 @@ export function ProductForm({ initial, prefill }: { initial: Initial; prefill?: 
   const [compareGroup, setCompareGroup] = useState(initial?.compareGroup ?? '')
   const [featured, setFeatured] = useState(initial?.featured ?? false)
   const [dealOfDay, setDealOfDay] = useState(initial?.dealOfDay ?? false)
-  const [published, setPublished] = useState(initial?.published ?? prefill?.rascunho !== '1')
+  const [published, setPublished] = useState(initial?.published ?? false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -203,7 +203,7 @@ export function ProductForm({ initial, prefill }: { initial: Initial; prefill?: 
         <Fieldset title="Plataforma e produto">
           <div className="space-y-2">
             <span className="text-sm font-medium" id="plataforma-label">Plataforma</span>
-            <div role="radiogroup" aria-labelledby="plataforma-label" className="grid gap-2 sm:grid-cols-3">
+            <div role="radiogroup" aria-labelledby="plataforma-label" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
               {platforms.map((p) => (
                 <button
                   key={p.id}

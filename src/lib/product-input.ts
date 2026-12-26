@@ -18,7 +18,7 @@ const isoDate = z
   .string()
   .trim()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use o formato AAAA-MM-DD')
-  .refine((v) => !Number.isNaN(new Date(`${v}T12:00:00Z`).getTime()), 'Data inválida')
+  .refine((v) => { const d = new Date(`${v}T12:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v }, 'Data inválida')
 
 /** Dados enviados pelo formulário de produto (validados no cliente e no servidor). */
 export const productInputSchema = z
@@ -48,7 +48,7 @@ export const productInputSchema = z
         code: 'custom',
         path: ['imageUrl'],
         message:
-          'Use uma imagem enviada pelo painel ou uma URL https das CDNs oficiais da Shopee, do Mercado Livre ou do TikTok Shop.',
+          'Use uma imagem enviada pelo painel ou uma URL https das CDNs oficiais das plataformas cadastradas.',
       })
     }
     if (v.affiliateUrl && !isAllowedAffiliateUrl(v.affiliateUrl, v.platform)) {

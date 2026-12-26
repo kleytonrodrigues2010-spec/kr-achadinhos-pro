@@ -19,7 +19,7 @@ function Aviso() {
       <p>
         O <strong>KR Achadinhos PRO</strong> é um site de curadoria de produtos
         que participa dos programas de afiliados da <strong>Shopee</strong>, do{' '}
-        <strong>Mercado Livre</strong> e do <strong>TikTok Shop</strong>.
+        <strong>Mercado Livre</strong> e do <strong>TikTok Shop</strong>. O catálogo também pode incluir links da Amazon, sujeitos às regras do programa aplicável.
       </p>
 
       <h2>Como funciona</h2>
@@ -36,9 +36,9 @@ function Aviso() {
 
       <h2>Recebimento de comissões</h2>
       <p>
-        <strong>Sim, recebemos comissões.</strong> Quando uma compra é concluída
+        <strong>Podemos receber comissões.</strong> Quando uma compra é concluída
         por um link de afiliado do site, a plataforma (Shopee, Mercado Livre ou
-        TikTok Shop) pode pagar ao KR Achadinhos PRO uma porcentagem do valor,
+        TikTok Shop ou Amazon) pode pagar ao KR Achadinhos PRO uma porcentagem do valor,
         conforme as regras do programa de afiliados de cada uma. As taxas variam
         por plataforma, categoria e campanha, e são definidas exclusivamente
         pelas lojas. O recebimento de comissão não altera o preço que você paga.
@@ -53,7 +53,7 @@ function Aviso() {
       <p>
         O KR Achadinhos PRO não vende produtos, não recebe pagamentos e não
         armazena dados de cartão. Ao clicar em “Comprar na Shopee”, “Comprar no
-        Mercado Livre” ou “Comprar no TikTok Shop”, você é levado ao site ou
+        Mercado Livre” “Comprar no TikTok Shop” ou “Comprar na Amazon”, você é levado ao site ou
         aplicativo oficial da loja, onde acontecem a compra, o pagamento, a
         entrega, as trocas e o atendimento.
       </p>
@@ -85,8 +85,8 @@ function Aviso() {
       <h2>Independência</h2>
       <p>
         A seleção dos produtos é feita pela curadoria do KR Achadinhos PRO. O
-        site não é um canal oficial da Shopee, do Mercado Livre ou do TikTok
-        Shop, e as marcas
+        site não é um canal oficial da Shopee, do Mercado Livre, do TikTok
+        Shop ou da Amazon, e as marcas
         citadas pertencem aos seus respectivos proprietários.
       </p>
     </LegalPage>

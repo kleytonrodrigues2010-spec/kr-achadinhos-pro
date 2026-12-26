@@ -78,8 +78,8 @@ function AdminCommissions() {
       form.reset()
       setProductId(NONE)
       await router.invalidate()
-    } catch {
-      toast.error('Não foi possível lançar a comissão.')
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Não foi possível lançar a comissão.')
     } finally {
       setSaving(false)
     }
@@ -92,7 +92,7 @@ function AdminCommissions() {
           <h1 className="text-3xl font-extrabold">Comissões por plataforma</h1>
           <p className="max-w-2xl text-muted-foreground">
             Lançamentos manuais copiados dos relatórios oficiais da Shopee, do Mercado Livre e do
-            TikTok Shop. Nenhum dado é coletado automaticamente das plataformas.
+            TikTok Shop e da Amazon. Nenhum dado é coletado automaticamente das plataformas.
           </p>
         </div>
         <div className="space-y-1">
@@ -146,7 +146,7 @@ function AdminCommissions() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="c-plat">Plataforma</Label>
-            <Select value={platform} onValueChange={(v) => setPlatform(v as PlatformId)}>
+            <Select value={platform} onValueChange={(v) => { setPlatform(v as PlatformId); setProductId(NONE) }}>
               <SelectTrigger id="c-plat" className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {platforms.map((p) => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}

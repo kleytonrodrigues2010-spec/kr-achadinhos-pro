@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {detect,parseLines,priceCents,validate,chunks,imageOK} from '../public/bridge/core.mjs';
+import {BridgeAPI} from '../public/bridge/api.mjs';
+test('platforms and original affiliate tracking preserved',()=>{
+ const links=['https://s.shopee.com.br/a?af=ABC%2B#x','https://meli.la/X?tracking=XYZ','https://vt.tiktok.com/abc'];
+ const p=parseLines(links.join('\n'));assert.deepEqual(p.rows.map(r=>r.affiliate_url),links);assert.deepEqual(p.rows.map(r=>r.platform),['shopee','mercado-livre','tiktok-shop']);
+});
+test('malicious and unsupported URLs rejected',()=>{for(const u of ['http://meli.la/a','https://meli.la.evil.test/a','https://meli.la@evil.test/a','https://u:p@meli.la/a','https://meli.la:444/a','https://meli.la/','javascript:alert(1)','https://meli.la/a b','https://meli.la\\x'])assert.equal(detect(u),null,u);});
+test('duplicate in existing catalog and repeated input',()=>{const one='https://meli.la/a',two='https://meli.la/b';const p=parseLines([one,two,two].join('\n'),[one]);assert.equal(p.rows.length,1);assert.equal(p.rejected.length,2);});
+test('price must be positive and not invent cents',()=>{assert.equal(priceCents('19,90'),1990);assert.equal(priceCents('10.1'),1010);for(const p of ['1.234,56','0','-10','1e4','abc','10.123'])assert.equal(priceCents(p),null);});
+test('valid TSV and confirmation required',()=>{const r=parseLines('https://meli.la/a\tProduto verdadeiro\t19,90\tcasa\t2026-12-20').rows[0];const now=new Date('2026-12-22T15:00:00Z');assert.deepEqual(validate(r,now),['Confirme link e dados reais']);assert.deepEqual(validate({...r,confirmed:true},now),[]);});
+test('expired TikTok and incorrect date are rejected',()=>{const r={affiliate_url:'https://vt.tiktok.com/a',platform:'tiktok-shop',name:'Produto',price_cents:100,category:'casa',link_date:'2026-01-01',confirmed:true};const now=new Date('2026-12-22T00:00:00Z');assert.ok(validate(r,now).includes('Link TikTok vencido'));assert.ok(validate({...r,link_date:'2026-02-30'},now).includes('Data real de geração'));});
+test('image domains, no external tracking images',()=>{assert.ok(imageOK('https://down-br.img.susercontent.com/file/a'));assert.ok(!imageOK('https://evil.test/image.png'));});
+test('large volumes chunk without loss',()=>{const arr=Array.from({length:1001},(_,i)=>i);assert.equal(chunks(arr).length,11);assert.deepEqual(chunks(arr).flat(),arr);});
+test('API fails closed for wrong catalog',()=>assert.throws(()=>new BridgeAPI({url:'https://example.test',key:'x'})));
+const c={url:'https://olmgjuwhoofxvyypnmnp.supabase.co',key:'sb_publishable_mock'};
+test('unauthenticated calls blocked and non-admin denied',async()=>{let calls=0;const api=new BridgeAPI(c,async()=>new Response(JSON.stringify(++calls===1?{access_token:'test'}:false)));await assert.rejects(()=>api.publish(['x']));await assert.rejects(()=>api.login('a','b'),/administrativo/);assert.equal(api.token,null);});
+test('authenticated requests send bearer and exact original URL',async()=>{const calls=[];const api=new BridgeAPI(c,async(url,opt)=>{calls.push({url,opt});return new Response(JSON.stringify(calls.length===1?{access_token:'test'}:calls.length===2?true:[]));});await api.login('a','b');const item={affiliate_url:'https://meli.la/a?af=XYZ%20A'};await api.enqueue([item]);assert.equal(calls[2].opt.headers.Authorization,'Bearer test');assert.deepEqual(JSON.parse(calls[2].opt.body),[item]);assert.equal(calls[2].opt.redirect,'error');});
+test('catalog listing paginates',async()=>{const calls=[];const api=new BridgeAPI(c,async(url)=>{calls.push(url);return new Response(JSON.stringify(calls.length===1?Array.from({length:200},(_,i)=>({id:i})):[]));});api.token='test';assert.equal((await api.list('products')).length,200);assert.match(calls[1],/offset=200/);});

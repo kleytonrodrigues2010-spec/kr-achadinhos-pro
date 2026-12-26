@@ -139,6 +139,7 @@ export function generateVideoScript(
   if (p.platform === 'tiktok-shop') hashtags.push('#TikTokShop')
   if (p.platform === 'shopee') hashtags.push('#Shopee')
   if (p.platform === 'mercado-livre') hashtags.push('#MercadoLivre')
+  if (p.platform === 'amazon') hashtags.push('#Amazon')
 
   const caption = [
     p.isDemo ? '⚠️ Produto demonstrativo — roteiro de exemplo.' : null,
