@@ -1,0 +1,485 @@
+/* global URL, URLSearchParams, TextEncoder, crypto, fetch, Response, console, AbortSignal */
+import { collectGrowthInsights, InsightsDiagnosticError } from './growth-insights-core.mjs'
+
+const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
+const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
+const REVISION = 'instagram-diagnostic-v3'
+function dedicatedStorage(env) {
+  try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
+}
+// Cloudflare compatibility dates before 2026-12-22 may reject redirect:'error'.
+// Manual mode never follows redirects, keeping credentials on the approved origin.
+const runtimeFetch = (url, options) => globalThis.fetch(url, options)
+const DISCOVERY_INTERVAL = 30 * 60 * 1000
+const MAX_OFFER_AGE = 12 * 60 * 60 * 1000
+const SEARCHES = [
+  { keyword: 'jogo de lençol', category: 'casa' },
+  { keyword: 'escova secadora', category: 'beleza' },
+  { keyword: 'garrafa térmica', category: 'cozinha' },
+  { keyword: 'air fryer', category: 'cozinha' },
+  { keyword: 'suporte celular moto', category: 'automotivo' },
+  { keyword: 'fone bluetooth', category: 'tecnologia' },
+]
+const LINK_HOSTS = {
+  shopee: ['shopee.com.br', 'shope.ee'],
+  'mercado-livre': ['mercadolivre.com.br', 'mercadolivre.com', 'meli.la'],
+  'tiktok-shop': ['tiktok.com', 'tiktokshop.com'],
+}
+const IMAGE_HOSTS = ['susercontent.com', 'mlstatic.com', 'ibyteimg.com', 'tiktokcdn.com', 'tiktokcdn-us.com']
+const PLATFORM_LABEL = { shopee: 'Shopee', 'mercado-livre': 'Mercado Livre', 'tiktok-shop': 'TikTok Shop' }
+
+function enabled(value) {
+  return value === 'true'
+}
+
+function allowedHttps(value, hosts) {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+      hosts.some((host) => url.hostname === host || url.hostname.endsWith(`.${host}`))
+  } catch {
+    return false
+  }
+}
+
+function imageAllowed(value, supabaseOrigin) {
+  if (allowedHttps(value, IMAGE_HOSTS)) return true
+  try {
+    const url = new URL(value)
+    return url.origin === supabaseOrigin && !url.username && !url.password &&
+      url.pathname.startsWith('/storage/v1/object/public/product-images/')
+  } catch {
+    return false
+  }
+}
+
+function timestampSeconds(value) {
+  if (value === undefined || value === null || value === 0 || value === '0') return 0
+  if (typeof value !== 'string' && typeof value !== 'number') return NaN
+  if (!/^\d{1,12}$/.test(String(value))) return NaN
+  return Number(value) * 1000
+}
+
+function cents(value) {
+  if (typeof value !== 'string' && typeof value !== 'number') return null
+  const normalized = String(value).trim()
+  if (!/^\d+([.]\d{1,2})?$/.test(normalized)) return null
+  const amount = Math.round(Number(normalized) * 100)
+  return Number.isSafeInteger(amount) && amount > 0 && amount <= 2147483647 ? amount : null
+}
+
+export function normalizeShopeeOffer(node, search, now) {
+  if (!node || typeof node !== 'object') return null
+  // IDs numéricos fora da precisão segura devem vir como strings da API.
+  if ([node.itemId, node.shopId].some((id) => typeof id === 'number' && !Number.isSafeInteger(id))) return null
+  const itemId = String(node.itemId ?? '')
+  const shopId = String(node.shopId ?? '')
+  if (!/^\d{1,20}$/.test(itemId) || !/^\d{1,20}$/.test(shopId)) return null
+  if (typeof node.productName !== 'string' || !node.productName.trim()) return null
+  const low = cents(node.priceMin)
+  const high = cents(node.priceMax)
+  // O catálogo existente exibe um preço único. Importar uma faixa como preço
+  // fixo poderia induzir o comprador ao erro.
+  if (!low || low !== high) return null
+  const discount = Number(node.priceDiscountRate)
+  const commission = Number(node.commissionRate)
+  if (!Number.isFinite(discount) || discount < 10 || discount > 100 ||
+      !Number.isFinite(commission) || commission <= 0 || commission > 1) return null
+  if (!allowedHttps(node.offerLink, LINK_HOSTS.shopee) || !allowedHttps(node.imageUrl, ['susercontent.com'])) return null
+  const periodStart = timestampSeconds(node.periodStartTime)
+  const periodEnd = timestampSeconds(node.periodEndTime)
+  if (!Number.isFinite(periodStart) || !Number.isFinite(periodEnd) ||
+      periodStart > now || (periodEnd > 0 && (periodEnd <= now || periodEnd < periodStart))) return null
+  const expiresAt = Math.min(now + MAX_OFFER_AGE, periodEnd > 0 ? periodEnd : Infinity)
+  return {
+    id: `krbot-shopee-${shopId}-${itemId}`,
+    name: node.productName.trim().slice(0, 240),
+    category: search.category,
+    price_cents: low,
+    description: 'Oferta consultada na API de afiliados da Shopee. Confira o preço e a disponibilidade na loja.',
+    tags: [search.keyword, 'oferta'],
+    image_url: node.imageUrl,
+    affiliate_url: node.offerLink,
+    checked_at: new Date(now).toISOString(),
+    expires_at: new Date(expiresAt).toISOString(),
+    discount,
+    commission,
+  }
+}
+
+export async function shopeeAuthorization(appId, secret, body, timestamp) {
+  const bytes = new TextEncoder().encode(`${appId}${timestamp}${body}${secret}`)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  const signature = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+  return `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}`
+}
+
+async function jsonRequest(url, options, fetcher) {
+  const response = await fetcher(url, { ...options, redirect: 'manual', signal: AbortSignal.timeout(10000) })
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return response.json()
+}
+
+export async function discoverShopee(env, now, fetcher = runtimeFetch) {
+  const search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
+  const body = JSON.stringify({
+    query: `query { productOfferV2(keyword: ${JSON.stringify(search.keyword)}, sortType: 5, page: 1, limit: 12) { nodes { itemId shopId productName priceMin priceMax priceDiscountRate commissionRate imageUrl offerLink periodStartTime periodEndTime } } }`,
+  })
+  const timestamp = Math.floor(now / 1000)
+  const authorization = await shopeeAuthorization(env.SHOPEE_APP_ID, env.SHOPEE_APP_SECRET, body, timestamp)
+  const data = await jsonRequest(SHOPEE_ENDPOINT, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
+  }, fetcher)
+  if (data.errors?.length || !Array.isArray(data.data?.productOfferV2?.nodes)) throw new Error('Resposta da Shopee inválida ou acesso não autorizado')
+  const offers = data.data.productOfferV2.nodes.map(node => normalizeShopeeOffer(node, search, now)).filter(Boolean)
+  return rankShopeeOffers(offers)
+}
+
+// Seleção conservadora: dados conflitantes ficam fora; economia antes da comissão.
+export function rankShopeeOffers(offers) {
+  const byId = new Map(), conflicting = new Set(), linkOwners = new Map()
+  const fields = ['name', 'price_cents', 'discount', 'commission', 'affiliate_url', 'image_url', 'expires_at']
+  for (const offer of offers) {
+    const link = new URL(offer.affiliate_url)
+    link.hash = ''
+    const key = link.href
+    if (!linkOwners.has(key)) linkOwners.set(key, new Set())
+    linkOwners.get(key).add(offer.id)
+    const previous = byId.get(offer.id)
+    if (previous && fields.some(field => previous[field] !== offer[field])) conflicting.add(offer.id)
+    else if (!previous) byId.set(offer.id, offer)
+  }
+  for (const owners of linkOwners.values()) if (owners.size > 1) for (const id of owners) conflicting.add(id)
+  return [...byId.values()].filter(offer => !conflicting.has(offer.id))
+    .sort((a, b) => b.discount - a.discount || b.commission - a.commission || a.price_cents - b.price_cents || a.id.localeCompare(b.id))
+    .slice(0, 5)
+}
+
+function supabaseCredential(env) {
+  const secret = typeof env.SUPABASE_SECRET_KEY === 'string' ? env.SUPABASE_SECRET_KEY.trim() : ''
+  if (secret) return secret.startsWith('sb_secret_') ? { key: secret, legacy: false } : null
+  // Compatibilidade temporária com instalações que ainda usam a chave JWT legada.
+  const legacy = typeof env.SUPABASE_SERVICE_ROLE_KEY === 'string' ? env.SUPABASE_SERVICE_ROLE_KEY.trim() : ''
+  if (!legacy || legacy.startsWith('sb_publishable_')) return null
+  return { key: legacy, legacy: !legacy.startsWith('sb_secret_') }
+}
+
+function database(env, fetcher) {
+  const url = new URL(String(env.SUPABASE_URL).trim())
+  if (!allowedHttps(url.href, ['supabase.co']) || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('URL do Supabase inválida')
+  }
+  const origin = url.origin
+  if (env.BOT_STORAGE_MODE === 'dedicated' && origin !== DEDICATED_DB) {
+    throw new Error('Projeto Supabase incompatível')
+  }
+  const credential = supabaseCredential(env)
+  if (!credential || !/^[A-Za-z0-9._-]+$/.test(credential.key)) throw new Error('Credencial do Supabase ausente ou incompatível')
+  const headers = {
+    apikey: credential.key,
+    'User-Agent': 'KR-Achadinhos-Bot/1.0',
+    ...(credential.legacy ? { Authorization: `Bearer ${credential.key}` } : {}),
+  }
+  return {
+    origin,
+    async checkCatalog() {
+      // GET com limit=0 verifica a API sem retornar registros nem gravar dados.
+      // Distingue falhas de rede de respostas do gateway sem expor detalhes.
+      const table = dedicatedStorage(env) ? 'kr_bot_drafts' : 'products'
+      const response = await fetcher(`${origin}/rest/v1/${table}?select=id&limit=0`, {
+        method: 'GET', headers, redirect: 'manual', signal: AbortSignal.timeout(10000),
+      })
+      if (response.ok) return 'connected'
+      if (response.status >= 300 && response.status < 400) return 'unexpected_redirect'
+      if (response.status === 401 || response.status === 403) return 'unauthorized'
+      if (response.status === 404) return 'catalog_missing'
+      if (response.status === 400) return 'catalog_incompatible'
+      if (response.status === 429) return 'rate_limited'
+      return 'unavailable'
+    },
+    async rpc(name, args = {}) {
+      // A chave privilegia o código no servidor. Nunca é enviada ao navegador.
+      return jsonRequest(`${origin}/rest/v1/rpc/${name}`, {
+        method: 'POST',
+        headers: {
+          ...headers,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(args),
+      }, fetcher)
+    },
+  }
+}
+
+export async function checkStorage(env, fetcher = runtimeFetch) {
+  if (!status(env).storageConfigured) return 'not_configured'
+  let db
+  try { db = database(env, fetcher) } catch { return 'configuration_invalid' }
+  try {
+    return await db.checkCatalog()
+  } catch (error) {
+    return ['AbortError', 'TimeoutError'].includes(error?.name) ? 'request_timeout' : 'request_failed'
+  }
+}
+
+export function instagramCaption(product) {
+  const price = (product.price_cents / 100).toFixed(2).replace('.', ',')
+  return [
+    'Achadinho do dia - KR Achadinhos PRO',
+    product.name.slice(0, 240),
+    `R$ ${price} — ${PLATFORM_LABEL[product.platform]}`,
+    'Confira o produto no site, pelo link da bio.',
+    '#publi — Link de afiliado: posso receber comissão pela compra. Preço e disponibilidade podem mudar.',
+    '#KRAchadinhosPRO #achadinhos #promocao',
+  ].join('\n\n')
+}
+
+// Only allow official Meta hosts. Never follow redirects or log raw API messages.
+class InstagramDiagnosticError extends Error {
+  constructor(reason, response, data) {
+    super('Instagram: ' + reason)
+    this.diagnostic = { reason }
+    if (Number.isInteger(response?.status)) this.diagnostic.httpStatus = response.status
+    for (const [source, target] of [['code', 'metaCode'], ['error_subcode', 'metaSubcode']]) {
+      const value = data?.error?.[source]
+      if (Number.isSafeInteger(value) && value >= 0 && value <= 99999999) this.diagnostic[target] = value
+    }
+  }
+}
+
+function instagramApi(env, fetcher) {
+  const version = env.INSTAGRAM_API_VERSION || 'v25.0'
+  const userId = env.INSTAGRAM_USER_ID
+  const host = env.INSTAGRAM_API_HOST || 'graph.instagram.com'
+  if (!/^v\d+[.]\d+$/.test(version) || !/^\d+$/.test(userId) ||
+      !['graph.instagram.com', 'graph.facebook.com'].includes(host)) {
+    throw new InstagramDiagnosticError('configuration_invalid')
+  }
+  const base = `https://${host}/${version}`
+  const headers = { Authorization: `Bearer ${env.INSTAGRAM_ACCESS_TOKEN}` }
+  return {
+    async call(path, params, method = 'POST') {
+      const query = new URLSearchParams(params)
+      const url = `${base}/${path}`
+      let response
+      try {
+        response = await fetcher(method === 'GET' ? `${url}?${query}` : url, {
+          method, headers, ...(method === 'POST' ? { body: query } : {}),
+          redirect: 'manual', signal: AbortSignal.timeout(10000),
+        })
+      } catch {
+        throw new InstagramDiagnosticError('request_failed')
+      }
+      if (response.status >= 300 && response.status < 400) throw new InstagramDiagnosticError('redirect_blocked', response)
+      let result
+      try { result = await response.json() } catch {
+        throw new InstagramDiagnosticError('invalid_response', response)
+      }
+      if (!response.ok || result?.error) throw new InstagramDiagnosticError('api_rejected', response, result)
+      return result
+    },
+    userId,
+  }
+}
+
+async function verifiedInstagram(env, fetcher) {
+  const api = instagramApi(env, fetcher)
+  const profile = await api.call(api.userId, { fields: 'id,username' }, 'GET')
+  if (String(profile?.id) !== api.userId || typeof profile?.username !== 'string' ||
+      profile.username.toLowerCase() !== 'krachadinhospro') {
+    throw new InstagramDiagnosticError('profile_mismatch')
+  }
+  return api
+}
+
+async function publishInstagram(env, db, fetcher, now) {
+  const api = await verifiedInstagram(env, fetcher)
+  const limit = Math.max(1, Math.min(4, Number.parseInt(env.INSTAGRAM_MAX_PER_DAY || '3', 10) || 3))
+  const jobs = await db.rpc('kr_bot_claim_instagram', { p_daily_limit: limit })
+  const job = jobs?.[0]
+  if (!job) return 'sem oferta elegível'
+  const update = async (state, container = null, media = null) => {
+    const updated = await db.rpc('kr_bot_update_instagram', {
+      p_product_id: job.product_id, p_state: state, p_container_id: container, p_media_id: media,
+    })
+    if (updated !== true) throw new Error('Reserva da fila não confirmada')
+  }
+  if (!LINK_HOSTS[job.platform] || !allowedHttps(job.affiliate_url, LINK_HOSTS[job.platform]) ||
+      !imageAllowed(job.image_url, db.origin) || !Number.isInteger(job.price_cents) || job.price_cents <= 0 ||
+      (job.affiliate_link_expires_at && Date.parse(job.affiliate_link_expires_at) <= now)) {
+    await update('review')
+    return 'oferta requer revisão'
+  }
+  let container = job.container_id
+  try {
+    if (!container) {
+      // O formato de imagem aceito por esta publicação é JPEG. Usar somente
+      // a imagem pública oficial do produto evita gerar arte fictícia.
+      const photo = await fetcher(job.image_url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(10000) })
+      if (!photo.ok || !/^image\/jpeg\b/i.test(photo.headers.get('content-type') || '')) {
+        await update('review')
+        return 'imagem precisa de revisão'
+      }
+      const result = await api.call(`${api.userId}/media`, { image_url: job.image_url, caption: instagramCaption(job) })
+      container = String(result.id ?? '')
+      if (!/^\d+$/.test(container)) throw new Error('Instagram não retornou o contêiner')
+      await update('ready', container)
+      return 'imagem enviada; aguardando processamento'
+    }
+    if (!/^\d+$/.test(container)) throw new Error('Contêiner inválido')
+    const result = await api.call(container, { fields: 'status_code' }, 'GET')
+    if (result.status_code === 'IN_PROGRESS') {
+      await update('ready', container)
+      return 'aguardando processamento'
+    }
+    if (result.status_code !== 'FINISHED') {
+      await update('review', container)
+      return 'contêiner requer revisão'
+    }
+    // O trabalho já foi reservado no banco. Uma resposta incerta nunca
+    // volta para a fila automaticamente, evitando dois posts do mesmo produto.
+    const published = await api.call(`${api.userId}/media_publish`, { creation_id: container })
+    const mediaId = String(published.id ?? '')
+    if (!/^\d+$/.test(mediaId)) throw new Error('Instagram não confirmou a publicação')
+    await update('published', container, mediaId)
+    return 'publicado'
+  } catch {
+    await update('review', container || null)
+    return 'publicação requer revisão'
+  }
+}
+
+export function status(env) {
+  return {
+    bot: 'KR Achadinhos BOT PRO',
+    revision: REVISION,
+    storageMode: dedicatedStorage(env) ? 'dedicated' : env.BOT_STORAGE_MODE === 'dedicated' ? 'project_mismatch' : 'legacy_or_unconfigured',
+    enabled: enabled(env.BOT_ENABLED),
+    integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
+    storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
+    shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
+    instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
+    instagramInsightsRevision: 'eligibility-counts-v2',
+    instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
+    siteAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_SITE) && enabled(env.SHOPEE_VALIDATED),
+    instagramAutoPublish: env.BOT_STORAGE_MODE !== 'dedicated' && !dedicatedStorage(env) && enabled(env.BOT_ENABLED) && enabled(env.AUTO_PUBLISH_INSTAGRAM) && enabled(env.INSTAGRAM_VALIDATED),
+    mercadoLivre: 'cadastro pelo painel',
+    tiktokShop: 'aguardando validação de acesso',
+  }
+}
+
+// Only the scheduled event can opt into validation; never expose a public trigger.
+export async function validateIntegrations(env, now = Date.now(), fetcher = runtimeFetch) {
+  const config = status(env)
+  if (!config.integrationValidationEnabled || config.storageMode !== 'dedicated') return { status: 'validação desativada' }
+  const results = { status: 'validation_only', storage: await checkStorage(env, fetcher), shopee: 'not_configured', instagram: 'not_configured' }
+  if (results.storage === 'connected') {
+    try {
+      // Empty validated batch: checks RPC authorization but cannot insert rows.
+      results.storageRpc = await database(env, fetcher).rpc('kr_bot_stage_shopee', { p_offers: [] }) === 0 ? 'connected' : 'unexpected_response'
+    } catch { results.storageRpc = 'failed' }
+  }
+  if (config.shopeeConfigured) {
+    try {
+      const offers = await discoverShopee(env, now, fetcher)
+      results.shopee = offers.length ? 'offers_validated' : 'api_connected_no_eligible_offers'
+      results.eligibleOffers = offers.length
+    } catch { results.shopee = 'validation_failed' }
+  }
+  if (config.instagramConfigured) {
+    try {
+      await verifiedInstagram(env, fetcher)
+      results.instagram = 'profile_verified'
+    } catch (error) {
+      results.instagram = 'validation_failed'
+      results.instagramDiagnostic = error instanceof InstagramDiagnosticError
+        ? error.diagnostic : { reason: 'unexpected_error' }
+    }
+  }
+  if (enabled(env.BOT_VALIDATE_INSTAGRAM_INSIGHTS)) {
+    results.instagramInsights = 'not_configured'
+    if (config.instagramInsightsConfigured) {
+      try {
+        const sample = await collectGrowthInsights(env, fetcher, now, 5)
+        results.instagramInsights = sample.metrics.length ? 'insights_verified' : 'no_eligible_data'
+        results.insightsSample = sample.metrics.length
+        results.insightsEligibility = { ...sample.counts, moreMediaAvailable: sample.truncated }
+      } catch (error) {
+        results.instagramInsights = 'validation_failed'
+        results.instagramInsightsDiagnostic = error instanceof InsightsDiagnosticError
+          ? error.diagnostic : { reason: 'unexpected_error' }
+      }
+    }
+  }
+  return results
+}
+
+export async function run(env, now = Date.now(), fetcher = runtimeFetch) {
+  const config = status(env)
+  if (!config.enabled) return { status: 'pausado' }
+  if (!config.storageConfigured) return { status: 'configuração do banco pendente' }
+  let db
+  try { db = database(env, fetcher) } catch { return { status: 'configuração do banco inválida' } }
+  const results = {}
+  if (dedicatedStorage(env)) {
+    // O banco isolado só recebe rascunhos; nenhuma ação no catálogo ou Instagram.
+    if (await db.checkCatalog() !== 'connected') return { status: 'armazenamento de rascunhos indisponível' }
+    if (!config.shopeeConfigured) return { status: 'Shopee aguardando credenciais' }
+    try {
+      const offers = await discoverShopee(env, now, fetcher)
+      results.shopee = await db.rpc('kr_bot_stage_shopee', { p_offers: offers })
+    } catch {
+      results.shopee = 'falha na descoberta ou armazenamento de rascunhos'
+    }
+    return results
+  }
+  // A limpeza não depende das APIs das lojas: ofertas antigas são ocultadas.
+  results.expired = await db.rpc('kr_bot_expire_offers')
+  if (config.shopeeConfigured) {
+    try {
+      const offers = await discoverShopee(env, now, fetcher)
+      results.shopee = await db.rpc('kr_bot_ingest_shopee', {
+        p_offers: offers,
+        p_publish: config.siteAutoPublish,
+      })
+    } catch {
+      results.shopee = 'falha na descoberta ou no armazenamento; confira as credenciais e o banco'
+    }
+  }
+  if (config.instagramConfigured) {
+    try {
+      if (config.instagramAutoPublish) results.instagram = await publishInstagram(env, db, fetcher, now)
+      else {
+        await verifiedInstagram(env, fetcher)
+        results.instagram = 'perfil confirmado; publicação bloqueada'
+      }
+    } catch {
+      results.instagram = 'fila indisponível; confira as credenciais e o banco'
+    }
+  }
+  return results
+}
+
+export default {
+  fetch(request, env) {
+    const url = new URL(request.url)
+    // Diagnóstico temporário, somente durante a preparação, sem chamar o agendador.
+    if (request.method === 'GET' && url.pathname === '/health/storage' && !enabled(env.BOT_ENABLED)) {
+      return checkStorage(env).then(storageConnection => Response.json({
+        ...status(env), storageConnection,
+      }, { status: storageConnection === 'connected' ? 200 : 503, headers: { 'Cache-Control': 'no-store' } }))
+    }
+    if (request.method !== 'GET' || url.pathname !== '/health') {
+      return new Response('Not found', { status: 404 })
+    }
+    return Response.json(status(env), { headers: { 'Cache-Control': 'no-store' } })
+  },
+  scheduled(event, env, ctx) {
+    ctx.waitUntil((status(env).integrationValidationEnabled ? validateIntegrations(env, event.scheduledTime) : run(env, event.scheduledTime)).then((result) => console.log(JSON.stringify(result))).catch(() => {
+      console.error('KR BOT: execução interrompida; confira o serviço de banco e a configuração.')
+    }))
+  },
+}
+
+

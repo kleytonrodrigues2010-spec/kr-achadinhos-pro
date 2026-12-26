@@ -1,0 +1,105 @@
+# KR Achadinhos BOT PRO
+
+Um Worker independente do site React/GitHub Pages, com quatro módulos: radar, validação e catálogo, fila de publicação e diagnóstico. Sem scraping; usa somente APIs oficiais autorizadas. Nenhuma contratação paga é necessária para os testes locais. A execução real depende das cotas e permissões de cada plataforma.
+
+## Implantação inicial (Cloudflare Workers Free)
+
+1. No [painel Cloudflare](https://dash.cloudflare.com/), abra Workers & Pages > Create application > GitHub. Conecte apenas o repositório `kleytonrodrigues2010-spec/kr-achadinhos-pro`.
+2. Escolha o Worker **kr-achadinhos-bot**, que é separado do site existente. Para a primeira implantação, use a branch `codex/kr-achadinhos-bot`, diretório raiz `bot`, comando de build `node --test worker.test.mjs` e deploy `npx --yes wrangler deploy`. Depois de revisar e integrar a PR, poderá usar `main`. Não prossiga se a tela exigir contratação paga.
+3. Mantenha as cinco variáveis de controle do `wrangler.jsonc` em `false`. Verifique o endereço gerado pelo painel com o caminho `/health`: o retorno deve ter `enabled: false`, `siteAutoPublish: false` e `instagramAutoPublish: false`. Não há endpoint público para disparar trabalho.
+4. Para este projeto, use o Supabase **exclusivo kr-achadinhos-bot** (`askkhthpplwfzvmmsztj`). A preparação é `bot/dedicated-storage.sql`; não aplique a migração do catálogo existente neste banco. O modo isolado grava exclusivamente `kr_bot_drafts` e não publica.
+5. Em Settings > Variables and Secrets do Worker, configure:
+
+| Nome | Origem |
+| --- | --- |
+| `SUPABASE_URL` | URL HTTPS do projeto exclusivo kr-achadinhos-bot |
+| `SUPABASE_SECRET_KEY` (secret) | Nova chave secreta do Supabase (`sb_secret_…`), exclusiva do servidor |
+| `SHOPEE_APP_ID` | [Portal Open API Shopee](https://affiliate.shopee.com.br/open_api) |
+| `SHOPEE_APP_SECRET` (secret) | Mesmo portal, depois da autorização |
+| `INSTAGRAM_USER_ID` | ID da conta profissional @krachadinhospro |
+| `INSTAGRAM_ACCESS_TOKEN` (secret) | Token autorizado pela Meta para o fluxo configurado. Login unificado/SUAT: confira instagram_basic e instagram_content_publish; Instagram Login clássico: instagram_business_basic e instagram_business_content_publishing. |
+| `INSTAGRAM_API_HOST` | graph.facebook.com para o fluxo de login unificado/SUAT desta implantação; graph.instagram.com para Instagram Login clássico. Confirme com leitura real de perfil antes de usar. |
+
+Nunca coloque segredos no código, em variáveis VITE, no GitHub ou em conversas. A rota /health informa presença de configuração, não validade dos tokens nem conexão real. Durante a preparação (BOT_ENABLED=false), abra /health/storage para uma consulta GET com limite zero, sem retornar registros nem fazer gravações. storageConnection=connected confirma apenas acesso à tabela kr_bot_drafts no banco exclusivo (products no modo legado), não as funções SQL, a permissão de escrita ou a identidade do projeto. unauthorized indica credencial/permissão recusada; catalog_missing indica catálogo não encontrado; catalog_incompatible indica estrutura ou solicitação incompatível; rate_limited indica limite da API; request_failed indica falha na preparação ou transporte da solicitação; unavailable indica outra resposta de erro do servidor. Não execute a rota em ciclos automatizados. A rota é desativada quando BOT_ENABLED=true. A chave nova tem prioridade e é enviada apenas no cabeçalho `apikey`; `SUPABASE_SERVICE_ROLE_KEY` (secret) é aceito temporariamente como fallback para instalações legadas. Não use a senha do banco nem a chave publicável. A configuração `keep_vars: true` preserva variáveis de texto adicionadas pelo painel em futuros deploys; as flags de controle continuam explicitamente em `false` no arquivo. Confira o estado de produção após implantar.
+
+## Validação real antes de publicar
+
+- Habilite somente `BOT_ENABLED`, mantenha `AUTO_PUBLISH_SITE`, `SHOPEE_VALIDATED`, `AUTO_PUBLISH_INSTAGRAM` e `INSTAGRAM_VALIDATED` em false. O agendamento ocorre nos minutos 7 e 37 (48 execuções/dia). Confirme os logs e os rascunhos da Shopee no painel administrativo; não haverá fila nem envio de mídia ao Instagram nessa fase. Se as credenciais do Instagram estiverem presentes, é realizada apenas a leitura do ID e nome de perfil.
+- Compare preço, disponibilidade, imagens, link comissionado e validade dos rascunhos com dados reais. Confirme os campos GraphQL autorizados e a assinatura na documentação logada da Shopee. Não ative a publicação se a consulta retornar erro. Confira a política RLS usando sessão anônima e confirme que os rascunhos e ofertas vencidas não aparecem no catálogo. Teste também a edição manual de produtos.
+- A validação do perfil não comprova permissão de publicação. Confirme escopos, direitos de uso das imagens, versão da API, link da bio e autorização da conta. Uma publicação real de teste exige aprovação específica.
+- Somente após validação real e autorização do responsável, o site pode receber novas ofertas automaticamente com `SHOPEE_VALIDATED=true` **e** `AUTO_PUBLISH_SITE=true`. Os rascunhos existentes dependem de aprovação manual. O Instagram exige `INSTAGRAM_VALIDATED=true` **e** `AUTO_PUBLISH_INSTAGRAM=true`. Sem ambos os controles de cada canal, não há sua publicação automática.
+- Para pausar tudo, faça novo deploy com `BOT_ENABLED=false`. As flags no arquivo são intencionalmente desligadas; não faça deploy de uma configuração antiga com flags ativas. O status público informa as permissões efetivas, sem mostrar segredos.
+
+## Limites e comportamento
+
+- Consulta uma categoria por execução, valida preço único, desconto mínimo de 10%, comissão positiva, origem de imagem/link e validade, e importa até cinco ofertas dentre os resultados recebidos.
+- Usa ID estável de loja/produto, rejeita registros válidos conflitantes do mesmo ID e links ambíguos entre IDs (ignora fragmentos de URL). Prioriza desconto informado pela API, depois comissão, preço menor e ID; não compara histórico de preços nem garante menor preço do mercado. Links de ofertas importadas expiram em até 12 horas sem renovação. O catálogo manual não deve sofrer alteração.
+- A fila Instagram tem um registro por produto, limite configurável de 1 a 4 novas reservas por 24 horas (3 por padrão), foto JPEG oficial e aviso de afiliado. Erros de confirmação exigem revisão manual, sem repetição automática. Consulte a tabela `kr_bot_instagram_posts`.
+- Mercado Livre e TikTok Shop continuam em cadastro manual até confirmação de APIs de afiliados acessíveis para esta conta.
+- Acompanhe [cotas Cloudflare](https://developers.cloudflare.com/workers/platform/limits/) e [preços](https://developers.cloudflare.com/workers/platform/pricing/). Não use upgrades, serviços pagos ou novos Workers sem necessidade. Limites do Supabase e das APIs devem ser conferidos nas respectivas contas.
+
+## Testes
+
+Na raiz do repositório: `node --test bot/worker.test.mjs`. Os testes usam respostas simuladas, sem acessar contas ou publicar conteúdo. Para testes de agendamento local com o Wrangler: `npx wrangler dev --test-scheduled` no diretório bot. A migração SQL e credenciais devem ser testadas no ambiente autorizado; os testes Node não comprovam funcionamento real das APIs.
+
+
+## KR Growth — planejamento orgânico com roteiros (versão local)
+
+O módulo `growth.mjs` é independente do Worker e não usa rede, credenciais, seguidores artificiais, mensagens em massa nem publicação automática. Gera sete rascunhos educativos em português, com formato, tema, chamada para ação, aviso de afiliados e checklist de revisão. Cada rascunho inclui cenas de Reel, slides de carrossel ou quadros de Stories, dicas específicas por tema, orientação visual e legenda pronta para revisão. Não inventa ofertas, descontos ou métricas.
+
+Exemplo na raiz do repositório:
+
+```sh
+echo '{"startDate":"2026-12-20","metrics":[]}' | node bot/growth.mjs
+```
+
+Para gerar um calendário legível com roteiros e legendas para copiar e revisar manualmente:
+
+```sh
+echo '{"startDate":"2026-12-21","metrics":[]}' | node bot/growth.mjs --markdown > calendario.md
+```
+
+O calendário não inclui vídeos ou imagens produzidos, nem agenda publicações; o aviso de publicidade deve ser incluído de forma visível quando aplicável. Também aceita um caminho de arquivo JSON como argumento. `startDate` é a data local inicial AAAA-MM-DD. `metrics` é opcional: dados agregados de publicações reais, exportados ou anotados no painel oficial, em um mesmo período comparável. Cada registro contém `postId` (identificador da publicação, não de seguidor), `format` (reel, carrossel ou stories), `reach`, `saves`, `shares`, `profileVisits`, `linkClicks`. Alcance, salvamentos e compartilhamentos são obrigatórios. Visitas ao perfil e cliques são opcionais (nulos quando indisponíveis); não invente zeros. O módulo exige três posts e alcance somado de pelo menos 300 para cada um de dois formatos antes de sugerir um teste de conteúdo baseado em salvamentos e compartilhamentos. É uma heurística exploratória, não previsão nem garantia de alcance. O alcance somado não representa pessoas únicas na semana.
+
+A conexão oficial está preparada em um módulo separado (abaixo); falta autorização real e interface administrativa. Nenhum conteúdo é enviado; a leitura programada fica desabilitada por padrão. A execução CLI é local, sem instalar dependências. As flags de publicação continuam desligadas.
+
+## KR Growth — consulta manual do Instagram Insights
+
+O módulo local `growth-insights.mjs` consulta apenas a conta profissional @krachadinhospro com Instagram Login, por GET. Configure no ambiente local seguro `INSTAGRAM_USER_ID`, `INSTAGRAM_API_VERSION` (versão autorizada pelo aplicativo Meta) e `INSTAGRAM_INSIGHTS_ACCESS_TOKEN` (token separado, com instagram_business_basic e instagram_business_manage_insights, sem solicitar permissão de publicar). Nunca compartilhe o token em mensagens ou no GitHub.
+
+Na raiz: `node bot/growth-insights.mjs > metricas.json`, depois `node bot/growth.mjs metricas.json`. Não versione os dados exportados. O módulo coleta até 20 mídias listadas, sem seguir paginação; aceita Reels e carrosséis com 2–30 dias de idade, e exclui métricas indisponíveis ou incompletas. São valores acumulados, não comparações causais nem pessoas únicas somadas. Stories e cliques não são coletados nesta versão. A CLI permanece manual; o núcleo compartilhado pode ser consultado pelo Worker somente na validação opt-in descrita abaixo. A autorização real e a disponibilidade dos campos devem ser confirmadas com a conta profissional antes de uso regular. [Documentação oficial](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media/insights).
+
+## Banco exclusivo: modo rascunho
+
+A URL `https://askkhthpplwfzvmmsztj.supabase.co` seleciona automaticamente o armazenamento isolado. `dedicated-storage.sql` cria a tabela privada `kr_bot_drafts` e a função de ingestão `kr_bot_stage_shopee`; não execute no banco FinanceKR. A tabela tem RLS e o acesso é somente do servidor. Nenhuma oferta é transferida ao catálogo público nem ao Instagram, mesmo se flags forem ligadas. Ofertas expiradas ficam registradas e não podem ser tratadas como válidas; a revisão e importação manual ainda serão desenvolvidas. A rota /health/storage testa a tabela sem ler registros. O modo legado não é usado nesta instalação. Valide primeiro a conexão real e a API Shopee, mantendo todas as flags false.
+
+### Diagnóstico de conexão v3
+
+A configuração versionada fixa o endereço público do projeto exclusivo e o modo `dedicated`, impedindo que uma URL de outro projeto receba a credencial. O segredo `SUPABASE_SECRET_KEY` continua exclusivamente na Cloudflare, não no repositório. `GET /health/storage` durante a pausa inclui a revisão `storage-diagnostic-v3`, o modo de armazenamento e um estado: `connected`, `not_configured`, `configuration_invalid`, `request_timeout`, `request_failed`, `unauthorized`, `catalog_missing`, `catalog_incompatible`, `rate_limited` ou `unavailable`. Não retorna os valores de configuração ou mensagens internas. Nunca habilite o agendamento nem publicações apenas por visualizar a revisão; confirme primeiro `connected`.
+
+### Diagnóstico v4 — compatibilidade Cloudflare
+
+O Worker usa `redirect: manual` para não seguir redirecionamentos e invoca o fetch global no contexto correto. A revisão v4 retorna `unexpected_redirect` se o banco redirecionar a solicitação, sem transmitir a chave ao destino do redirecionamento. A data de compatibilidade fica inalterada. Aguarde `storageConnection: connected` antes de qualquer ativação.
+
+## Validação programada das integrações (sem publicação)
+
+Com o bot **pausado**, configure as credenciais reais nos segredos de execução da Cloudflare somente depois da autorização oficial. A variável `BOT_VALIDATE_INTEGRATIONS` permanece `false` no GitHub. Após configurar as credenciais, pode ser ligada temporariamente no painel para executar no próximo agendamento, mantendo `BOT_ENABLED=false` e todas as permissões de publicação desligadas. Não existe rota pública para disparar essa validação. O cron registra apenas resultados agregados no log: `storage`, `storageRpc` (lote vazio, sem gravar dados), `shopee` (consulta assinada e quantidade de ofertas elegíveis) e `instagram` (somente verifica ID/nome do perfil). A confirmação de perfil não prova permissão de publicar nem acessar Insights. Não grava ofertas, não publica, não altera validações automaticamente. Desabilite a variável após conferir os resultados. A tabela exclusiva foi testada em transação com rollback (inserção, duplicata de ID/link e recusa de vencido); nenhum registro de teste persistiu.
+
+## Painel offline do KR Growth
+
+Abra `bot/growth-panel.html` em um navegador local (baixe o arquivo HTML do GitHub). Não exige hospedar, cadastrar conta ou informar tokens. Esta interface é separada do painel administrativo do site e do Worker de produção; não publica nem consulta APIs. É possível gerar sete rascunhos por data, conferir roteiros, copiar legendas, marcar revisão e registrar métricas reais manualmente. O painel mantém dados apenas durante a sessão: exporte o JSON antes de fechar ou recarregar e importe-o para restaurar métricas e revisões. O calendário Markdown exporta os rascunhos, não o estado dos checklists (que fica no JSON). Não inclua dados pessoais ou chaves de API nos arquivos.
+
+O gerador usa o mesmo `growth-core.mjs` da CLI. Após editar o núcleo ou `growth-panel.template.html`, execute `node bot/build-growth-panel.mjs` para regenerar o HTML autônomo. O comando `node bot/build-growth-panel.mjs --check` valida que a versão gerada não divergiu.
+
+## Radar e Instagram Insights v2
+
+A seleção favorece economia informada pela API em vez de comissão. O radar não tenta inferir descontos históricos, popularidade ou estoque, não consulta lojas por scraping e mantém o limite de cinco rascunhos por execução. A consulta Shopee real continua condicionada à autorização da conta.
+
+Para a conta profissional @krachadinhospro, após autorização no Meta for Developers, configure no Worker o segredo de execução **INSTAGRAM_INSIGHTS_ACCESS_TOKEN** (não o token de publicação), o ID e a versão da API que o app suporta. Com o bot pausado e ambas as publicações desabilitadas, habilite temporariamente BOT_VALIDATE_INTEGRATIONS e BOT_VALIDATE_INSTAGRAM_INSIGHTS. A validação lê o perfil, até cinco mídias e métricas disponíveis, sem gravar dados, publicar, seguir redirects/paginação ou alterar flags. O log contém apenas instagramInsights (not_configured, validation_failed, no_eligible_data ou insights_verified) e, quando disponível, insightsSample (número de mídias com as três métricas). Uma lista vazia não comprova permissão de Insights; erro não prova ausência de permissão. Desligue ambas as flags após o próximo cron. Para alimentar o painel local, use o comando manual de exportação descrito acima. Nenhuma credencial ou permissão real foi testada pelos testes Node.
+
+
+### Diagnóstico Instagram v3
+A configuração atual usa graph.facebook.com como candidato para o token de usuário do sistema obtido pelo login unificado. O host é restrito aos dois domínios oficiais; não há fallback automático nem redirecionamento. O módulo Insights separado passou a aceitar o host configurado (ver seção seguinte). A revisão instagram-diagnostic-v3 registra somente motivo fixo, HTTP status e códigos numéricos da Meta quando disponíveis; nunca registra mensagem bruta, token, URL, perfil ou corpo de erro. Após implantar, confira /health; habilite temporariamente apenas BOT_VALIDATE_INTEGRATIONS e consulte o próximo cron (minutos 7 e 37). Desabilite essa flag após ler o resultado. Um perfil confirmado não comprova autorização para publicar. O código da Meta precisa ser interpretado no contexto da permissão, da conta e do token. Nenhuma credencial real foi usada pelos testes locais.
+
+### Insights — login unificado v1
+O módulo de leitura agora usa INSTAGRAM_INSIGHTS_API_HOST (se definido), senão INSTAGRAM_API_HOST, senão o host clássico graph.instagram.com. Para a instalação atual com login unificado, INSTAGRAM_API_HOST=graph.facebook.com. Apenas os dois hosts oficiais são aceitos. Use o segredo separado INSTAGRAM_INSIGHTS_ACCESS_TOKEN autorizado com instagram_manage_insights; o token de publicação anterior não é substituído nem usado para métricas. No modo clássico, use a permissão instagram_business_manage_insights apropriada. Tokens não entram no Wrangler, no GitHub ou nos logs. A revisão de Insights aparece em /health como unified-login-v1. O diagnóstico do cron mostra apenas etapa, motivo fixo, HTTP status e códigos numéricos quando disponíveis; no_eligible_data indica que a amostra não contém mídia com métricas completas, e não confirma a permissão de Insights. A configuração de logs já habilitada pelo responsável fica versionada, com rastreamentos desligados. As flags de validação e publicação continuam falsas por padrão. Após comprovar a implantação, ligue temporariamente BOT_VALIDATE_INTEGRATIONS e BOT_VALIDATE_INSTAGRAM_INSIGHTS, mantendo BOT_ENABLED=false; após o cron, desligue ambas. Não há ação de escrita ou publicação.
