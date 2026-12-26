@@ -19,3 +19,10 @@ test('métricas calculadas somente com janela comparável e fonte confirmada',()
 test('dados ausentes e denominador zero não geram percentual falso',()=>{const r=summarizeMetrics([{...m,reach:0,clicks:0,orders:null}],[]);assert.equal(r.posts[0].linkRatePct,null);assert.equal(r.posts[0].orderRatePct,null)})
 test('comissão paga separada de aprovada, sem duplicar registros',()=>{const c={id:'x',platform:'shopee',status:'paga',amountCents:500,source:'painel Shopee'};const k={...c,id:'y',status:'aprovada',amountCents:300};assert.deepEqual(summarizeMetrics([],[c,k]).commissionsCents,{pendente:0,aprovada:300,paga:500,cancelada:0});assert.throws(()=>summarizeMetrics([],[c,c]));assert.throws(()=>summarizeMetrics([],[{...c,status:'__proto__'}]))})
 test('studio só produz rascunhos; entrada vazia gera plano sem oferta',()=>{const report=runStudio({offers:[],metrics:[]},now);assert.equal(report.published,false);assert.equal(report.drafts.length,0);assert.equal(report.week.length,7);assert.equal(runStudio({offers:[base]},now).drafts.length,2)})
+test('checklist tolera registro malformado e vence no primeiro prazo aplicável',()=>{
+  const yes={priceAndVariant:true,linkAndChannel:true,creativeRights:true,commercialDisclosure:true,finalContent:true,operatorApproval:true}
+  assert.equal(reviewDraft(f({channels:42}),'instagram',yes,now).state,'blocked')
+  assert.equal(checkOffer(base,Date.parse(base.verifiedAt)+86400000).eligible,false)
+  const expires='2026-12-26T22:00:00Z'
+  assert.equal(reviewDraft(f({linkExpiresAt:expires}),'instagram',yes,now).expiresAt,'2026-12-26T22:00:00.000Z')
+})

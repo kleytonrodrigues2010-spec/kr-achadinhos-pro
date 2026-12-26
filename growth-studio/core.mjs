@@ -29,7 +29,7 @@ export function checkOffer(p, now=Date.now()) {
   if (!count(p.priceCents)||p.priceCents===0) reasons.push('Preço em centavos inválido ou desconhecido.')
   if (p.previousPriceCents!=null&&(!count(p.previousPriceCents)||p.previousPriceCents<=p.priceCents||p.discountVerified!==true)) reasons.push('Preço anterior/condição de desconto não conferidos.')
   const checked=stamp(p.verifiedAt)
-  if (!Number.isFinite(checked)||checked>now||now-checked>DAY) reasons.push('Conferência do preço e da disponibilidade ausente ou com mais de 24h.')
+  if (!Number.isFinite(checked)||checked>now||now-checked>=DAY) reasons.push('Conferência do preço e da disponibilidade ausente ou com mais de 24h.')
   if (!str(p.evidence,500)) reasons.push('Falta referência da conferência manual (painel, captura ou anúncio).')
   if (p.affiliateConfirmed!==true||p.eligible!==true||p.available!==true) reasons.push('Link oficial, elegibilidade ou disponibilidade não confirmados.')
   if (p.contentRights!==true||p.factsVerified!==true||!str(p.feature,180)||!str(p.useCase,180)||!str(p.caution,180)) reasons.push('Faltam direitos de uso ou características e situação de uso conferidas.')
@@ -110,8 +110,10 @@ export function makeWeek(offers, now=Date.now()) {
 export function reviewDraft(p, channel, checklist, now=Date.now()) {
   const r=checkOffer(p,now), required=['priceAndVariant','linkAndChannel','creativeRights','commercialDisclosure','finalContent','operatorApproval']
   const missing=required.filter(k=>checklist?.[k]!==true)
-  if(!r.eligible||!p?.channels?.includes(channel)||missing.length) return {state:'blocked',reasons:[...r.reasons,...missing.map(k=>'Revisão pendente: '+k),...(!p?.channels?.includes(channel)?['Canal não aprovado.']:[])]}
-  return {state:'ready-for-manual-publication',expiresAt:new Date(stamp(p.verifiedAt)+DAY).toISOString(),draft:makeCreative(p,channel,now),published:false}
+  const channelAllowed=Array.isArray(p?.channels)&&p.channels.includes(channel)
+  if(!r.eligible||!channelAllowed||missing.length) return {state:'blocked',reasons:[...r.reasons,...missing.map(k=>'Revisão pendente: '+k),...(!channelAllowed?['Canal não aprovado.']:[])]}
+  const expires=Math.min(stamp(p.verifiedAt)+DAY,p.linkExpiresAt==null?Infinity:stamp(p.linkExpiresAt),p.platform==='tiktok-shop'?stamp(p.linkCreatedAt)+100*DAY:Infinity)
+  return {state:'ready-for-manual-publication',expiresAt:new Date(expires).toISOString(),draft:makeCreative(p,channel,now),published:false}
 }
 const FORMATS=['reel','stories','carrossel','video-compravel','lista','site']
 const rates=(n,d)=>Number.isSafeInteger(n)&&Number.isSafeInteger(d)&&d>0?+(n/d*100).toFixed(2):null

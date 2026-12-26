@@ -6,7 +6,7 @@ Módulo complementar independente para Shopee, Mercado Livre e TikTok Shop. Não
 
 - Baixe `studio.html` e abra o arquivo em um navegador moderno. O painel funciona localmente e não envia seus dados. Use a aba de entrada para cadastrar ofertas conferidas ou editar/importar um JSON; exporte a análise e os rascunhos antes de fechar (sem persistência automática).
 - Alternativa para quem usa Node 22+: `node growth-studio/cli.mjs growth-studio/exemplo.json`. Substitua o JSON vazio por dados reais verificados; redirecione a saída para um arquivo local se desejar.
-- Reconstruir o painel: `node growth-studio/build.mjs`. Testes: `node --test growth-studio/core.test.mjs`.
+- Reconstruir o painel: `node growth-studio/build.mjs`. Testes: `node --test growth-studio/core.test.mjs growth-studio/ui.test.mjs growth-studio/browser.test.mjs`. O último é opcional e só executa se o Playwright e seu Chromium já estiverem instalados.
 
 ## Seis agentes (um pipeline, nenhum serviço pago)
 
@@ -16,6 +16,14 @@ Módulo complementar independente para Shopee, Mercado Livre e TikTok Shop. Não
 4. **Calendário**: sete dias alternando os três programas; se não houver oferta apta, propõe conteúdo educacional sem preço ou link. Revalidar todas as ofertas no dia de publicar.
 5. **Review Gate**: seis confirmações explícitas antes de considerar o material pronto para publicação **manual**. Mesmo após aprovação, o painel nunca publica. O resultado da aprovação expira com a conferência da oferta.
 6. **Analytics/Finance**: métricas próprias, comparação por formato/canal/gancho; CTR e taxa de pedidos somente com janela comparável e pedidos atribuídos confirmados. Valores ausentes não viram zero; duplicatas são recusadas. Separa comissões pendentes, aprovadas, pagas e canceladas; apenas a paga é dinheiro informado como recebido. Limiares de 100 de alcance e 30 cliques são heurísticas iniciais, não metas oficiais.
+
+## Painel — etapa 2 (26/12/2026)
+
+- Formulários manuais para leitura de métricas por conteúdo e atualização do estado de comissão. O mesmo identificador por canal/plataforma atualiza o registro; não gera dupla contagem. Diagnóstico por conteúdo e cartões de valores separados, sem exigir JSON.
+- Oferta, revisão, cópia e exportação revalidam validade no momento da ação; o checklist vence no primeiro limite entre conferência de 24h e vencimento conhecido do link.
+- Laboratório de referências com atalhos para as fontes oficiais, acessadas apenas quando clicadas pelo operador.
+- Testes: 15 de núcleo e 8 de interação do JavaScript efetivamente embutido no HTML, via adaptador DOM mínimo (não é navegador real); total 23 aprovados. Teste real Chromium preparado para larguras de 1280, 390 e 320px, porém não executado neste ambiente porque falta o binário do navegador. Renderização visual e integração com a Bridge/site ainda pendentes.
+- Não há persistência automática. Exporte a entrada JSON antes de fechar e importe-a na próxima sessão. Nenhuma fonte externa é consultada pelo painel sem ação do operador.
 
 ## Dados de entrada (JSON)
 
