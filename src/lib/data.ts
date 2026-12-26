@@ -1,4 +1,5 @@
 import { seedProducts } from '@/data/seed-products'
+import { catalogUsesReserve, classifyCatalogRow, type CatalogIssue } from '@/lib/catalog-compat'
 import { normalizeGroup } from '@/lib/compare'
 import { normalize } from '@/lib/format'
 import { defaultExpiry } from '@/lib/link-validity'
@@ -10,7 +11,6 @@ import {
 } from '@/lib/product-input'
 import { PRODUCT_IMAGES_BUCKET, requireSupabase, supabase } from '@/lib/supabase'
 import type {
-  CategoryId,
   Commission,
   CommissionStatus,
   PlatformId,
@@ -33,7 +33,7 @@ interface ProductRow {
   name: string
   category: string
   platform: string
-  price_cents: number
+  price_cents: number | null
   description: string
   highlights: string[] | null
   tags: string[] | null
@@ -49,16 +49,21 @@ interface ProductRow {
   updated_at: string
 }
 
-function rowToProduct(r: ProductRow): AdminProduct {
+export interface CatalogExcluded { id: string; name: string; platform: string; category: string; issues: CatalogIssue[] }
+export interface AdminCatalogReview { products: AdminProduct[]; excluded: CatalogExcluded[] }
+
+function rowToProduct(r: ProductRow): AdminProduct | null {
+  const compat = classifyCatalogRow(r)
+  if (!compat.compatible) return null
   return {
     id: r.id,
     name: r.name,
-    category: r.category as CategoryId,
-    platform: r.platform as PlatformId,
-    priceCents: r.price_cents,
+    category: compat.category,
+    platform: compat.platform,
+    priceCents: compat.priceCents,
     description: r.description ?? '',
-    highlights: r.highlights ?? [],
-    tags: r.tags ?? [],
+    highlights: Array.isArray(r.highlights) ? r.highlights.filter((v) => typeof v === 'string') : [],
+    tags: Array.isArray(r.tags) ? r.tags.filter((v) => typeof v === 'string') : [],
     imageUrl: r.image_url,
     affiliateUrl: r.affiliate_url,
     affiliateLinkCreatedAt: r.affiliate_link_created_at,
@@ -94,8 +99,10 @@ export function mergeCatalog(remote: Product[], local: Product[] = seedProducts)
 }
 
 
+const useReserve = () => catalogUsesReserve(import.meta.env.VITE_KR_CATALOG_MODE)
+
 async function realPublished(): Promise<Product[]> {
-  if (!supabase) return seedProducts
+  if (!supabase) return useReserve() ? seedProducts : []
   const { data, error } = await supabase
     .from('products')
     .select('*')
@@ -104,9 +111,10 @@ async function realPublished(): Promise<Product[]> {
   if (error) {
     // mantém a vitrine no ar com a reserva se o Supabase estiver indisponível
     console.error('Falha ao carregar produtos do Supabase', error)
-    return seedProducts
+    return useReserve() ? seedProducts : []
   }
-  return mergeCatalog((data as ProductRow[]).map((r) => toPublic(rowToProduct(r))))
+  const remote = (data as ProductRow[]).map(rowToProduct).filter((p): p is AdminProduct => p !== null).map(toPublic)
+  return useReserve() ? mergeCatalog(remote) : remote
 }
 
 /** Catálogo público: só produtos reais publicados (Marco 8 — sem demonstrativos). */
@@ -120,7 +128,7 @@ export async function getCatalogProduct({
 }: {
   data: { id: string }
 }): Promise<Product | null> {
-  if (!supabase) return seedProducts.find((p) => p.id === data.id) ?? null
+  if (!supabase) return useReserve() ? seedProducts.find((p) => p.id === data.id) ?? null : null
   const { data: row, error } = await supabase
     .from('products')
     .select('*')
@@ -129,9 +137,10 @@ export async function getCatalogProduct({
     .maybeSingle()
   if (error) {
     console.error('Falha ao carregar produto do Supabase', error)
-    return seedProducts.find((p) => p.id === data.id) ?? null
+    return useReserve() ? seedProducts.find((p) => p.id === data.id) ?? null : null
   }
-  return row ? toPublic(rowToProduct(row as ProductRow)) : null
+  const product = row ? rowToProduct(row as ProductRow) : null
+  return product ? toPublic(product) : null
 }
 
 /* ---------------- Sessão / admin (Supabase Auth) ---------------- */
@@ -187,14 +196,29 @@ export async function updatePassword(password: string) {
 
 /* ---------------- Produtos (admin) ---------------- */
 
-export async function listAdminProducts(): Promise<AdminProduct[]> {
+export async function listAdminCatalogReview(): Promise<AdminCatalogReview> {
   await requireAdmin()
   const { data, error } = await requireSupabase()
     .from('products')
     .select('*')
     .order('updated_at', { ascending: false })
   if (error) throw new Error(error.message)
-  return (data as ProductRow[]).map(rowToProduct)
+  const products: AdminProduct[] = []
+  const excluded: CatalogExcluded[] = []
+  for (const row of data as ProductRow[]) {
+    const compat = classifyCatalogRow(row)
+    if (!compat.compatible) {
+      excluded.push({ id: row.id, name: row.name, platform: row.platform, category: row.category, issues: compat.issues })
+      continue
+    }
+    const mapped = rowToProduct(row)
+    if (mapped) products.push(mapped)
+  }
+  return { products, excluded }
+}
+
+export async function listAdminProducts(): Promise<AdminProduct[]> {
+  return (await listAdminCatalogReview()).products
 }
 
 export async function getAdminProduct({

@@ -14,18 +14,18 @@ import { platforms } from '@/data/fixtures'
 import { summarizeByPlatform } from '@/lib/commissions'
 import { formatBRL } from '@/lib/format'
 import { EXPIRY_WARNING_DAYS, linkValidity, TIKTOK_LINK_VALIDITY_DAYS } from '@/lib/link-validity'
-import { listAdminProducts, listCommissions } from '@/lib/data'
+import { listAdminCatalogReview, listCommissions } from '@/lib/data'
 
 export const Route = createFileRoute('/admin/')({
   loader: async () => {
-    const [products, commissions] = await Promise.all([listAdminProducts(), listCommissions()])
-    return { products, commissions }
+    const [catalog, commissions] = await Promise.all([listAdminCatalogReview(), listCommissions()])
+    return { ...catalog, commissions }
   },
   component: AdminHome,
 })
 
 function AdminHome() {
-  const { products, commissions } = Route.useLoaderData()
+  const { products, excluded, commissions } = Route.useLoaderData()
   const totals = summarizeByPlatform(commissions, platforms.map((p) => p.id))
   const alerts = products
     .map((p) => ({ p, v: linkValidity(p) }))
@@ -56,6 +56,26 @@ function AdminHome() {
       </section>
 
       <GrowthHandoff products={products} />
+
+      <section className="rounded-2xl border bg-card p-5" aria-labelledby="catalog-review">
+        <h2 id="catalog-review" className="text-lg font-bold">Qualidade do catálogo conectado</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {products.filter((p) => p.published).length} publicados compatíveis · {products.filter((p) => !p.published).length} rascunhos compatíveis · {excluded.length} registros para revisão técnica.
+          São estados do banco, não confirmação de preço, estoque ou comissão atual.
+        </p>
+        {excluded.length > 0 && (
+          <details className="mt-3">
+            <summary className="cursor-pointer font-semibold">Ver registros preservados fora da vitrine compatível</summary>
+            <ul className="mt-2 space-y-2 text-sm">
+              {excluded.map((item) => <li key={item.id} className="rounded-lg border p-2 break-words">
+                <strong>{item.name}</strong> · {item.platform} · {item.category}
+                <span className="block text-muted-foreground">{item.issues.join('; ')}</span>
+              </li>)}
+            </ul>
+            <p className="mt-2 text-xs text-muted-foreground">Nenhum registro foi apagado. Corrija a origem mediante revisão técnica; o Studio não cria campanhas para esses registros.</p>
+          </details>
+        )}
+      </section>
 
       {alerts.length > 0 && (
         <section aria-labelledby="alertas" className="rounded-2xl border border-gold/50 bg-gold/10 p-5">

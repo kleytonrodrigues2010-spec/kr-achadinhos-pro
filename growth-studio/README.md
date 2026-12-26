@@ -69,3 +69,7 @@ Módulo complementar independente para Shopee, Mercado Livre e TikTok Shop. Não
 ## Integração futura, mediante aprovação
 
 O módulo importa exportações versionadas da Bridge PRO e do painel do site; não importa automaticamente o banco. Não pressupõe acesso a APIs Shopee, Mercado Livre, TikTok ou Meta. Não modificar links, não usar cookies de atribuição, scraping, follow/unfollow, mensagens em massa, curtidas artificiais, compras próprias, reviews falsos, ou publicação automática. O Worker existente mantém suas próprias flags desligadas. Nenhum deploy, alteração de banco, merge nem postagem real acompanha este módulo. Não há promessa de vendas ou monetização de visualizações.
+
+
+## Etapa 5 — primeira campanha e prontidão
+O kit revisado também pode ser baixado em TXT legível ou ter somente a legenda copiada. As três ações revalidam a oferta e o checklist. O TXT separa claramente legenda, URL autorizada, roteiro, Stories, carrossel, arte e instruções internas; não é uma publicação. Consulte `docs/bridge/ATIVACAO-REAL.md` e o preflight somente leitura para as etapas de aprovação, backup e testes antes de habilitar o catálogo e a Bridge real. A compatibilidade de aliases do catálogo não modifica registros. Modo remoto autoritativo permanece opt-in.

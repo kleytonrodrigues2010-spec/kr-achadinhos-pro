@@ -29,9 +29,9 @@ function boot(){
   map.review.children=[...template.match(/<fieldset id="review">([\s\S]*?)<\/fieldset>/)[1].matchAll(/value="([^"]+)"/g)].map(m=>Object.assign(new Element('input'),{value:m[1]}))
   const document={getElementById:id=>{if(!map[id])throw new Error('Missing element '+id);return map[id]},createElement:tag=>{const n=new Element(tag);if(tag==='a')n.click=()=>{};return n}}
   class FD{constructor(form){this.fields=form.fields||{}}get(k){return this.fields[k]??null}getAll(k){return this.fields[k]??[]}has(k){return Object.hasOwn(this.fields,k)}}
-  class LocalURL extends URL{static createObjectURL(blob){downloads.push(JSON.parse(blob.parts[0]));return 'blob:local'}static revokeObjectURL(){}}
+  class LocalURL extends URL{static createObjectURL(blob){downloads.push(blob.type?.startsWith('text/plain')?blob.parts[0]:JSON.parse(blob.parts[0]));return 'blob:local'}static revokeObjectURL(){}}
   const code=built.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^export /gm,'')
-  vm.runInNewContext(code,{document,Date:Clock,Intl,URL:LocalURL,Blob:class{constructor(parts){this.parts=parts}},crypto:{randomUUID:()=> 'test-offer'},FormData:FD,navigator:{clipboard:{writeText:async t=>{clipboard=t}}},confirm:()=>true,setTimeout:()=>{} })
+  vm.runInNewContext(code,{document,Date:Clock,Intl,URL:LocalURL,Blob:class{constructor(parts,opts){this.parts=parts;this.type=opts?.type}},crypto:{randomUUID:()=> 'test-offer'},FormData:FD,navigator:{clipboard:{writeText:async t=>{clipboard=t}}},confirm:()=>true,setTimeout:()=>{} })
   function submit(id,fields){map[id].fields=fields;map[id].fire('submit')}
   function importInput(input){map.input.value=JSON.stringify(input);map.import.click()}
   return {map,submit,importInput,advance:ms=>{now+=ms},clipboard:()=>clipboard,downloads}
@@ -111,4 +111,13 @@ test('kit exige revisão válida, expira e é exportado sem publicar',()=>{
  map.review.children[0].checked=false;map.review.fire('change');assert.equal(map.kitDownload.disabled,true)
  map.review.children[0].checked=true;map.reviewBtn.click();b.advance(24*3600000);map.kitDownload.click()
  assert.equal(b.downloads.length,1);assert.match(map.reviewResult.textContent,/Bloqueado/)
+})
+test('texto e legenda só são exportados depois de revisar e expiram',async()=>{
+ const b=boot(),{map}=b;b.submit('offerForm',fields)
+ assert.equal(map.kitText.disabled,true);assert.equal(map.kitCaption.disabled,true)
+ for(const c of map.review.children)c.checked=true
+ map.reviewBtn.click();map.kitText.click();await map.kitCaption.click()
+ assert.match(b.downloads[0],/LEGENDA \(COPIAR SOMENTE ESTA SEÇÃO\)/)
+ assert.match(b.clipboard(),/Publicidade/);assert.doesNotMatch(b.clipboard(),/INSTRUÇÕES/)
+ b.advance(24*3600000);map.kitText.click();assert.equal(b.downloads.length,1);assert.equal(map.kitCaption.disabled,true)
 })

@@ -39,8 +39,10 @@ jobs:
           PGDATABASE: bridge_test
         run: |
           psql -v ON_ERROR_STOP=1 -f bridge-tests/db-fixture.sql
+          psql -v ON_ERROR_STOP=1 -f docs/bridge/preflight.sql
           psql -v ON_ERROR_STOP=1 -f docs/bridge/install.sql
           psql -v ON_ERROR_STOP=1 -f bridge-tests/db-test.sql
+          psql -v ON_ERROR_STOP=1 -f docs/bridge/preflight.sql
       - uses: pnpm/action-setup@v4
       - name: Build e testes do site sem credenciais
         env:

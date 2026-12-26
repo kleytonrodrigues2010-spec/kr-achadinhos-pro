@@ -42,6 +42,13 @@ test('painel HTML em Chromium: desktop, mobile, cadastro e revisão', {skip:unav
     const kit=JSON.parse(readFileSync(await download.path(),'utf8'))
     assert.equal(kit.published,false)
     assert.equal(kit.originalAffiliateUrl,filled.affiliateUrl)
+    const textDownload=page.waitForEvent('download')
+    await page.locator('#kitText').click()
+    const txt=await textDownload
+    assert.equal(txt.suggestedFilename(),'KR-campanha-revisada.txt')
+    const plain=readFileSync(await txt.path(),'utf8')
+    assert.match(plain,/LEGENDA/)
+    assert.ok(plain.includes(filled.affiliateUrl))
     const out=process.env.KR_SCREENSHOT_DIR
     if(out)mkdirSync(out,{recursive:true})
     for(const width of [1280,390,320]){
