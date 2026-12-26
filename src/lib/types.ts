@@ -4,7 +4,7 @@
  * e a futura integração com o FinanceKR PRO.
  */
 
-export type PlatformId = 'shopee' | 'mercado-livre' | 'tiktok-shop'
+export type PlatformId = 'shopee' | 'mercado-livre' | 'tiktok-shop' | 'amazon'
 
 export type CategoryId =
   | 'tecnologia'
@@ -65,7 +65,7 @@ export interface Category {
 export interface Platform {
   id: PlatformId
   label: string
-  /** Preposição + artigo usada nos textos: "na Shopee", "no Mercado Livre", "no TikTok Shop". */
+  /** Preposição + artigo usada nos textos: "na Shopee", "no Mercado Livre", "no TikTok Shop", "na Amazon". */
   prep: 'na' | 'no'
 }
 

@@ -12,7 +12,7 @@ export function SiteFooter() {
           <p className="text-muted-foreground">
             <strong className="text-foreground">Transparência:</strong> o KR
             Achadinhos PRO participa dos programas de afiliados da Shopee, do
-            Mercado Livre e do TikTok Shop. Ao comprar por nossos links, recebemos
+            Mercado Livre e do TikTok Shop. O catálogo também pode incluir links da Amazon. Ao comprar por links elegíveis, podemos receber
             uma comissão da loja, sem custo adicional para você. A compra e o
             pagamento acontecem sempre na plataforma oficial; preços e
             disponibilidade são definidos pelas lojas e podem mudar a qualquer
@@ -67,7 +67,7 @@ export function SiteFooter() {
           </div>
         </div>
         <p className="mt-10 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} KR Achadinhos PRO. Shopee, Mercado Livre e TikTok Shop são
+          © {new Date().getFullYear()} KR Achadinhos PRO. Shopee, Mercado Livre, TikTok Shop e Amazon são
           marcas de seus respectivos proprietários; este site não é afiliado
           oficialmente a essas empresas além dos programas de afiliados.
         </p>

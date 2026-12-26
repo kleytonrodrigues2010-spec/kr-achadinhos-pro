@@ -1,5 +1,6 @@
 import { seedProducts } from '@/data/seed-products'
-import { catalogUsesReserve, classifyCatalogRow, type CatalogIssue } from '@/lib/catalog-compat'
+import { catalogPlatform, catalogUsesReserve, classifyCatalogRow, type CatalogIssue } from '@/lib/catalog-compat'
+import { mapCommissionRow, type CommissionRow } from '@/lib/commissions'
 import { normalizeGroup } from '@/lib/compare'
 import { normalize } from '@/lib/format'
 import { defaultExpiry } from '@/lib/link-validity'
@@ -13,7 +14,6 @@ import { PRODUCT_IMAGES_BUCKET, requireSupabase, supabase } from '@/lib/supabase
 import type {
   Commission,
   CommissionStatus,
-  PlatformId,
   Product,
 } from '@/lib/types'
 
@@ -151,14 +151,15 @@ export async function getAdminSession(): Promise<AdminSession | null> {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) return null
-  let isAdmin = user.app_metadata?.role === 'admin'
-  if (!isAdmin && user.email) {
-    const { data } = await supabase
+  // A decisão do painel segue a allowlist protegida por RLS, não metadados locais.
+  let isAdmin = false
+  if (user.email) {
+    const { data, error } = await supabase
       .from('admin_users')
       .select('email')
       .eq('email', user.email.toLowerCase())
       .maybeSingle()
-    isAdmin = !!data
+    isAdmin = !error && !!data
   }
   return {
     email: user.email ?? null,
@@ -344,16 +345,6 @@ export async function uploadProductImage(file: File): Promise<string> {
 
 /* ---------------- Comissões (admin) ---------------- */
 
-interface CommissionRow {
-  id: number
-  date: string
-  platform: string
-  product_id: string | null
-  amount_cents: number
-  status: string
-  notes: string
-}
-
 export async function listCommissions(): Promise<Commission[]> {
   await requireAdmin()
   const { data, error } = await requireSupabase()
@@ -362,20 +353,18 @@ export async function listCommissions(): Promise<Commission[]> {
     .order('date', { ascending: false })
     .order('id', { ascending: false })
   if (error) throw new Error(error.message)
-  return (data as CommissionRow[]).map((r) => ({
-    id: r.id,
-    date: r.date,
-    platform: r.platform as PlatformId,
-    productId: r.product_id,
-    amountCents: r.amount_cents,
-    status: r.status as CommissionStatus,
-    notes: r.notes ?? '',
-  }))
+  return (data as CommissionRow[]).map(mapCommissionRow)
 }
 
 export async function addCommission({ data }: { data: CommissionInput }) {
   await requireAdmin()
   const input = commissionInputSchema.parse(data)
+  if (input.productId) {
+    const { data: product, error } = await requireSupabase().from('products').select('platform').eq('id', input.productId).maybeSingle()
+    if (error || !product || catalogPlatform(product.platform as string) !== input.platform) {
+      throw new Error('Selecione um produto da mesma plataforma da comissão.')
+    }
+  }
   const { data: row, error } = await requireSupabase()
     .from('commissions')
     .insert({
@@ -398,17 +387,20 @@ export async function updateCommissionStatus({
   data: { id: number; status: CommissionStatus }
 }) {
   await requireAdmin()
-  const { error } = await requireSupabase()
+  const { data: row, error } = await requireSupabase()
     .from('commissions')
     .update({ status: data.status })
     .eq('id', data.id)
+    .select('id').maybeSingle()
   if (error) throw new Error(error.message)
+  if (!row) throw new Error('Comissão não encontrada ou acesso negado.')
   return { ok: true }
 }
 
 export async function deleteCommission({ data }: { data: { id: number } }) {
   await requireAdmin()
-  const { error } = await requireSupabase().from('commissions').delete().eq('id', data.id)
+  const { data: row, error } = await requireSupabase().from('commissions').delete().eq('id', data.id).select('id').maybeSingle()
   if (error) throw new Error(error.message)
+  if (!row) throw new Error('Comissão não encontrada ou acesso negado.')
   return { ok: true }
 }

@@ -43,7 +43,7 @@ export function GrowthHandoff({ products }: { products: AdminProduct[] }) {
         <Rocket className="size-5 text-highlight" aria-hidden /> KR Growth Studio
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Envie produtos do seu cadastro para revisão local de conteúdo. Não altera o catálogo ou publica.
+        Envie produtos de Shopee, Mercado Livre e TikTok Shop para revisão local de conteúdo. Amazon permanece fora deste piloto. Não altera o catálogo ou publica.
         Preço, elegibilidade, direitos e canais devem ser reconferidos no Studio.
       </p>
       <div className="my-3 flex flex-wrap items-center gap-2">

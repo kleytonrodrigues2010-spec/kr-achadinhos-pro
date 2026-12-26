@@ -9,10 +9,11 @@ describe('compatibilidade do catálogo real sem escrita',()=>{
     expect(common.platform).toBe('mercadolivre')
     expect(common.affiliate_url).toBe('https://meli.la/TESTE-NAO-PUBLICAR?x=a%2Fb')
   })
-  it('mantém Amazon fora das três plataformas e não deduz categoria desconhecida',()=>{
-    expect(catalogPlatform('amazon')).toBeNull()
-    expect(catalogCategory('esportes')).toBeNull()
-    expect(classifyCatalogRow({...common,platform:'amazon',category:'esportes'})).toEqual({compatible:false,issues:['plataforma fora do escopo atual','categoria não mapeada']})
+  it('inclui a Amazon e normaliza a classificação legada auditada, sem deduzir desconhecidas',()=>{
+    expect(catalogPlatform('amazon')).toBe('amazon')
+    expect(catalogCategory('esportes')).toBe('academia')
+    expect(catalogCategory('desconhecida')).toBeNull()
+    expect(classifyCatalogRow({...common,platform:'amazon',category:'esportes',affiliate_url:'https://amazon.com.br/dp/TESTE'})).toEqual({compatible:true,platform:'amazon',category:'academia',priceCents:1990})
   })
   it('não cria preço nem promove link de domínio errado ou espaços',()=>{
     expect(classifyCatalogRow({...common,price_cents:null})).toEqual({compatible:false,issues:['preço ausente ou inválido']})

@@ -37,7 +37,7 @@ function AdminHome() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold">Painel</h1>
-          <p className="text-muted-foreground">Produtos, links de afiliado e comissões das três plataformas.</p>
+          <p className="text-muted-foreground">Produtos, links de afiliado e comissões de Shopee, Mercado Livre, TikTok Shop e Amazon.</p>
         </div>
         <Button asChild>
           <Link to="/admin/produtos/novo" search={{}}><Plus /> Cadastrar produto</Link>
@@ -112,7 +112,7 @@ function AdminHome() {
 
       <section aria-labelledby="por-plataforma">
         <h2 id="por-plataforma" className="mb-4 text-xl font-bold">Resumo por plataforma</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {platforms.map((pl) => {
             const list = products.filter((p) => p.platform === pl.id)
             const active = list.filter((p) => ['valido', 'sem-validade', 'vencendo'].includes(linkValidity(p).status)).length
@@ -163,7 +163,7 @@ function Instructions() {
               <li>Gere o link de afiliado no painel oficial de afiliados da plataforma (veja abaixo) e copie-o.</li>
               <li>Em <Link to="/admin/produtos/novo" search={{}} className="text-highlight hover:underline">Cadastrar produto</Link>, escolha a plataforma, preencha os dados e cole o link.</li>
               <li>Informe a <strong>data em que o link foi gerado</strong>. Para o TikTok Shop o vencimento é calculado automaticamente ({TIKTOK_LINK_VALIDITY_DAYS} dias).</li>
-              <li>Envie uma foto própria ou cole a URL da imagem oficial do produto (CDNs da Shopee, Mercado Livre ou TikTok Shop), desde que você tenha autorização para usá-la.</li>
+              <li>Envie uma foto própria ou cole a URL da imagem oficial do produto (CDNs das plataformas cadastradas), desde que você tenha autorização para usá-la.</li>
               <li>Para o comparador de preços, use o mesmo <strong>código de comparação</strong> no mesmo produto cadastrado em plataformas diferentes.</li>
               <li>Marque “Destaque” ou “Oferta do dia” se quiser exibi-lo na página inicial, e salve.</li>
             </ol>
@@ -193,6 +193,13 @@ function Instructions() {
               Após o vencimento, o botão “Comprar no TikTok Shop” fica desativado automaticamente.
             </p>
             <p>Domínios aceitos: <code>tiktok.com</code> (incluindo <code>vt.tiktok.com</code> e <code>shop.tiktok.com</code>) e <code>tiktokshop.com</code>. Imagens: <code>*.ibyteimg.com</code>, <code>*.tiktokcdn.com</code>.</p>
+          </AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="amazon">
+          <AccordionTrigger>Links da Amazon (cadastro manual)</AccordionTrigger>
+          <AccordionContent className="space-y-2 text-muted-foreground">
+            <p>Use apenas links fornecidos pelo seu painel oficial de afiliados, se a conta estiver habilitada. Confirme as regras de divulgação antes de publicar.</p>
+            <p>Domínios aceitos: <code>amazon.com.br</code> e <code>amzn.to</code>. Imagens: CDNs oficiais ou arquivo autorizado enviado pelo painel.</p>
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="comissoes">

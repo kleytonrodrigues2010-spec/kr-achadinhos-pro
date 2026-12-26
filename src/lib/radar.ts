@@ -78,6 +78,8 @@ export function storeSearchUrl(platform: PlatformId, term: string): string {
     }
     case 'tiktok-shop':
       return `https://www.tiktok.com/search?q=${encodeURIComponent(q)}`
+    case 'amazon':
+      return `https://www.amazon.com.br/s?k=${encodeURIComponent(q)}`
   }
 }
 

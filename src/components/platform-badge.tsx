@@ -5,11 +5,13 @@ const styles: Record<PlatformId, string> = {
   shopee: 'bg-[#EE4D2D] text-white',
   'mercado-livre': 'bg-[#FFE600] text-[#2D3277]',
   'tiktok-shop': 'bg-black text-white ring-1 ring-[#25F4EE]/70 shadow-[2px_2px_0_#FE2C55]',
+  amazon: 'bg-[#232F3E] text-white ring-1 ring-[#FF9900]/70',
 }
 export const platformLabels: Record<PlatformId, string> = {
   shopee: 'Shopee',
   'mercado-livre': 'Mercado Livre',
   'tiktok-shop': 'TikTok Shop',
+  amazon: 'Amazon',
 }
 
 /**
@@ -45,9 +47,9 @@ export function PlatformMark({
       </svg>
     )
   }
-  const bg = platform === 'shopee' ? '#EE4D2D' : '#FFE600'
-  const fg = platform === 'shopee' ? '#fff' : '#2D3277'
-  const letter = platform === 'shopee' ? 'S' : 'ML'
+  const bg = platform === 'shopee' ? '#EE4D2D' : platform === 'amazon' ? '#232F3E' : '#FFE600'
+  const fg = platform === 'shopee' ? '#fff' : platform === 'amazon' ? '#FF9900' : '#2D3277'
+  const letter = platform === 'shopee' ? 'S' : platform === 'amazon' ? 'A' : 'ML'
   return (
     <svg viewBox="0 0 24 24" className={cn('size-5', className)} aria-hidden>
       <rect width="24" height="24" rx="6" fill={bg} />

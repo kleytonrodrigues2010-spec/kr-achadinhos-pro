@@ -1,15 +1,15 @@
 # Ativação controlada — KR Achadinhos PRO
 
-A consolidação do Growth Studio e Bridge é um ambiente de revisão. O banco real, os produtos e o site permanecem intactos.
+A consolidação do Growth Studio e Bridge é um ambiente de revisão. A Bridge e o site em produção não foram instalados/implantados por esta etapa. O catálogo passou por migrações específicas de segurança e compatibilidade sob aprovação separada.
 
 ## Porta 1 — prontidão (somente leitura)
 - Executar docs/bridge/preflight.sql no projeto correto do catálogo, nunca no projeto dedicado ao bot.
 - Confirmar RLS, políticas, permissões de Data API, existência da fila e RPC, ausência de links duplicados e recuperação/backup. O preflight retorna apenas diagnóstico e contagens; não executa DDL nem DML.
-- O catálogo possui alguns valores legados. O frontend normaliza aliases conhecidos (mercadolivre → mercado-livre; eletronicos → tecnologia); não altera as linhas do banco. Registros de outras plataformas, classificações desconhecidas ou informações inválidas são preservados, mas aparecem no diagnóstico administrativo como incompatíveis com o piloto.
+- O catálogo possui alguns valores legados. O frontend normaliza aliases conhecidos (mercadolivre → mercado-livre; eletronicos → tecnologia; esportes → academia); não altera as linhas do banco. Amazon é aceita no catálogo e comissões, mas não no piloto Growth/Bridge. Registros de plataformas desconhecidas, classificações desconhecidas ou informações inválidas são preservados, mas aparecem no diagnóstico administrativo como incompatíveis com o piloto.
 - Os registros com status de rascunho não são considerados mercadoria aprovada para publicação.
 
 ## Porta 2 — aprovação específica do proprietário, antes de alterar banco
-- Rever as permissões existentes de products, admin_users e commissions e o SQL de instalação da Bridge. RLS não substitui os GRANTs da Data API. Antes de ampliar privilégios, validar as políticas e testes com visitante, usuário não-admin e administrador. A instalação proposta da Bridge libera SELECT/INSERT de products sob as políticas auditadas; não resolve por si todo o painel de administração, login por admin_users ou comissões. Essas permissões exigem uma revisão separada.
+- Rever as permissões existentes de products, admin_users e commissions e o SQL de instalação da Bridge. RLS não substitui os GRANTs da Data API. Antes de ampliar privilégios, validar as políticas e testes com visitante, usuário não-admin e administrador. O instalador atualizado exige os grants existentes, RLS e kr_private.is_admin(); não amplia permissões do catálogo nem executa a migração de compatibilidade. Conferir docs/catalog/compatibility.sql e a auditoria real antes de aprovar.
 - Fazer backup de schema, políticas e produtos por método autorizado; não commitar exportações privadas.
 - A concessão de leitura a anon sob RLS torna os produtos já publicados acessíveis via Data API; não marca rascunhos como publicados.
 - Somente após aprovação e backup, considerar executar docs/bridge/install.sql. Nunca executar no banco do bot.

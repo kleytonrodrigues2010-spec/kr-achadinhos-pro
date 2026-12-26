@@ -38,6 +38,7 @@ export const platforms: Platform[] = [
   { id: 'shopee', label: 'Shopee', prep: 'na' },
   { id: 'mercado-livre', label: 'Mercado Livre', prep: 'no' },
   { id: 'tiktok-shop', label: 'TikTok Shop', prep: 'no' },
+  { id: 'amazon', label: 'Amazon', prep: 'na' },
 ]
 
 /** "na Shopee", "no Mercado Livre", "no TikTok Shop". */

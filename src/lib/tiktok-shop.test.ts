@@ -37,7 +37,7 @@ const base: Product = {
 
 describe('plataformas', () => {
   it('inclui o TikTok Shop como terceira plataforma', () => {
-    expect(platforms.map((p) => p.id)).toEqual(['shopee', 'mercado-livre', 'tiktok-shop'])
+    expect(platforms.map((p) => p.id)).toEqual(['shopee', 'mercado-livre', 'tiktok-shop', 'amazon'])
   })
   it('filtra o catálogo pelo TikTok Shop', () => {
     const list = filterProducts(products, { plataforma: 'tiktok-shop' })

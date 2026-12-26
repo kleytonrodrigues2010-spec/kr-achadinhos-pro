@@ -1,6 +1,6 @@
 # AGENTS.md
 
-KR Achadinhos PRO — site de marketing de afiliados (Shopee, Mercado Livre e TikTok Shop) em **português brasileiro**, valores em **reais**. React 19 + TanStack Router (SPA estática) + Tailwind 4, hospedado no GitHub Pages, com Supabase gratuito (Auth/Database/Storage). Ver MIGRACAO-GITHUB-SUPABASE.md.
+KR Achadinhos PRO — site de marketing de afiliados (Shopee, Mercado Livre e TikTok Shop; catálogo e comissões também aceitam Amazon) em **português brasileiro**, valores em **reais**. React 19 + TanStack Router (SPA estática) + Tailwind 4, hospedado no GitHub Pages, com Supabase gratuito (Auth/Database/Storage). Ver MIGRACAO-GITHUB-SUPABASE.md.
 
 **Continue a partir do [PLAN.md](PLAN.md).** Prontos: Marco 1 (vitrine), TikTok Shop, banco (produtos/comissões), login e área admin — migrados do Netlify para GitHub Pages + Supabase em 11/12/2026 (publicação pendente de configuração). Próximos: sitemap dinâmico, Marco 4 (cliques), Marco 6 (backup).
 
@@ -40,7 +40,7 @@ src/
 - Filtros do catálogo vivem na URL (`validateSearch`), para serem compartilháveis e indexáveis.
 - Imagens são URLs diretas (CDNs oficiais ou bucket product-images do Supabase Storage), sem CDN de imagens do Netlify.
 - Leia `localStorage` só no cliente (useSyncExternalStore/useEffect).
-- Área admin: **Supabase Auth** (e-mail e senha). A proteção real é o **RLS**: leitura pública só de produtos publicados; escrita e comissões só para admin (app_metadata.role=admin ou e-mail em admin_users). Persistência: Supabase Database + Storage.
+- Área admin: **Supabase Auth** (e-mail e senha). A proteção real é o **RLS**: leitura pública só de produtos publicados; escrita e comissões só para admin (allowlist admin_users protegida por RLS e identidade confirmada via kr_private.is_admin(); metadados do cliente não concedem acesso). Persistência: Supabase Database + Storage.
 - Sem serviços pagos.
 
 ## Comandos

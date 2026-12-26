@@ -8,7 +8,7 @@ export function catalogPlatform(value: string): PlatformId | null {
   return platforms.find((p) => p.id === normalized)?.id ?? null
 }
 export function catalogCategory(value: string): CategoryId | null {
-  const normalized = value === 'eletronicos' ? 'tecnologia' : value
+  const normalized = value === 'eletronicos' ? 'tecnologia' : value === 'esportes' ? 'academia' : value
   return categories.find((c) => c.id === normalized)?.id ?? null
 }
 

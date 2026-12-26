@@ -660,7 +660,7 @@ function GenericCover({
           ? 'Shopee'
           : product.platform === 'mercado-livre'
             ? 'Mercado Livre'
-            : 'TikTok Shop'}{' '}
+            : product.platform === 'amazon' ? 'Amazon' : 'TikTok Shop'}{' '}
         · arte ilustrativa
       </text>
       <circle cx="342" cy="350" r="21" fill={accent} />

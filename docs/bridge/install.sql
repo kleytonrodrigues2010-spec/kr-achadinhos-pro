@@ -1,27 +1,24 @@
 -- REVISAO: executar somente após aprovação e backup, no projeto do catálogo
 -- olmgjuwhoofxvyypnmnp, nunca no banco dedicado do bot.
 begin;
--- O catálogo auditado tem RLS ativa e políticas de leitura pública de
--- publicados e escrita somente de administradores, mas falta GRANT.
--- Não alteramos as políticas nem concedemos UPDATE/DELETE adicionais.
+-- Pré-requisito: segurança e compatibilidade do catálogo já revisadas.
+-- A instalação não altera grants, RLS ou constraints do catálogo.
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_class WHERE oid='public.products'::regclass AND relrowsecurity)
-    OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products'
-      AND policyname='products_admin_all' AND cmd='ALL' AND qual='is_admin()' AND with_check='is_admin()' AND roles=ARRAY['public']::name[])
-    OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products'
-      AND policyname='products_public_read' AND cmd='SELECT' AND qual='(published = true)' AND roles=ARRAY['public']::name[])
-    OR (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='products') <> 2
-  THEN RAISE EXCEPTION 'Políticas do catálogo divergentes: revisar manualmente antes de conceder acesso';
-  END IF;
+ IF to_regprocedure('kr_private.is_admin()') IS NULL
+ OR NOT EXISTS (SELECT 1 FROM pg_class WHERE oid='public.products'::regclass AND relrowsecurity)
+ OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products' AND policyname='products_admin_all' AND cmd='ALL' AND qual='( SELECT kr_private.is_admin() AS is_admin)' AND with_check='( SELECT kr_private.is_admin() AS is_admin)' AND roles=ARRAY['authenticated']::name[])
+ OR NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='products' AND policyname='products_public_read' AND cmd='SELECT' AND qual='(published = true)' AND roles=ARRAY['public']::name[])
+ OR (SELECT count(*) FROM pg_policies WHERE schemaname='public' AND tablename='products')<>2
+ OR NOT has_table_privilege('anon','public.products','SELECT')
+ OR NOT has_table_privilege('authenticated','public.products','INSERT')
+ OR NOT has_table_privilege('authenticated','public.products','SELECT')
+ OR has_table_privilege('anon','public.products','INSERT')
+ OR has_table_privilege('authenticated','public.products','TRUNCATE')
+ OR NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='public.products'::regclass AND conname='products_platform_check' AND pg_get_constraintdef(oid) LIKE '%''mercado-livre''%')
+ THEN RAISE EXCEPTION 'Pré-requisitos de segurança/compatibilidade divergentes; interromper e revisar';
+ END IF;
 END $$;
-GRANT SELECT ON public.products TO anon, authenticated;
-GRANT INSERT ON public.products TO authenticated;
--- O banco existente aceita mercadolivre; o site usa mercado-livre.
--- Mantém Amazon e valores legados intactos; não reescreve registros.
-alter table public.products drop constraint products_platform_check;
-alter table public.products add constraint products_platform_check
-  check (platform in ('mercadolivre','mercado-livre','shopee','amazon','tiktok-shop'));
 -- Falha de forma segura se já houver links duplicados: revisar, nunca apagar.
 create unique index kr_bridge_product_url_unique on public.products(affiliate_url) where affiliate_url is not null;
 create table public.kr_bridge_queue (
@@ -37,18 +34,18 @@ alter table public.kr_bridge_queue enable row level security;
 revoke all on public.kr_bridge_queue from public, anon, authenticated;
 grant select, insert, update on public.kr_bridge_queue to authenticated;
 create policy bridge_admin_read on public.kr_bridge_queue for select to authenticated
- using ((select auth.uid()) is not null and (select public.is_admin()) and created_by=(select auth.uid()));
+ using ((select auth.uid()) is not null and (select kr_private.is_admin()) and created_by=(select auth.uid()));
 create policy bridge_admin_insert on public.kr_bridge_queue for insert to authenticated
- with check ((select auth.uid()) is not null and (select public.is_admin()) and created_by=(select auth.uid()) and status='pending' and published_at is null and product_id is null);
+ with check ((select auth.uid()) is not null and (select kr_private.is_admin()) and created_by=(select auth.uid()) and status='pending' and published_at is null and product_id is null);
 -- RPC invoker uses the same RLS; only approved administrators can publish.
 create policy bridge_admin_update on public.kr_bridge_queue for update to authenticated
- using ((select auth.uid()) is not null and (select public.is_admin()) and created_by=(select auth.uid()) and status='pending')
- with check ((select auth.uid()) is not null and (select public.is_admin()) and created_by=(select auth.uid()));
+ using ((select auth.uid()) is not null and (select kr_private.is_admin()) and created_by=(select auth.uid()) and status='pending')
+ with check ((select auth.uid()) is not null and (select kr_private.is_admin()) and created_by=(select auth.uid()));
 create function public.kr_bridge_publish(p_ids uuid[])
  returns table(queue_id uuid, outcome text) language plpgsql security invoker set search_path='' as $$
  declare r public.kr_bridge_queue%rowtype; pid text; exp timestamptz; pat text;
  begin
- if auth.uid() is null or not public.is_admin() then raise exception 'Acesso negado'; end if;
+ if auth.uid() is null or not kr_private.is_admin() then raise exception 'Acesso negado'; end if;
  if coalesce(cardinality(p_ids),0) not between 1 and 100 then raise exception 'Lote inválido'; end if;
  for r in select * from public.kr_bridge_queue q where q.id=any(p_ids) and q.status='pending' order by q.id for update
  loop

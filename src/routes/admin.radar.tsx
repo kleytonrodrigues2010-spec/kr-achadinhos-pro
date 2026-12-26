@@ -65,7 +65,7 @@ function RadarPage() {
           <Button type="button" size="sm" variant={platform === 'todas' ? 'default' : 'outline'} onClick={() => setPlatform('todas')}>
             Todas as lojas
           </Button>
-          {platforms.map((p) => (
+          {platforms.filter((p) => p.id !== 'amazon').map((p) => (
             <Button key={p.id} type="button" size="sm" variant={platform === p.id ? 'default' : 'outline'} onClick={() => setPlatform(p.id)}>
               <PlatformMark platform={p.id} className="size-4" /> {p.label}
             </Button>
@@ -91,13 +91,13 @@ function RadarPage() {
           </label>
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="radar-custom">Buscar qualquer produto nas 3 lojas</label>
+          <label className="text-sm font-medium" htmlFor="radar-custom">Buscar produto nas lojas (Amazon: busca manual)</label>
           <Input id="radar-custom" placeholder="Digite o produto, ex.: mini aspirador" value={custom} onChange={(e) => setCustom(e.target.value)} />
           <div className="flex flex-wrap gap-2">
             {platforms.map((p) => (
               <Button key={p.id} asChild size="sm" variant="outline" disabled={!custom.trim()}>
                 <a href={storeSearchUrl(p.id, custom || 'ofertas')} target="_blank" rel="noopener noreferrer">
-                  <PlatformMark platform={p.id} className="size-4" /> Buscar no {p.label} <ExternalLink className="size-3.5" aria-hidden />
+                  <PlatformMark platform={p.id} className="size-4" /> Buscar {p.prep} {p.label} <ExternalLink className="size-3.5" aria-hidden />
                 </a>
               </Button>
             ))}

@@ -8,6 +8,7 @@ export const affiliateHosts: Record<PlatformId, string[]> = {
   shopee: ['shopee.com.br', 'shope.ee', 's.shopee.com.br'],
   'mercado-livre': ['mercadolivre.com.br', 'mercadolivre.com', 'meli.la'],
   'tiktok-shop': ['tiktok.com', 'tiktokshop.com', 'vt.tiktok.com'],
+  amazon: ['amazon.com.br', 'amzn.to'],
 }
 
 /**
@@ -20,6 +21,9 @@ export const imageHosts: string[] = [
   'ibyteimg.com', // TikTok Shop
   'tiktokcdn.com', // TikTok Shop
   'tiktokcdn-us.com', // TikTok Shop
+  'media-amazon.com', // Amazon
+  'ssl-images-amazon.com', // Amazon
+  'images-amazon.com', // Amazon
 ]
 
 /** Trecho da URL pública das imagens enviadas pelo painel (Supabase Storage). */
@@ -32,6 +36,7 @@ function matchesHost(hostname: string, allowed: string[]): boolean {
 
 function parseHttps(value: string): URL | null {
   try {
+    if (/[\s\\]/.test(value)) return null
     const url = new URL(value)
     return url.protocol === 'https:' && !url.username && !url.password ? url : null
   } catch {
@@ -53,5 +58,9 @@ export function isAllowedImageUrl(value: string): boolean {
   if (url.hostname.endsWith('.supabase.co')) {
     return url.pathname.startsWith(UPLOADED_IMAGE_MARKER)
   }
+  // Caminhos legados observados no catálogo; não aceite páginas comuns como fotos.
+  if (url.hostname === 'cf.shopee.com.br') return /^\/file\/[A-Za-z0-9_-]+$/.test(url.pathname)
+  if (url.hostname === 'www.tiktok.com') return /^\/shop\/images\/[A-Za-z0-9_.-]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(url.pathname)
+  if (url.hostname === 'www.amazon.com.br') return /^\/images\/I\/[A-Za-z0-9_.-]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(url.pathname)
   return matchesHost(url.hostname, imageHosts)
 }
