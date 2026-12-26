@@ -1,11 +1,12 @@
 import {parseLines,validate,categories,chunks,priceCents} from './core.mjs';
+import {fromBridgeRow,makeHandoff} from './growth-handoff.mjs';
 import {BridgeAPI} from './api.mjs';
 const $=id=>document.getElementById(id);
 const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
 let api, config={}, rows=[], known=[], selected=new Set(), busy=false, demo=false;
 const report=t=>$('notice').textContent=t;
 const ready=r=>r.status==='pending'&&!validate(r).length;
-function setBusy(v){busy=v;for(const id of ['enqueue','refresh','publish','confirm','logout','select','clear','bulk-review'])$(id).disabled=v; document.querySelectorAll('#rows input,#rows select,#rows button').forEach(n=>{if(v){n.dataset.wasDisabled=String(n.disabled);n.disabled=true;}else if('wasDisabled' in n.dataset){n.disabled=n.dataset.wasDisabled==='true';delete n.dataset.wasDisabled;}});}
+function setBusy(v){busy=v;for(const id of ['enqueue','refresh','publish','confirm','logout','select','clear','bulk-review','growth-export'])$(id).disabled=v; document.querySelectorAll('#rows input,#rows select,#rows button').forEach(n=>{if(v){n.dataset.wasDisabled=String(n.disabled);n.disabled=true;}else if('wasDisabled' in n.dataset){n.disabled=n.dataset.wasDisabled==='true';delete n.dataset.wasDisabled;}});}
 async function work(fn){if(busy)return;setBusy(true);try{await fn();}catch(e){report(e.message||'Falha inesperada.');}finally{setBusy(false);}}
 const memory={rows:[],async list(t){return t==='products'?[]:structuredClone(this.rows);},async enqueue(items){const fresh=items.filter(r=>!this.rows.some(q=>q.affiliate_url===r.affiliate_url)).map(r=>({...r,id:crypto.randomUUID(),status:'pending',created_at:new Date().toISOString()}));this.rows.push(...fresh);return fresh;},async edit(id,fields){const r=this.rows.find(r=>r.id===id&&r.status==='pending');if(!r)return [];Object.assign(r,fields);return [r];},async publish(ids){return this.rows.filter(r=>ids.includes(r.id)&&ready(r)).map(r=>{r.status='published';return {queue_id:r.id,outcome:'published'};});},async logout(){this.rows=[];}};
 async function load(){
@@ -43,6 +44,18 @@ await load();$('rejected').textContent=rejected.map(r=>r.reason+' — '+r.link).
 $('refresh').onclick=()=>work(load);$('filter').onchange=render;
 $('bulk-review').onclick=()=>work(async()=>{const list=rows.filter(r=>r.status==='pending'&&!r.confirmed&&!validate({...r,confirmed:true}).length);if(!list.length){report('Nenhum produto completo para confirmar.');return;}if(!window.confirm('Você conferiu pessoalmente os links e dados reais destes '+list.length+' produtos?'))return;for(const r of list)await api.edit(r.id,{confirmed:true});await load();report(list.length+' revisões confirmadas. Selecione os produtos para publicar.');});
 $('select').onclick=()=>{selected=new Set(rows.filter(ready).map(r=>r.id));render();report(selected.size+' produtos prontos selecionados.');};
+$('growth-export').onclick=()=>{try{
+  if(busy||demo){report('Exportação Growth disponível apenas no Bridge conectado, fora da demonstração.');return;}
+  const list=rows.filter(r=>selected.has(r.id)&&ready(r));
+  const candidates=list.map(fromBridgeRow).filter(Boolean);
+  if(!candidates.length){report('Selecione candidatos comuns, completos e revisados.');return;}
+  if(candidates.length>100){report('Selecione até 100 candidatos por arquivo.');return;}
+  if(!window.confirm('Exportar '+candidates.length+' candidatos para revisão local? '+(list.length-candidates.length)+' fora do piloto. Confirme que os selecionados elegíveis não são produtos sensíveis. Nenhuma publicação será realizada.'))return;
+  const file=makeHandoff('bridge',candidates);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));
+  const a=el('a');a.href=url;a.download='KR-growth-bridge.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  report(candidates.length+' candidatos exportados; importe no Growth Studio e reconfira todos os dados.');
+}catch(e){report(e.message||'Falha na exportação Growth.');}};
 $('publish').onclick=()=>{const list=rows.filter(r=>selected.has(r.id)&&ready(r));if(!list.length){report('Selecione produtos revisados e salvos.');return;}$('review-summary').textContent=list.length+' produtos serão '+(demo?'simulados':'publicados no catálogo')+'.';$('review-list').replaceChildren(...list.map(r=>el('p',r.name+' · R$ '+(r.price_cents/100).toFixed(2).replace('.',',')+' · '+r.platform)));$('review').showModal();};
 $('cancel').onclick=()=>$('review').close();
 $('confirm').onclick=()=>work(async()=>{const ids=rows.filter(r=>selected.has(r.id)&&ready(r)).map(r=>r.id);$('review').close();const result=[];for(const batch of chunks(ids)){result.push(...await api.publish(batch));await load();}selected.clear();render();report((demo?'Simulação: ':'Publicação: ')+result.filter(r=>r.outcome==='published').length+' publicados, '+result.filter(r=>r.outcome==='duplicate').length+' duplicados, '+result.filter(r=>r.outcome==='invalid').length+' inválidos. '+(ids.length-result.length)+' não processados.');});

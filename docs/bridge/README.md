@@ -34,3 +34,7 @@ O workflow `.github/workflows/bridge-review.yml` executa testes Node, migração
 
 ## Lote de revisão de 22/12/2026
 O arquivo `lotes/moda-intima-bem-estar-2026-12-22.tsv` contém 34 links de afiliados (17 Shopee, 17 Mercado Livre), com nomes e preços coletados nos painéis e categorias existentes. É um arquivo de revisão administrativa, não uma importação automática. Os testes locais conferiram a estrutura, os valores positivos, a preservação exata das URLs, a divisão por plataforma e a ausência de URLs iguais no catálogo de reserva. Os destinos, preços/estoque atuais, imagens e duplicidade por identidade do produto ainda precisam de conferência. Os produtos com preço no Pix têm essa condição indicada no nome. Não publicar este lote até o proprietário decidir se ele deve entrar na vitrine geral ou em área separada; o Bridge atual não implementa verificação de idade dos visitantes.
+
+## Transferência local para KR Growth Studio (26/12/2026)
+
+Selecione até 100 produtos reais, comuns e completos na fila autenticada e use **Exportar para Growth Studio**. O JSON versionado preserva link original e apenas os campos necessários; produtos de demonstração, restritos, incompletos e fora do piloto não são incluídos. A confirmação do Bridge não é herdada: o Studio exige reconferência de preço, características, comissão, direitos e canal. Nenhuma RPC de publicação é chamada pelo botão. A integração fica nesta PR separada e não resolve seus conflitos com main; não aplicar SQL nem mesclar sem revisão.
