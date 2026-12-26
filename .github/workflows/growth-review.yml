@@ -1,0 +1,32 @@
+name: KR Growth Studio - revisão sem deploy
+on:
+  push:
+    branches: [codex/kr-growth-studio-foguete]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Testar contrato e Studio sem rede
+        run: |
+          node growth-studio/build.mjs
+          git diff --exit-code -- growth-studio/studio.html
+          node --test growth-studio/core.test.mjs growth-studio/ui.test.mjs growth-studio/handoff.test.mjs
+      - uses: pnpm/action-setup@v4
+      - name: Build e testes do site sem credenciais
+        env:
+          VITE_BASE_PATH: /kr-achadinhos-pro/
+          VITE_SITE_URL: https://example.invalid/kr-achadinhos-pro
+        run: |
+          pnpm install --no-frozen-lockfile
+          pnpm typecheck
+          pnpm test
+          pnpm build
+          test -f dist/growth-studio/studio.html
+          cmp growth-studio/studio.html dist/growth-studio/studio.html
