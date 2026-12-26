@@ -3,11 +3,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
-import {existsSync} from 'node:fs'
+import {existsSync, mkdirSync, readFileSync} from 'node:fs'
+import {join} from 'node:path'
 const require=createRequire(import.meta.url)
 let chromium
 try {({chromium}=require('playwright'))}catch{}
 const unavailable=!chromium||!existsSync(chromium.executablePath())
+if(unavailable&&process.env.KR_REQUIRE_BROWSER==='1')throw new Error('Chromium obrigatório para a revisão visual.')
 test('painel HTML em Chromium: desktop, mobile, cadastro e revisão', {skip:unavailable?'Playwright/Chromium não disponível localmente':false}, async()=>{
   const browser=await chromium.launch({headless:true})
   try{
@@ -33,9 +35,19 @@ test('painel HTML em Chromium: desktop, mobile, cadastro e revisão', {skip:unav
     for(const checkbox of await page.locator('#review input').all())await checkbox.check()
     await page.locator('#reviewBtn').click()
     assert.match(await page.locator('#reviewResult').innerText(),/Nenhuma publicação feita/)
+    const downloading=page.waitForEvent('download')
+    await page.locator('#kitDownload').click()
+    const download=await downloading
+    assert.equal(download.suggestedFilename(),'KR-campanha-revisada.json')
+    const kit=JSON.parse(readFileSync(await download.path(),'utf8'))
+    assert.equal(kit.published,false)
+    assert.equal(kit.originalAffiliateUrl,filled.affiliateUrl)
+    const out=process.env.KR_SCREENSHOT_DIR
+    if(out)mkdirSync(out,{recursive:true})
     for(const width of [1280,390,320]){
       await page.setViewportSize({width,height:900})
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Overflow em '+width)
+      if(out){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:join(out,'growth-studio-'+width+'.png')})}
     }
     assert.deepEqual(errors,[])
     assert.deepEqual(requests,[])

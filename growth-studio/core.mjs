@@ -13,10 +13,10 @@ const stamp = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2
 const fmt = cents => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100)
 const normalize = v => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 // Conservative filter is supplemental, not an exhaustive regulatory classifier.
-const restricted = /\b(melatonina|suplemento|medicamento|remedio|emagrecimento|emagrecedor|anabolizante|arma|municao|vibrador|sexshop|sexo|tabaco|cigarro|vape|alcool|aposta)\b|anti[- ]?depressivo|cura |garantia de resultado/i
+const restricted = /\b(melatonina|suplemento|medicamento|remedio|emagrecimento|emagrecedor|anabolizante|arma|municao|vibrador|sexshop|sexo|tabaco|cigarro|vape|alcool|aposta|lingerie|camisola|calcinha|cueca|sexy|sensual|intim[oa]|erotic[oa]|lubrificante|preservativo|tatico|tatica)\b|anti[- ]?depressivo|\+18|18\+|cura |garantia de resultado/i
 export function validLink(link, platform) {
-  if (!str(link, 3000) || !Object.hasOwn(HOSTS,platform) || link !== link.trim()) return false
-  try { const url=new URL(link); return url.protocol==='https:' && !url.username && !url.password && !url.port && HOSTS[platform].some(h=>url.hostname===h||url.hostname.endsWith('.'+h)) } catch {return false}
+  if (!str(link, 3000) || !Object.hasOwn(HOSTS,platform) || link !== link.trim() || /[\s\\]/.test(link)) return false
+  try { const url=new URL(link); return url.protocol==='https:' && !url.username && !url.password && !url.port && url.pathname!=='/' && HOSTS[platform].some(h=>url.hostname===h||url.hostname.endsWith('.'+h)) } catch {return false}
 }
 export function checkOffer(p, now=Date.now()) {
   const reasons=[]

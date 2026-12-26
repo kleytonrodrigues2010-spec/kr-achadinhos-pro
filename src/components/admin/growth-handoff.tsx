@@ -52,6 +52,11 @@ export function GrowthHandoff({ products }: { products: AdminProduct[] }) {
             Abrir Studio local
           </a>
         </Button>
+        <Button asChild variant="outline">
+          <a href={import.meta.env.BASE_URL + 'bridge/'} target="_blank" rel="noopener noreferrer">
+            Abrir Bridge PRO
+          </a>
+        </Button>
         <Button disabled={!chosen.length} onClick={exportSelection}><Download /> Exportar {chosen.length} selecionado(s)</Button>
         <Button variant="ghost" onClick={() => { setSelection([]); setNotice('') }}>Limpar seleção</Button>
       </div>

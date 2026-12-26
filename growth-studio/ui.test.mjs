@@ -39,7 +39,7 @@ function boot(){
 const fields={name:'Organizador de gaveta (TESTE NÃO PUBLICAR)',platform:'shopee',category:'organizacao',price:'29.90',verified:'2026-12-26T20:00:00Z',affiliateUrl:'https://s.shopee.com.br/TESTE-NAO-PUBLICAR',evidence:'Fixture sintética, não é anúncio',feature:'Divisórias ajustáveis',useCase:'organizar gavetas',caution:'Confira medidas.',channel:['instagram','site'],affiliateConfirmed:'on',eligible:'on',available:'on',factsVerified:'on',contentRights:'on',regular:'on'}
 test('template e bundle reproduzíveis, IDs únicos e sem dependência remota executável',()=>{
   assert.equal(new Set(ids).size,ids.length)
-  assert.equal(built,template.replace('/*__CORE__*/',()=>read('core.mjs')).replace('/*__HANDOFF__*/',()=>read('handoff.mjs')).replace('/*__UI__*/',()=>read('ui.mjs')))
+  assert.equal(built,template.replace('/*__CORE__*/',()=>read('core.mjs')).replace('/*__HANDOFF__*/',()=>read('handoff.mjs')).replace('/*__CAMPAIGN__*/',()=>read('campaign.mjs').replace(/^import .*\n/,'' )).replace('/*__UI__*/',()=>read('ui.mjs')))
   assert.doesNotMatch(built,/<script[^>]+src=|<iframe|\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\b/)
 })
 test('inicia vazio e calendário educativo de sete dias',()=>{const {map}=boot();assert.equal(map.nReady.textContent,'0');assert.equal(map.nDrafts.textContent,'0');assert.equal(map.calendar.children.length,7);assert.equal(map.copy.disabled,true)})
@@ -100,4 +100,15 @@ test('handoff restrito e arquivo inválido não criam rascunhos',()=>{
   const b=boot(),{map}=b
   map.handoffInput.value=JSON.stringify({schema:'kr-growth-handoff/v1',origin:'bridge',exportedAt:'2026-12-26T20:00:00.000Z',candidates:[{id:'p1',name:'Melatonina',category:'academia',platform:'shopee',affiliateUrl:'https://s.shopee.com.br/TESTE',priceCents:1000,linkCreatedAt:null,linkExpiresAt:null}]})
   map.handoffImport.click();assert.match(map.handoffMessage.textContent,/Erro/);assert.equal(map.nDrafts.textContent,'0');assert.equal(map.handoffLoad.disabled,true)
+})
+test('kit exige revisão válida, expira e é exportado sem publicar',()=>{
+ const b=boot(),{map}=b;b.submit('offerForm',fields)
+ assert.equal(map.kitDownload.disabled,true)
+ map.reviewBtn.click();assert.equal(map.kitDownload.disabled,true)
+ for(const c of map.review.children)c.checked=true
+ map.reviewBtn.click();assert.equal(map.kitDownload.disabled,false)
+ map.kitDownload.click();assert.equal(b.downloads[0].schema,'kr-growth-publication-kit/v1');assert.equal(b.downloads[0].published,false)
+ map.review.children[0].checked=false;map.review.fire('change');assert.equal(map.kitDownload.disabled,true)
+ map.review.children[0].checked=true;map.reviewBtn.click();b.advance(24*3600000);map.kitDownload.click()
+ assert.equal(b.downloads.length,1);assert.match(map.reviewResult.textContent,/Bloqueado/)
 })
