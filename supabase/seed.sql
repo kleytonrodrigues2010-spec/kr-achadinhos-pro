@@ -1324,3 +1324,47 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Lote de 9 produtos (26/12/2026): links de afiliado do próprio Kleyton,
+-- compartilhados por ele no chat e aprovados ("cadastra todos").
+-- 5 do TikTok Shop: Regata Machão Black R$ 31,15 (de R$ 59,90; nota 4,2;
+-- 392 vendidos; MANU BELLA STORE); Kit 3 Camisetas Premium R$ 79,96
+-- (nota 4,4; 1,4 mil vendidos; V.A Store Exclusive); Body Splash GOAT
+-- 200ml R$ 54,90 (de R$ 77,90; nota 4,8; 50,2 mil vendidos; Barbour's
+-- Beauty); Squishy LED R$ 29,99 (de R$ 31,99; nota 4,5; 526 vendidos;
+-- SRDIGITALSTORY); Conjunto de Linho Men Story R$ 117,00 (de R$ 149,00;
+-- nota 4,7; 3 mil vendidos; Men Story Basic). Links do TikTok Shop
+-- vencem em 100 dias: 05/04/2027.
+-- 4 do Mercado Livre: Lattafa Asad ELIXIR 100ml R$ 150,00 (nota 4,8;
+-- +10 mil vendidos; LEONARDODANTAS672) — produto DIFERENTE do Asad
+-- Bourbon já cadastrado; Caneca Térmica LUMAI Caraíva 350ml R$ 75,54
+-- (de R$ 139,90; nota 4,9; +100 vendidos; loja oficial Lumai, FULL);
+-- Club de Nuit Intense Armaf 105ml R$ 251,16 (de R$ 299,00; nota 4,9;
+-- +10 mil vendidos; KID'S LIFE, FULL); Club 6 Voyage Eudora 95ml
+-- R$ 106,52 (nota 4,8; +100 mil vendidos; FULL; preço riscado não
+-- confirmado no cartão).
+-- Fotos reais validadas uma a uma (TikTok: CDN ibyteimg, forma limpa
+-- sem assinatura; ML: forma -O do CDN oficial, conferidas visualmente).
+-- Comissões não exibidas — ficam "a confirmar", NÃO lançadas na
+-- tabela commissions.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('regata-machao-masculina-algodao-estampada-black', 'Camiseta Regata Machão Masculina Algodão Estampada Black Camisa Cavada Estilo Moderno Tendência Presente Natal', 'moda', 'tiktok-shop', 3115, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/805d7ba6904a4dd28c9fdca898348e7b~tplv-aphluv4xwc-resize-webp:630:630.webp', 'https://vt.tiktok.com/ZS9mLY8KmAFVj-isrNr/', '2026-12-26T00:00:00-03:00', '2027-04-05T00:00:00-03:00', null, false, false, true),
+  ('kit-3-camisetas-masculina-premium-algodao-p-ao-g5', 'Kit 3 Camisetas Masculina Premium Várias Cores 100% Algodão Fio 30.1 Básica Oferta Temos do P ao G5 PLUS SIZE', 'moda', 'tiktok-shop', 7996, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/3ee3c09b15f14417b826f3012fd01042~tplv-aphluv4xwc-resize-webp:800:800.webp', 'https://vt.tiktok.com/ZS9mLYPPkCUJJ-pWqcu/', '2026-12-26T00:00:00-03:00', '2027-04-05T00:00:00-03:00', null, false, false, true),
+  ('body-splash-intense-goat-matheus-ueta-200ml', 'Body Splash Intense GOAT by Matheus Ueta 200ml Barbours', 'beleza', 'tiktok-shop', 5490, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/deaca08d86134fccb3685f7e81b42749~tplv-aphluv4xwc-resize-webp:800:800.webp', 'https://vt.tiktok.com/ZS9mLYVsXxFtq-7KHds/', '2026-12-26T00:00:00-03:00', '2027-04-05T00:00:00-03:00', null, false, false, true),
+  ('squishy-brinquedo-apertar-sensorial-luz-led-glitter', 'Squishy Brinquedo De Apertar Sensorial Com Luz Led Pisca Glitter', 'brinquedos', 'tiktok-shop', 2999, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/168cda8f6c0d4d63a00312653195a8ad~tplv-aphluv4xwc-resize-webp:800:800.webp', 'https://vt.tiktok.com/ZS9mLYpYMPEL5-hJ674/', '2026-12-26T00:00:00-03:00', '2027-04-05T00:00:00-03:00', null, false, false, true),
+  ('conjunto-linho-premium-masculino-camisa-bermuda-men-story', 'Men Story Conjunto de Linho Premium Masculino Camisa Manga Curta + Bermuda Gola Clássica Botões Naturais Casual Verão Off White', 'moda', 'tiktok-shop', 11700, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/9e9df674ae544967a3868979025ddf4d~tplv-aphluv4xwc-resize-webp:800:1066.webp', 'https://vt.tiktok.com/ZS9mLY4bFtgcg-RKPqM/', '2026-12-26T00:00:00-03:00', '2027-04-05T00:00:00-03:00', null, false, false, true),
+  ('perfume-arabe-lattafa-asad-elixir-masculino-100ml-1cv4sk5', 'Perfume Árabe Lattafa Asad Elixir Masculino 100ml Original', 'beleza', 'mercado-livre', 15000, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_914308-MLA122045308254_122026-O.webp', 'https://meli.la/1Cv4sK5', '2026-12-26T00:00:00-03:00', null, null, false, false, true),
+  ('caneca-termica-cafe-lumai-caraiva-350ml-2ug5nh1', 'Caneca Térmica de Café LUMAI Caraíva 350 ml Branca - Aço Inox 304 com Parede Dupla e Isolamento a Vácuo, Tampa Antivazamento e Alça Estilo Madeira', 'cozinha', 'mercado-livre', 7554, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_939081-MLA111696791476_062026-O.webp', 'https://meli.la/2UG5NH1', '2026-12-26T00:00:00-03:00', null, null, false, false, true),
+  ('perfume-club-de-nuit-intense-armaf-edt-105ml-1ic7p8u', 'Perfume Club De Nuit Intense Da Armaf Edt 105ml Masculino', 'beleza', 'mercado-livre', 25116, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_863486-MLB114945658162_082026-O.webp', 'https://meli.la/1ic7p8u', '2026-12-26T00:00:00-03:00', null, null, false, false, true),
+  ('club-6-voyage-desodorante-colonia-95ml-2mvwanp', 'Club 6 Voyage Desodorante Colônia 95ml', 'beleza', 'mercado-livre', 10652, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_888890-MLA109484188480_042026-O.webp', 'https://meli.la/2mVWAnP', '2026-12-26T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

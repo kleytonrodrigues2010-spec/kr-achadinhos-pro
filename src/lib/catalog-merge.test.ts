@@ -81,9 +81,9 @@ describe('categorias', () => {
 })
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 38 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 42 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(38)
+    expect(ml).toHaveLength(42)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(163)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(163)
-    expect(mergeCatalog(seedProducts)).toHaveLength(163)
+    expect(merged).toHaveLength(172)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(172)
+    expect(mergeCatalog(seedProducts)).toHaveLength(172)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -371,7 +371,7 @@ describe('catálogo Mercado Livre', () => {
     // É outro produto: não confundir com o ventilador de teto já cadastrado.
     expect(ventilador!.id).not.toBe('ventilador-teto-luz-controle-remoto-ovqiv')
     const tiktok = seedProducts.filter((p) => p.platform === 'tiktok-shop')
-    expect(tiktok).toHaveLength(11)
+    expect(tiktok).toHaveLength(16)
   })
   it('tem a Luminária LED Bastão do TikTok Shop com foto real e link compartilhado pelo Kleyton em 24/12', () => {
     const luminaria = seedProducts.find(
