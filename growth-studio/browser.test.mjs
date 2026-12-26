@@ -46,8 +46,9 @@ test('painel HTML em Chromium: desktop, mobile, cadastro e revisão', {skip:unav
     if(out)mkdirSync(out,{recursive:true})
     for(const width of [1280,390,320]){
       await page.setViewportSize({width,height:900})
-      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'Overflow em '+width)
       if(out){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:join(out,'growth-studio-'+width+'.png')})}
+      const layout=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,id:e.id,right:Math.round(e.getBoundingClientRect().right)})).filter(e=>e.right>innerWidth+1).slice(0,12)}))
+      assert.ok(layout.scroll<=layout.width,'Overflow em '+width+': '+JSON.stringify(layout))
     }
     assert.deepEqual(errors,[])
     assert.deepEqual(requests,[])
