@@ -46,7 +46,7 @@ describe('capas dos produtos sem foto', () => {
   })
 
   it('produto real de categoria e plataforma antigas desconhecidas recebe capa neutra', () => {
-    const p = { ...seedProducts[0], name: 'Tênis de Corrida Leve', isDemo: false,
+    const p = { ...seedProducts[0], id: 'tenis-corrida-leve', name: 'Tênis de Corrida Leve', isDemo: false,
       platform: 'amazon', category: 'esportes', imageUrl: null,
     } as unknown as Product
     render(<ProductVisual product={p} />)
