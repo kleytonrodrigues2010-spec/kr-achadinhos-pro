@@ -10,6 +10,11 @@ export const SITE_URL = (
   'https://kleytonrodrigues2010-spec.github.io/kr-achadinhos-pro'
 ).replace(/\/$/, '')
 
+// Comunidade pública da loja no WhatsApp (criada pelo Kleyton em 27/12/2026).
+// É o canal público onde os links de afiliado podem ser divulgados.
+export const WHATSAPP_COMMUNITY_URL =
+  'https://chat.whatsapp.com/HSI7xwgZX1kLdDge2F8KtS'
+
 export function productPath(p: Product): string {
   return `/produto/${p.id}`
 }

@@ -18,6 +18,7 @@ import { PlatformMark } from '@/components/platform-badge'
 import { ProductGrid } from '@/components/product-card'
 import { CampaignCalendar, SeasonalBanner } from '@/components/seasonal-banner'
 import { ShareSiteBar } from '@/components/share-site-bar'
+import { WhatsAppCommunityCard } from '@/components/whatsapp-community'
 import { HeaderSearch } from '@/components/site-header'
 import { SectionHeading } from '@/components/section-heading'
 import { Button } from '@/components/ui/button'
@@ -205,6 +206,8 @@ function Home() {
         <CampaignCalendar products={products} />
         {/* Compartilhamento da loja */}
         <ShareSiteBar />
+        {/* Comunidade pública da loja no WhatsApp */}
+        <WhatsAppCommunityCard />
 
         {products.some((p) => p.isDemo) && <DemoNotice />}
 
