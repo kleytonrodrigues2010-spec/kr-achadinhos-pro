@@ -1,1 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KR Achadinhos PRO — Loja de Variedades e Pechinchas</title>
+  <meta name="description" content="Achadinhos organizados por departamento: Artigos de Festa, Brinquedos, Roupa Infantil, Casa, Eletrodomésticos, Tech, Limpeza e Beleza. Shopee, Mercado Livre e TikTok Shop." />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef1f7;
+      --text: #151923;
+      --muted: #5c6478;
+      --border: #e3e7f0;
+      --brand: #111827;
+      --accent: #ff5722;
+      --accent-dark: #e64a19;
+      --shopee: #ee4d2d;
+      --ml-bg: #ffe600;
+      --ml-text: #1e293b;
+      --tiktok: #111111;
+      --success: #0f766e;
+      --success-bg: #ccfbf1;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 20px 0 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff6b35, #ee4d2d);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .brand p { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+
+    .btn-pechincha-top {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-wrap { position: relative; max-width: 720px; }
+    .search-wrap input {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .dept-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .dept-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0;
+      scrollbar-width: none;
+    }
+    .dept-scroll::-webkit-scrollbar { display: none; }
+
+    .pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 0 8px;
+    }
+    .filters select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .count-label { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 500; }
+
+    .source-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .thumb {
+      height: 158px;
+      background: var(--surface-alt);
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-placeholder { font-size: 46px; }
+
+    .code-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .plat-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .plat-shopee { background: var(--shopee); color: #fff; }
+    .plat-ml { background: var(--ml-bg); color: var(--ml-text); }
+    .plat-tiktok { background: var(--tiktok); color: #fff; }
+
+    .card-body { padding: 13px; display: flex; flex-direction: column; flex: 1; gap: 6px; }
+    .dept-tag { font-size: 11px; font-weight: 700; color: var(--accent-dark); text-transform: uppercase; }
+    .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .subcat { font-size: 12px; color: var(--muted); }
+    .price-box { margin-top: auto; padding-top: 8px; }
+    .price { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .price-note { font-size: 11px; color: var(--muted); display: block; margin-bottom: 10px; }
+
+    .btn-buy {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #fff;
+      background: var(--accent);
+    }
+    .btn-buy.btn-ml { background: #2d3277; }
+    .btn-buy.btn-tiktok { background: #111111; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .pechincha-section {
+      margin-top: 34px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+      border: 2px solid #fed7aa;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .pechincha-header h2 { font-size: 20px; font-weight: 800; color: #9a3412; margin-bottom: 6px; }
+    .pechincha-header p { font-size: 13.5px; color: #475569; margin-bottom: 16px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; background: #fff; font-family: inherit;
+    }
+    .field-full { grid-column: 1 / -1; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn-primary { background: #16a34a; color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .btn-secondary { background: #0f172a; color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+
+    .status-msg {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: var(--success-bg); color: var(--success); font-size: 13.5px; font-weight: 600; display: none;
+    }
+    .quick-search-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .quick-search-links a {
+      font-size: 12.5px; font-weight: 700; color: #0f172a; background: #fff;
+      border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; text-decoration: none;
+    }
+
+    footer { margin-top: 28px; text-align: center; font-size: 12.5px; color: var(--muted); padding: 0 16px; }
+    footer a { color: #0f172a; font-weight: 700; text-decoration: none; }
+
+    .fab {
+      position: fixed; right: 16px; bottom: 16px; background: #16a34a; color: #fff;
+      text-decoration: none; font-weight: 800; font-size: 13.5px; padding: 12px 16px;
+      border-radius: 999px; box-shadow: 0 8px 22px rgba(22, 163, 74, 0.35); z-index: 30;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .thumb { height: 124px; }
+      .card-body { padding: 10px; }
+      .card-title { font-size: 13px; }
+      .price { font-size: 17px; }
+      .count-label { width: 100%; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-badge">KR</div>
+          <div>
+            <h1>KR Achadinhos PRO</h1>
+            <p>Variedades selecionadas • Shopee, Mercado Livre &amp; TikTok Shop</p>
+          </div>
+        </div>
+        <a class="btn-pechincha-top" href="#pechincha">Pedir Pechincha</a>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="Busque por código (ex.: MOD-02), produto ou categoria..." autocomplete="off" />
+      </div>
+    </div>
+  </header>
+
+  <nav class="dept-bar" aria-label="Departamentos">
+    <div class="container">
+      <div class="dept-scroll" id="deptPills"></div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="filters">
+      <select id="subcatFilter" aria-label="Filtrar por subcategoria">
+        <option value="TODAS">Todas as subcategorias</option>
+      </select>
+
+      <select id="platFilter" aria-label="Filtrar por plataforma">
+        <option value="TODAS">Todas as plataformas</option>
+        <option value="Shopee">Shopee</option>
+        <option value="Mercado Livre">Mercado Livre</option>
+        <option value="TikTok Shop">TikTok Shop</option>
+      </select>
+
+      <select id="priceFilter" aria-label="Filtrar por preço">
+        <option value="99999">Qualquer preço</option>
+        <option value="20">Até R$ 20</option>
+        <option value="30">Até R$ 30</option>
+        <option value="50">Até R$ 50</option>
+        <option value="100">Até R$ 100</option>
+        <option value="350">Até R$ 350</option>
+      </select>
+
+      <span class="source-pill" id="sourcePill" title="Origem atual dos dados">Carregando...</span>
+      <span class="count-label" id="countLabel"></span>
+    </div>
+
+    <section class="grid" id="productGrid" aria-live="polite"></section>
+
+    <section class="pechincha-section" id="pechincha">
+      <div class="pechincha-header">
+        <h2>Caçador de Pechincha — Não achou? A gente procura!</h2>
+        <p>Diga o produto e quanto quer pagar. Pesquisamos as melhores ofertas na <strong>Shopee</strong>, <strong>Mercado Livre</strong> e <strong>TikTok Shop</strong> e enviamos o link verificado para você.</p>
+      </div>
+
+      <form id="pechinchaForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="reqProduto">O que você procura? *</label>
+            <input id="reqProduto" type="text" required placeholder="Ex.: Tênis Nike, Kit balão infantil..." />
+          </div>
+
+          <div class="field">
+            <label for="reqPreco">Até quanto quer pagar? (R$)</label>
+            <input id="reqPreco" type="text" placeholder="Ex.: 350,00" />
+          </div>
+
+          <div class="field">
+            <label for="reqDept">Departamento</label>
+            <select id="reqDept">
+              <option value="Qualquer">Qualquer departamento</option>
+              <option value="Artigos de Festa">Artigos de Festa</option>
+              <option value="Brinquedos">Brinquedos</option>
+              <option value="Roupa Infantil">Roupa Infantil</option>
+              <option value="Casa e Organização">Casa e Organização</option>
+              <option value="Eletrodomésticos">Eletrodomésticos</option>
+              <option value="Tech e Eletrônicos">Tech e Eletrônicos</option>
+              <option value="Limpeza">Limpeza</option>
+              <option value="Beleza e Cuidados">Beleza e Cuidados</option>
+              <option value="Volta às Aulas / Papelaria">Volta às Aulas / Papelaria</option>
+              <option value="Moda e Acessórios">Moda e Acessórios</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="reqPlat">Plataforma preferida</label>
+            <select id="reqPlat">
+              <option value="Qualquer (mais barato)">Qualquer (mais barato)</option>
+              <option value="Shopee">Shopee</option>
+              <option value="Mercado Livre">Mercado Livre</option>
+              <option value="TikTok Shop">TikTok Shop</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="reqContato">Seu WhatsApp ou @Instagram</label>
+            <input id="reqContato" type="text" placeholder="Ex.: @seuinsta ou (11) 9..." />
+          </div>
+
+          <div class="field field-full">
+            <label for="reqObs">Detalhes (cor, tamanho, idade, tema da festa...)</label>
+            <textarea id="reqObs" rows="2" placeholder="Opcional: ajude a gente a achar exatamente o que você precisa."></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Enviar pedido de pechincha no WhatsApp</button>
+          <button type="button" class="btn-secondary" id="copyReqBtn">Copiar pedido</button>
+        </div>
+      </form>
+
+      <div class="status-msg" id="statusMsg"></div>
+      <div class="quick-search-links" id="quickSearchLinks" style="display:none;"></div>
+    </section>
+
+    <footer>
+      <p>Siga no Instagram: <a href="https://instagram.com/krachadinhospro" target="_blank" rel="noopener noreferrer">@krachadinhospro</a></p>
+      <p style="margin-top: 6px;">Transparência: alguns links deste site são links de afiliado. Você não paga nada a mais por isso e ajuda o KR Achadinhos PRO a continuar garimpando ofertas.</p>
+    </footer>
+  </main>
+
+  <a class="fab" href="#pechincha">Pedir Produto</a>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO KR ACHADINHOS PRO
+    // =========================================================================
+    const WHATSAPP_NUMERO = "5511940177709";
+
+    // 1) Cole aqui o link CSV publicado da sua planilha no Google Sheets
+    //    (Arquivo > Compartilhar > Publicar na Web > aba catalogo > formato CSV)
+    const GOOGLE_SHEETS_CSV_URL = "https://docs.google.com/spreadsheets/d/1bV4R4ruxyTxKJvgeRfEu-7xA_fWZu4juN3Ux1JeGSEw/gviz/tq?tqx=out:csv";
+
+    // 2) Opcional: cole aqui a URL do Google Apps Script (apps_script_pedidos.gs)
+    //    para registrar todos os pedidos de pechincha na aba "pedidos"
+    const GOOGLE_SHEETS_WEBHOOK = "";
+
+    const DEPT_ICONS = {
+      "Todos": "🛍️",
+      "Artigos de Festa": "🎉",
+      "Brinquedos": "🧸",
+      "Roupa Infantil": "👶",
+      "Casa e Organização": "🏠",
+      "Eletrodomésticos": "⚡",
+      "Tech e Eletrônicos": "📱",
+      "Limpeza": "🧹",
+      "Beleza e Cuidados": "💄",
+      "Volta às Aulas / Papelaria": "📚",
+      "Moda e Acessórios": "👕"
+    };
+
+    const FALLBACK_PRODUTOS = [
+      { codigo: "FES-01", departamento: "Artigos de Festa", subcategoria: "Pratinhos, Copos e Garfos", titulo: "Kit Descartáveis Festa Infantil (Prato, Copo e Garfo)", preco_ref: 24.90, plataforma: "Shopee", link_afiliado: "https://shopee.com.br/", imagem: "", ativo: true },
+      { codigo: "FES-02", departamento: "Artigos de Festa", subcategoria: "Balões", titulo: "Kit 50 Balões Bexiga Metálica Decoração de Festa", preco_ref: 15.90, plataforma: "Mercado Livre", link_afiliado: "https://www.mercadolivre.com.br/", imagem: "", ativo: true },
+      { codigo: "BRQ-01", departamento: "Brinquedos", subcategoria: "Blocos e Jogos", titulo: "Blocos de Montar Educativo Infantil 100 Peças", preco_ref: 34.90, plataforma: "Shopee", link_afiliado: "https://shopee.com.br/", imagem: "", ativo: true },
+      { codigo: "INF-01", departamento: "Roupa Infantil", subcategoria: "Conjuntos", titulo: "Conjunto Infantil Verão Algodão Confortável", preco_ref: 29.90, plataforma: "TikTok Shop", link_afiliado: "https://www.tiktok.com/", imagem: "", ativo: true },
+      { codigo: "CAS-01", departamento: "Casa e Organização", subcategoria: "Iluminação e Sensor", titulo: "Luminária LED com Sensor de Movimento Magnética USB", preco_ref: 19.90, plataforma: "Shopee", link_afiliado: "https://shopee.com.br/", imagem: "", ativo: true },
+      { codigo: "ELE-01", departamento: "Eletrodomésticos", subcategoria: "Ventilação", titulo: "Mini Ventilador de Mesa USB Silencioso 3 Velocidades", preco_ref: 44.90, plataforma: "Mercado Livre", link_afiliado: "https://www.mercadolivre.com.br/", imagem: "", ativo: true },
+      { codigo: "TEC-01", departamento: "Tech e Eletrônicos", subcategoria: "Áudio", titulo: "Fone Bluetooth TWS com Case Carregadora", preco_ref: 39.90, plataforma: "Shopee", link_afiliado: "https://shopee.com.br/", imagem: "", ativo: true },
+      { codigo: "LIM-01", departamento: "Limpeza", subcategoria: "Mops e Escovas", titulo: "Mop Giratório Multiuso com Refil de Microfibra", preco_ref: 49.90, plataforma: "Mercado Livre", link_afiliado: "https://www.mercadolivre.com.br/", imagem: "", ativo: true },
+      { codigo: "BEL-01", departamento: "Beleza e Cuidados", subcategoria: "Skincare", titulo: "Esponja de Limpeza Facial Elétrica Silicone", preco_ref: 22.90, plataforma: "Shopee", link_afiliado: "https://shopee.com.br/", imagem: "", ativo: true },
+      { codigo: "ESC-01", departamento: "Volta às Aulas / Papelaria", subcategoria: "Estojos e Canetas", titulo: "Estojo Escolar Grande Organizador 100 Pens", preco_ref: 28.90, plataforma: "Mercado Livre", link_afiliado: "https://www.mercadolivre.com.br/", imagem: "", ativo: true },
+      { codigo: "MOD-01", departamento: "Moda e Acessórios", subcategoria: "Acessórios", titulo: "Kit Strass e Adesivos Faciais Brilho Pré-Carnaval", preco_ref: 14.90, plataforma: "TikTok Shop", link_afiliado: "https://www.tiktok.com/", imagem: "", ativo: true },
+      { codigo: "MOD-02", departamento: "Moda e Acessórios", subcategoria: "Calçados", titulo: "Tênis Nike Revolution 8 Masculino (Azul Marinho / Marrom)", preco_ref: 315.78, plataforma: "Mercado Livre", link_afiliado: "https://www.mercadolivre.com.br/tenis-nike-revolution-8-masculino/up/MLBU4073318881", imagem: "", ativo: true }
+    ];
+
+    let produtos = [];
+    let selectedDept = "Todos";
+
+    const deptPills = document.getElementById("deptPills");
+    const subcatFilter = document.getElementById("subcatFilter");
+    const platFilter = document.getElementById("platFilter");
+    const priceFilter = document.getElementById("priceFilter");
+    const searchInput = document.getElementById("searchInput");
+    const productGrid = document.getElementById("productGrid");
+    const countLabel = document.getElementById("countLabel");
+    const sourcePill = document.getElementById("sourcePill");
+
+    function parsePrice(val) {
+      if (typeof val === "number") return val;
+      const clean = String(val || "0")
+        .replace(/[^\d,.-]/g, "")
+        .replace(/\.(?=\d{3}(?:,|$))/g, "")
+        .replace(",", ".");
+      const num = parseFloat(clean);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatBRL(val) {
+      return parsePrice(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    // Parser CSV leve (suporta aspas e vírgulas dentro do título)
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function parseCSV(csvText) {
+      const lines = csvText.replace(/\r/g, "").split("\n").filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
+      return lines.slice(1).map(line => {
+        const cols = parseCSVLine(line);
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = cols[i] || ""; });
+        const ativoRaw = String(obj.ativo || "SIM").toUpperCase();
+        return {
+          codigo: obj.codigo || "",
+          departamento: obj.departamento || "Casa e Organização",
+          subcategoria: obj.subcategoria || "",
+          titulo: obj.titulo || "",
+          preco_ref: parsePrice(obj.preco_ref),
+          plataforma: obj.plataforma || "Shopee",
+          link_afiliado: obj.link_afiliado || "#",
+          imagem: obj.imagem || "",
+          ativo: !["NAO", "NÃO", "FALSE", "0"].includes(ativoRaw)
+        };
+      }).filter(p => p.codigo && p.titulo);
+    }
+
+    function getPlatClass(plat) {
+      const p = (plat || "").toLowerCase();
+      if (p.includes("mercado")) return { badge: "plat-ml", btn: "btn-ml" };
+      if (p.includes("tiktok")) return { badge: "plat-tiktok", btn: "btn-tiktok" };
+      return { badge: "plat-shopee", btn: "" };
+    }
+
+    function renderDeptPills() {
+      const depts = ["Todos", ...Object.keys(DEPT_ICONS).filter(d => d !== "Todos")];
+      deptPills.innerHTML = depts.map(dept => `
+        <button class="pill ${selectedDept === dept ? "active" : ""}" data-dept="${dept}">
+          ${DEPT_ICONS[dept] || "📦"} ${dept}
+        </button>
+      `).join("");
+
+      deptPills.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedDept = btn.dataset.dept;
+          renderDeptPills();
+          renderSubcats();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderSubcats() {
+      const base = selectedDept === "Todos" ? produtos : produtos.filter(p => p.departamento === selectedDept);
+      const subcats = [...new Set(base.map(p => p.subcategoria).filter(Boolean))].sort();
+      subcatFilter.innerHTML = `<option value="TODAS">Todas as subcategorias</option>` +
+        subcats.map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function renderProducts() {
+      const query = searchInput.value.trim().toLowerCase();
+      const subcat = subcatFilter.value;
+      const plat = platFilter.value;
+      const maxPrice = Number(priceFilter.value);
+
+      const filtered = produtos.filter(p => {
+        if (p.ativo === false) return false;
+        if (selectedDept !== "Todos" && p.departamento !== selectedDept) return false;
+        if (subcat !== "TODAS" && p.subcategoria !== subcat) return false;
+        if (plat !== "TODAS" && p.plataforma !== plat) return false;
+        if (parsePrice(p.preco_ref) > maxPrice) return false;
+        if (query) {
+          const hay = `${p.codigo} ${p.titulo} ${p.departamento} ${p.subcategoria} ${p.plataforma}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? "achadinho" : "achadinhos"}`;
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>Não encontramos esse item na vitrine ainda</h3>
+            <p>Use o <strong>Caçador de Pechincha</strong> logo abaixo — pesquisamos na Shopee, Mercado Livre e TikTok Shop para você!</p>
+            <a class="btn-pechincha-top" href="#pechincha" id="prefillBtn">Pedir "${searchInput.value.trim() || "esse produto"}" agora</a>
+          </div>
+        `;
+        const prefillBtn = document.getElementById("prefillBtn");
+        if (prefillBtn && searchInput.value.trim()) {
+          prefillBtn.addEventListener("click", () => {
+            document.getElementById("reqProduto").value = searchInput.value.trim();
+          });
+        }
+        return;
+      }
+
+      productGrid.innerHTML = filtered.map(p => {
+        const cls = getPlatClass(p.plataforma);
+        const icon = DEPT_ICONS[p.departamento] || "📦";
+        return `
+          <article class="card">
+            <div class="thumb">
+              ${p.imagem
+                ? `<img src="${p.imagem}" alt="${p.titulo}" loading="lazy" />`
+                : `<span class="thumb-placeholder" aria-hidden="true">${icon}</span>`
+              }
+              <span class="code-badge">#${p.codigo}</span>
+              <span class="plat-badge ${cls.badge}">${p.plataforma}</span>
+            </div>
+            <div class="card-body">
+              <span class="dept-tag">${p.departamento}</span>
+              <h3 class="card-title">${p.titulo}</h3>
+              <span class="subcat">${p.subcategoria || ""}</span>
+              <div class="price-box">
+                <span class="price">${formatBRL(p.preco_ref)}</span>
+                <span class="price-note">Preço sujeito a alteração na loja</span>
+                <a class="btn-buy ${cls.btn}" href="${p.link_afiliado}" target="_blank" rel="noopener noreferrer">
+                  Ver na ${p.plataforma} ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadProdutos() {
+      // 1) Tenta carregar ao vivo do Google Sheets (CSV publicado)
+      if (GOOGLE_SHEETS_CSV_URL) {
+        try {
+          const res = await fetch(GOOGLE_SHEETS_CSV_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("Sheets falhou");
+          const rows = parseCSV(await res.text());
+          if (rows.length > 0) {
+            produtos = rows;
+            sourcePill.textContent = "Google Sheets ao vivo";
+            renderDeptPills(); renderSubcats(); renderProducts();
+            return;
+          }
+        } catch {}
+      }
+
+      // 2) Tenta carregar do produtos.json no GitHub Pages
+      try {
+        const res = await fetch("./produtos.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("JSON falhou");
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) {
+          produtos = data;
+          sourcePill.textContent = "Catálogo local (JSON)";
+          renderDeptPills(); renderSubcats(); renderProducts();
+          return;
+        }
+      } catch {}
+
+      // 3) Catálogo reserva embutido
+      produtos = FALLBACK_PRODUTOS;
+      sourcePill.textContent = "Catálogo demonstração";
+      renderDeptPills(); renderSubcats(); renderProducts();
+    }
+
+    searchInput.addEventListener("input", renderProducts);
+    subcatFilter.addEventListener("change", renderProducts);
+    platFilter.addEventListener("change", renderProducts);
+    priceFilter.addEventListener("change", renderProducts);
+
+    function buildRequestText() {
+      const produto = document.getElementById("reqProduto").value.trim();
+      const preco = document.getElementById("reqPreco").value.trim() || "Não informado";
+      const dept = document.getElementById("reqDept").value;
+      const plat = document.getElementById("reqPlat").value;
+      const contato = document.getElementById("reqContato").value.trim() || "Não informado";
+      const obs = document.getElementById("reqObs").value.trim() || "Sem observações";
+
+      return [
+        "*[PECHINCHA] KR Achadinhos PRO*",
+        `- Produto: ${produto}`,
+        `- Preço desejado: ${preco}`,
+        `- Departamento: ${dept}`,
+        `- Plataforma preferida: ${plat}`,
+        `- Contato: ${contato}`,
+        `- Detalhes: ${obs}`
+      ].join("\n");
+    }
+
+    function showQuickLinks(term) {
+      const q = encodeURIComponent(term);
+      const wrap = document.getElementById("quickSearchLinks");
+      wrap.style.display = "flex";
+      wrap.innerHTML = `
+        <a href="https://shopee.com.br/search?keyword=${q}" target="_blank" rel="noopener noreferrer">Buscar "${term}" na Shopee ↗</a>
+        <a href="https://lista.mercadolivre.com.br/${q}" target="_blank" rel="noopener noreferrer">Buscar no Mercado Livre ↗</a>
+      `;
+    }
+
+    document.getElementById("pechinchaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const produto = document.getElementById("reqProduto").value.trim();
+      if (!produto) return;
+
+      const text = buildRequestText();
+      const status = document.getElementById("statusMsg");
+
+      if (GOOGLE_SHEETS_WEBHOOK) {
+        try {
+          await fetch(GOOGLE_SHEETS_WEBHOOK, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              produto,
+              preco: document.getElementById("reqPreco").value.trim(),
+              departamento: document.getElementById("reqDept").value,
+              plataforma: document.getElementById("reqPlat").value,
+              contato: document.getElementById("reqContato").value.trim(),
+              obs: document.getElementById("reqObs").value.trim()
+            })
+          });
+        } catch {}
+      }
+
+      status.style.display = "block";
+      status.innerHTML = `Pedido montado! Abrindo seu WhatsApp para enviar ao KR Achadinhos PRO. Vamos pesquisar a melhor oferta para <strong>${produto}</strong>.`;
+      showQuickLinks(produto);
+
+      const waUrl = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("copyReqBtn").addEventListener("click", async () => {
+      const produto = document.getElementById("reqProduto").value.trim();
+      if (!produto) { document.getElementById("reqProduto").focus(); return; }
+      const status = document.getElementById("statusMsg");
+      try {
+        await navigator.clipboard.writeText(buildRequestText());
+        status.style.display = "block";
+        status.textContent = "Pedido copiado! Cole no WhatsApp ou Direct do @krachadinhospro.";
+        showQuickLinks(produto);
+      } catch {
+        status.style.display = "block";
+        status.textContent = "Use o botão verde do WhatsApp para enviar o pedido.";
+      }
+    });
+
+    loadProdutos();
+  </script>
+</body>
+</html>
