@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(177)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(177)
-    expect(mergeCatalog(seedProducts)).toHaveLength(177)
+    expect(merged).toHaveLength(180)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(180)
+    expect(mergeCatalog(seedProducts)).toHaveLength(180)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -131,9 +131,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 119 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 122 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(119)
+    expect(shopee).toHaveLength(122)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -1276,6 +1276,36 @@ describe('catálogo Mercado Livre', () => {
     // CDN da Shopee — NÃO está no catálogo.
     expect(
       seedProducts.some((p) => p.affiliateUrl?.includes('AKdFxCsolW')),
+    ).toBe(false)
+  })
+  it('tem 3 dos 4 Shopee fortes da tarde de 27/12 com link dele gerado no painel e foto real', () => {
+    const LEVA_TARDE_IDS = [
+      'conjunto-lingerie-tule-coracao-bordado-anabella-9pgzu3ffhg',
+      'macaquinho-feminino-tecido-alfaiataria-rl-modas-9fnzhkgicf',
+      'conjunto-plus-size-renda-tule-paris-anabella-9v495rgvxe',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_TARDE_IDS.includes(p.id))
+    expect(novos).toHaveLength(3)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    expect(novos.every((p) => p.category === 'moda')).toBe(true)
+    // Preços conferidos nos anúncios em 27/12/2026: Lingerie
+    // Anabella R$ 35,90; Macaquinho Alfaiataria R$ 143,80;
+    // Plus Size Paris R$ 36,90.
+    expect(novos.map((p) => p.priceCents)).toEqual([3590, 14380, 3690])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/9pgzU3FfHg',
+      'https://s.shopee.com.br/9fNZHkGIcf',
+      'https://s.shopee.com.br/9V495RGvxe',
+    ])
+    // Fotos reais dos anúncios, validadas (HTTP 200) em 27/12.
+    expect(
+      novos.every((p) => p.imageUrl?.includes('shopee.com.br/file/')),
+    ).toBe(true)
+    // O 4º do lote (Kit 2 Conjuntos Academia Anjostore10, link
+    // 9Kkit8HZId) ficou pendente: a foto real retornou 404 nos
+    // dois CDNs da Shopee — NÃO está no catálogo.
+    expect(
+      seedProducts.some((p) => p.affiliateUrl?.includes('9Kkit8HZId')),
     ).toBe(false)
   })
 })
