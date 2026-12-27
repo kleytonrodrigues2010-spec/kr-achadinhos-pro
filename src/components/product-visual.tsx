@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { categoryGradients, categoryIcons } from '@/components/category-icon'
 import { cn } from '@/lib/utils'
 import type { Product } from '@/lib/types'
@@ -592,7 +593,10 @@ function GenericCover({
   product: Product
   className?: string
 }) {
-  const [from, to, accent] = GENERIC_BG[product.category]
+  // Registros antigos podem ter categorias fora do conjunto atual.
+  const [from, to, accent] = GENERIC_BG[product.category] ?? GENERIC_BG.casa
+  const platform = String(product.platform)
+  const platformLabel = platform === 'shopee' ? 'Shopee' : platform === 'mercado-livre' || platform === 'mercadolivre' ? 'Mercado Livre' : platform === 'tiktok-shop' ? 'TikTok Shop' : 'Loja'
   const label =
     product.name.length > 34 ? `${product.name.slice(0, 34)}…` : product.name
   return (
@@ -656,12 +660,7 @@ function GenericCover({
         fontSize="16"
         fill="#cbd5e1"
       >
-        {product.platform === 'shopee'
-          ? 'Shopee'
-          : product.platform === 'mercado-livre'
-            ? 'Mercado Livre'
-            : 'TikTok Shop'}{' '}
-        · arte ilustrativa
+        {platformLabel} · arte ilustrativa
       </text>
       <circle cx="342" cy="350" r="21" fill={accent} />
       <text
@@ -679,6 +678,21 @@ function GenericCover({
   )
 }
 
+// URLs do catálogo legado conferidas em 27/12/2026: arquivo inexistente ou placeholder do fornecedor.
+// Não tentar carregar novamente até que o admin cadastre uma foto real diferente.
+const KNOWN_LEGACY_PLACEHOLDER_IMAGES = new Set([
+  'https://www.tiktok.com/shop/images/brinquedo-educativo.jpg',
+  'https://cf.shopee.com.br/file/br-11134207-7r98o1d4e5f6',
+  'https://cf.shopee.com.br/file/br-11134207-7r98o1z2x3y4',
+  'https://http2.mlstatic.com/D_NQ_NP_2X_fone-tws.webp',
+  'https://http2.mlstatic.com/D_NQ_NP_2X_garrafa-termica-1l.webp',
+  'https://http2.mlstatic.com/D_NQ_NP_2X_kit-ferramentas.webp',
+  'https://www.amazon.com.br/images/I/lampada-led-inteligente.jpg',
+  'https://cf.shopee.com.br/file/br-11134207-7r98o1a1b2c3',
+  'https://www.tiktok.com/shop/images/serum-vitamina-c.jpg',
+  'https://www.amazon.com.br/images/I/tenis-corrida-leve.jpg',
+])
+
 /** Imagem do produto (URL direta da CDN/Storage), capa ilustrativa KR ou arte da categoria. */
 export function ProductVisual({
   product,
@@ -691,10 +705,14 @@ export function ProductVisual({
   width?: number
   priority?: boolean
 }) {
-  const Icon = categoryIcons[product.category]
-  // URLs legadas /imagens/* (Netlify Blobs) não existem mais: usa a capa/arte
-  if (product.imageUrl && /^https:\/\//.test(product.imageUrl)) {
-    const src = product.imageUrl
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const Icon = categoryIcons[product.category] ?? categoryIcons.tecnologia
+  const src = product.imageUrl
+  const knownPlaceholder = !!src && KNOWN_LEGACY_PLACEHOLDER_IMAGES.has(src)
+  const failedPhoto = !!src && (knownPlaceholder || failedSrc === src)
+  // URLs legadas /imagens/* (Netlify Blobs) não existem mais: usa a capa/arte.
+  // Uma foto nova com URL diferente é tentada normalmente.
+  if (src && /^https:\/\//.test(src) && !failedPhoto) {
     return (
       <img
         src={src}
@@ -703,11 +721,13 @@ export function ProductVisual({
         height={width}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
+        onError={() => setFailedSrc(src)}
         className={cn('aspect-square w-full object-cover', className)}
       />
     )
   }
-  if (coverFor(product))
+  // Quando a foto falha, use arte genérica, sem atribuir características não verificadas.
+  if (!failedPhoto && coverFor(product))
     return <ProductCover product={product} className={className} />
   if (!product.isDemo)
     return <GenericCover product={product} className={className} />
@@ -723,7 +743,7 @@ export function ProductVisual({
       <div
         className={cn(
           'absolute inset-0 bg-gradient-to-br',
-          categoryGradients[product.category],
+          categoryGradients[product.category] ?? categoryGradients.tecnologia,
         )}
       />
       <div className="absolute -right-10 -bottom-10 size-40 rounded-full bg-neon/10 blur-2xl" />
