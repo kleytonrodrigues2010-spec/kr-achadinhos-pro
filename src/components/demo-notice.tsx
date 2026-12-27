@@ -1,4 +1,5 @@
-import { BadgeInfo, FlaskConical } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+  import { BadgeInfo, FlaskConical } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function DemoBadge({ className }: { className?: string }) {
@@ -57,9 +58,9 @@ export function AffiliateDisclosure({ className, compact = false }: { className?
           <>
             {' '}A compra, o pagamento, o frete e as trocas acontecem sempre na
             plataforma oficial. Preços podem mudar na loja.{' '}
-            <a href="/aviso-de-afiliados" className="font-semibold text-highlight underline-offset-2 hover:underline">
+            <Link to="/aviso-de-afiliados" className="font-semibold text-highlight underline-offset-2 hover:underline">
               Saiba mais
-            </a>
+            </Link>
           </>
         )}
       </span>
