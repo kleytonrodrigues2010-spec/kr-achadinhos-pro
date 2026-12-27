@@ -379,7 +379,7 @@ export function ShareSiteBar() {
             )}
           >
             <ImageDown className="size-[18px]" aria-hidden />
-            {generatingArt ? 'Gerando arte…' : '📸 Arte pro Instagram'}
+            {generatingArt ? 'Gerando arte…' : 'Arte pro Instagram'}
           </button>
           <button
             type="button"
