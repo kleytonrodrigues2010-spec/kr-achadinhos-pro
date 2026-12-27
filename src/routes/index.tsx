@@ -218,7 +218,7 @@ function Home() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {categories.map((c) => {
               const Icon = categoryIcons[c.id]
-              const count = products.filter((p) => p.category === c.id).length
+              const count = products.filter((p) => p.category === c.id).length; if (count === 0) return null
               return (
                 <Link
                   key={c.id}
@@ -232,7 +232,7 @@ function Home() {
                   <span className="min-w-0">
                     <span className="block font-semibold">{c.label}</span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      {count} produtos
+                      {count} {count === 1 ? 'produto' : 'produtos'}
                     </span>
                   </span>
                 </Link>
