@@ -81,12 +81,13 @@ export function PlatformBadge({
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold tracking-wide',
-        styles[platform],
+        // registros legados podem ter plataforma fora da lista: selo neutro
+        styles[platform] ?? 'bg-muted text-muted-foreground ring-1 ring-border',
         className,
       )}
     >
       {platform === 'tiktok-shop' && <PlatformMark platform={platform} className="-ml-1 size-3.5" />}
-      {platformLabels[platform]}
+      {platformLabels[platform] ?? 'Sem plataforma'}
     </span>
   )
 }

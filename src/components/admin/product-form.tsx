@@ -34,8 +34,18 @@ type Initial = (Product & { published: boolean }) | null
 
 function isoToDateInput(iso: string | null): string {
   if (!iso) return ''
+  const d = new Date(iso)
+  // registros legados podem trazer datas ilegíveis: trata como vazio
+  if (Number.isNaN(d.getTime())) return ''
   // data no fuso de Brasília, formato AAAA-MM-DD
-  return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
+  return d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
+}
+
+/** AAAA-MM-DD → ISO, ou null quando o texto não é uma data válida. */
+function dateInputToIso(v: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null
+  const d = new Date(`${v}T00:00:00-03:00`)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString()
 }
 
 function todayInput(): string {
@@ -57,15 +67,28 @@ export function ProductForm({ initial, prefill }: { initial: Initial; prefill?: 
   const prefillCategory = categories.some((c) => c.id === prefill?.category)
     ? (prefill!.category as CategoryId)
     : undefined
+  // Registros antigos podem vir do banco com plataforma/categoria vazias ou
+  // fora da lista atual: valida contra a lista antes de usar, senão o
+  // formulário quebra ao montar (ex.: affiliateHosts[platform] indefinido).
+  const initialPlatform = platforms.some((p) => p.id === initial?.platform)
+    ? (initial!.platform as PlatformId)
+    : undefined
+  const initialCategory = categories.some((c) => c.id === initial?.category)
+    ? (initial!.category as CategoryId)
+    : undefined
   const router = useRouter()
   const fileRef = useRef<HTMLInputElement>(null)
-  const [platform, setPlatform] = useState<PlatformId>(initial?.platform ?? prefillPlatform ?? 'tiktok-shop')
-  const [category, setCategory] = useState<CategoryId>(initial?.category ?? prefillCategory ?? 'tecnologia')
+  const [platform, setPlatform] = useState<PlatformId>(initialPlatform ?? prefillPlatform ?? 'tiktok-shop')
+  const [category, setCategory] = useState<CategoryId>(initialCategory ?? prefillCategory ?? 'tecnologia')
   const [name, setName] = useState(initial?.name ?? prefill?.name ?? '')
   const [price, setPrice] = useState(initial ? centsToInput(initial.priceCents) : '')
   const [description, setDescription] = useState(initial?.description ?? '')
-  const [highlights, setHighlights] = useState(initial?.highlights.join('\n') ?? '')
-  const [tags, setTags] = useState(initial?.tags.join(', ') ?? prefill?.tags ?? '')
+  const [highlights, setHighlights] = useState(
+    Array.isArray(initial?.highlights) ? initial.highlights.join('\n') : '',
+  )
+  const [tags, setTags] = useState(
+    Array.isArray(initial?.tags) ? initial.tags.join(', ') : (prefill?.tags ?? ''),
+  )
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? '')
   const [imageAuthorized, setImageAuthorized] = useState(!!initial?.imageUrl)
   const [affiliateUrl, setAffiliateUrl] = useState(initial?.affiliateUrl ?? '')
@@ -73,7 +96,7 @@ export function ProductForm({ initial, prefill }: { initial: Initial; prefill?: 
     isoToDateInput(initial?.affiliateLinkCreatedAt ?? null) || todayInput(),
   )
   const [expiresAt, setExpiresAt] = useState(
-    initial?.platform === 'tiktok-shop' ? '' : isoToDateInput(initial?.affiliateLinkExpiresAt ?? null),
+    initialPlatform === 'tiktok-shop' ? '' : isoToDateInput(initial?.affiliateLinkExpiresAt ?? null),
   )
   const [compareGroup, setCompareGroup] = useState(initial?.compareGroup ?? '')
   const [featured, setFeatured] = useState(initial?.featured ?? false)
@@ -84,13 +107,10 @@ export function ProductForm({ initial, prefill }: { initial: Initial; prefill?: 
   const [uploading, setUploading] = useState(false)
 
   const isTikTok = platform === 'tiktok-shop'
+  const createdIso = dateInputToIso(createdAt)
   const computedExpiry =
-    affiliateUrl && createdAt
-      ? defaultExpiry(
-          platform,
-          new Date(`${createdAt}T00:00:00-03:00`).toISOString(),
-          expiresAt ? new Date(`${expiresAt}T00:00:00-03:00`).toISOString() : null,
-        )
+    affiliateUrl && createdIso
+      ? defaultExpiry(platform, createdIso, expiresAt ? dateInputToIso(expiresAt) : null)
       : null
 
   // pré-visualização do cartão com os dados atuais do formulário
@@ -251,7 +271,7 @@ export function ProductForm({ initial, prefill }: { initial: Initial; prefill?: 
           <Field
             id="link"
             label="Link de afiliado"
-            hint={`Domínios aceitos: ${affiliateHosts[platform].join(', ')} (https).`}
+            hint={`Domínios aceitos: ${(affiliateHosts[platform] ?? []).join(', ')} (https).`}
             error={err('affiliateUrl')}
           >
             <Input id="link" type="url" placeholder="https://" value={affiliateUrl} onChange={(e) => setAffiliateUrl(e.target.value)} aria-invalid={!!errors.affiliateUrl} />

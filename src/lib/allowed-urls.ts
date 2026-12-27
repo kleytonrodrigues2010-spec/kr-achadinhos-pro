@@ -42,7 +42,8 @@ function parseHttps(value: string): URL | null {
 /** Valida se o link pertence a um domínio oficial da plataforma escolhida. */
 export function isAllowedAffiliateUrl(value: string, platform: PlatformId): boolean {
   const url = parseHttps(value.trim())
-  return !!url && matchesHost(url.hostname, affiliateHosts[platform])
+  // plataforma fora da lista (registro legado) não tem domínios aceitos
+  return !!url && matchesHost(url.hostname, affiliateHosts[platform] ?? [])
 }
 
 /** Aceita imagens enviadas pelo painel ou hospedadas nas CDNs oficiais das plataformas. */
