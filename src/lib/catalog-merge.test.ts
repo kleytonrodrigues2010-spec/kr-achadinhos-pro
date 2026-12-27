@@ -508,22 +508,18 @@ describe('catálogo Mercado Livre', () => {
     const halter = novos.find((p) => p.id.includes('halter-emborrachado'))
     expect(halter!.name).toContain('unidade')
   })
-  it('sem foto real só a lâmpada do TikTok, os 3 da leva de 19/12 à noite e o Xbox Gift Card de 21/12 (capa ilustrativa KR)', () => {
+  it('sem foto real só a lâmpada do TikTok (capa ilustrativa KR)', () => {
     // Foto da lâmpada não é exposta fora do app do TikTok (link direto de
-    // produto, sem og:image); os demais 47 sem foto ganharam a foto real em
-    // 19/12. Os 3 novos (shorts cinta, creatina Growth e kit Empalux) têm
-    // vídeo como mídia principal do anúncio — sem foto real por enquanto.
-    // A Caixa de Som Torre Pulse SP518 (20/12) entrou sem foto, mas a foto
-    // real foi recuperada do CDN da Shopee no mesmo dia (ver teste dela).
-    // O Xbox Gift Card R$ 100 (21/12, lote 1 do Radar ML 50) entrou sem
-    // foto: nenhuma foto mlstatic válida do cartão BR foi localizada.
+    // produto, sem og:image; o TikTok bloqueia o acesso automatizado com
+    // captcha) — segue pendente de print/navegador logado. Os demais sem
+    // foto ganharam a foto real: os 47 primeiros em 19/12 e, em 27/12/2026,
+    // os 3 da leva de 19/12 à noite (shorts cinta, creatina Growth e kit
+    // Empalux, via og:image do próprio link de afiliado da Shopee) e o
+    // Xbox Gift Card de 21/12 (og:image da página social dele no ML,
+    // forma -O).
     const semFoto = seedProducts.filter((p) => !p.imageUrl)
     expect(semFoto.map((p) => p.id)).toEqual([
       'lampada-noturna-led-sensor-usb',
-      'shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw',
-      'creatina-monohidratada-growth-supplements-shopee-akd3ifixee',
-      'kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3',
-      'xbox-cartao-presente-100-gift-card-digital-2zfacuv',
     ])
     const tiktokComFoto = seedProducts.filter(
       (p) => p.platform === 'tiktok-shop' && p.imageUrl,
@@ -555,12 +551,16 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/AKd3ifIXeE',
       'https://s.shopee.com.br/9pgn7ltEq3',
     ])
-    // TOYADENT e regata têm foto real do anúncio; os outros 3 (mídia
-    // principal em vídeo) seguem com capa ilustrativa KR.
+    // Os 5 têm foto real do anúncio: TOYADENT e regata desde 19/12; os
+    // outros 3 (mídia principal em vídeo) ganharam a foto em 27/12/2026
+    // via og:image do próprio link de afiliado da Shopee.
     const comFoto = novos.filter((p) => p.imageUrl)
     expect(comFoto.map((p) => p.id)).toEqual([
       'pasta-espuma-toyadent-muda-de-cor-90g-shopee-5auxycbr4',
+      'shorts-cinta-modelador-levanta-bumbum-shopee-9fnmvhl8cw',
       'blusa-regata-feminina-gola-boba-drapeada-shopee-8krzkqybpo',
+      'creatina-monohidratada-growth-supplements-shopee-akd3ifixee',
+      'kit-3-lampadas-led-empalux-30w-e27-shopee-9pgn7lteq3',
     ])
     expect(
       comFoto.every((p) => p.imageUrl?.includes('img.susercontent.com')),
@@ -1216,16 +1216,16 @@ describe('catálogo Mercado Livre', () => {
       'casa',
     ])
     // Fotos reais do CDN do ML (formato -O), validadas e
-    // conferidas visualmente — menos o Xbox Gift Card, que entra
-    // com capa ilustrativa KR (imageUrl null).
-    const comFoto = novos.filter(
-      (p) => p.id !== 'xbox-cartao-presente-100-gift-card-digital-2zfacuv',
-    )
+    // conferidas visualmente — inclusive o Xbox Gift Card, que entrou
+    // sem foto em 21/12 e ganhou a foto real em 27/12/2026 (og:image
+    // da página social dele no ML).
+    const comFoto = novos.filter((p) => p.imageUrl)
+    expect(comFoto).toHaveLength(7)
     expect(comFoto.every((p) => p.imageUrl?.includes('mlstatic.com'))).toBe(
       true,
     )
     const xbox = novos.find((p) => p.id.includes('xbox'))
-    expect(xbox!.imageUrl).toBeNull()
+    expect(xbox!.imageUrl).toContain('D_NQ_NP_622449-MLA121722467684_122026-O')
     const bravecto = novos.find((p) => p.id.includes('bravecto'))
     expect(bravecto!.name).toContain('Bravecto')
     const ssd = novos.find((p) => p.id.includes('ssd-kingston'))

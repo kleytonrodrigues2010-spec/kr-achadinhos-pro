@@ -2194,7 +2194,8 @@ export const seedProducts: Product[] = [
     description: '',
     highlights: [],
     tags: [],
-    imageUrl: null,
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-7r98o-ltdnldgr2fco96',
     affiliateUrl: 'https://s.shopee.com.br/9fNMvHL8CW',
     affiliateLinkCreatedAt: '2026-12-19T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
@@ -2233,7 +2234,8 @@ export const seedProducts: Product[] = [
     description: '',
     highlights: [],
     tags: [],
-    imageUrl: null,
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-8259o-msdjsuyzmzgod8',
     affiliateUrl: 'https://s.shopee.com.br/AKd3ifIXeE',
     affiliateLinkCreatedAt: '2026-12-19T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
@@ -2252,7 +2254,8 @@ export const seedProducts: Product[] = [
     description: '',
     highlights: [],
     tags: [],
-    imageUrl: null,
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-82607-mlqpl5qdkiki89',
     affiliateUrl: 'https://s.shopee.com.br/9pgn7ltEq3',
     affiliateLinkCreatedAt: '2026-12-19T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
@@ -3471,7 +3474,8 @@ export const seedProducts: Product[] = [
     description: '',
     highlights: [],
     tags: [],
-    imageUrl: null,
+    imageUrl:
+      'https://http2.mlstatic.com/D_NQ_NP_622449-MLA121722467684_122026-O.webp',
     affiliateUrl: 'https://meli.la/2ZFACuv',
     affiliateLinkCreatedAt: '2026-12-21T00:00:00-03:00',
     affiliateLinkExpiresAt: null,
