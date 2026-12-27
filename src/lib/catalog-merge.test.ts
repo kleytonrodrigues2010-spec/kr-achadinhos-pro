@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(172)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(172)
-    expect(mergeCatalog(seedProducts)).toHaveLength(172)
+    expect(merged).toHaveLength(177)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(177)
+    expect(mergeCatalog(seedProducts)).toHaveLength(177)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -131,9 +131,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 114 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 119 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(114)
+    expect(shopee).toHaveLength(119)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&
@@ -1230,5 +1230,52 @@ describe('catálogo Mercado Livre', () => {
     expect(bravecto!.name).toContain('Bravecto')
     const ssd = novos.find((p) => p.id.includes('ssd-kingston'))
     expect(ssd!.name).toContain('NV3 1TB')
+  })
+  it('tem 5 dos 6 Shopee fortes de 27/12 com link dele gerado no painel e foto real', () => {
+    const LEVA_27_IDS = [
+      'alto-falante-triaxial-jbl-multisystem-6trms80-a00pyau5rq',
+      'bicicleta-infantil-nathor-aro-12-aajpktts6t',
+      'livro-mulheres-com-deus-365-dias-de-fe-auwg9vsbqz',
+      'macaquinho-fitness-alcinha-blackout-blends-9kkilmwcnm',
+      'camera-seguranca-jl-protec-4k-8mp-2-lentes-w9kf9bufh',
+    ]
+    const novos = seedProducts.filter((p) => LEVA_27_IDS.includes(p.id))
+    expect(novos).toHaveLength(5)
+    expect(novos.every((p) => p.platform === 'shopee')).toBe(true)
+    // Preços conferidos nos anúncios em 26/12/2026: JBL R$ 319,00
+    // (R$ 303,05 no Pix); Nathor R$ 237,50 no Pix; Livro
+    // R$ 16,60 (de R$ 39,90); Macaquinho R$ 44,99 (de R$ 47,99);
+    // Câmera R$ 168,15 no Pix.
+    expect(novos.map((p) => p.priceCents)).toEqual([
+      31900, 23750, 1660, 4499, 16815,
+    ])
+    expect(novos.map((p) => p.affiliateUrl)).toEqual([
+      'https://s.shopee.com.br/A00PYau5RQ',
+      'https://s.shopee.com.br/AAJpkttS6T',
+      'https://s.shopee.com.br/AUwg9VsBQZ',
+      'https://s.shopee.com.br/9KkilMwcnM',
+      'https://s.shopee.com.br/W9KF9BuFH',
+    ])
+    expect(novos.map((p) => p.category)).toEqual([
+      'automotivo',
+      'brinquedos',
+      'papelaria',
+      'moda',
+      'tecnologia',
+    ])
+    // Fotos reais dos anúncios, validadas (HTTP 200) em 27/12.
+    expect(
+      novos.every(
+        (p) =>
+          p.imageUrl?.includes('shopee.com.br/file/') ||
+          p.imageUrl?.includes('img.susercontent.com'),
+      ),
+    ).toBe(true)
+    // O 6º do lote (Capa de Telefone à Prova D'água para Banheiro
+    // com Bluetooth) ficou pendente: a foto real retornou 404 no
+    // CDN da Shopee — NÃO está no catálogo.
+    expect(
+      seedProducts.some((p) => p.affiliateUrl?.includes('AKdFxCsolW')),
+    ).toBe(false)
   })
 })

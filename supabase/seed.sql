@@ -1368,3 +1368,37 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Lote 27/12/2026 — 5 Shopee "fortes" escolhidos pelo Kleyton dos 8
+-- links que ele mandou em 26/12 (o 6º do lote, Capa de Telefone à
+-- Prova D'água para Banheiro com Bluetooth, ficou PENDENTE: a foto
+-- real do anúncio parou de responder no CDN da Shopee — 404 nas duas
+-- formas — e nenhuma outra rota entregou a foto; entra quando a foto
+-- voltar ou ele mandar print). Links de afiliado dele gerados no
+-- painel da Shopee em 27/12/2026. Preços conferidos nos anúncios em
+-- 26/12/2026: JBL Triaxial R$ 319,00 (R$ 303,05 no Pix; nota 4,8;
+-- 427 vendidos); Bicicleta Nathor Aro 12 R$ 237,50 no Pix
+-- (R$ 249,99 no cartão; nota 4,9; 481 vendidos); Livro Mulheres com
+-- Deus R$ 16,60 (de R$ 39,90; nota 5,0; +200 mil vendidos);
+-- Macaquinho Blackout Blends R$ 44,99 (de R$ 47,99; nota 4,9; 155
+-- vendidos); Câmera JL PROTEC 4K R$ 168,15 no Pix (R$ 176,99 no
+-- cartão; nota 4,9; +20 mil vendidos). Fotos reais validadas (HTTP
+-- 200, JPEG). Comissões não exibidas no painel — ficam "a
+-- confirmar", NÃO lançadas na tabela commissions.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('alto-falante-triaxial-jbl-multisystem-6trms80-a00pyau5rq', 'Par Alto Falante Triaxial JBL Multisystem 6TRMS80 6 Pol 160W RMS', 'automotivo', 'shopee', 31900, '', '[]'::jsonb, '[]'::jsonb, 'https://cf.shopee.com.br/file/br-11134207-81z1k-mgjfhz2sq8zrd2', 'https://s.shopee.com.br/A00PYau5RQ', '2026-12-27T00:00:00-03:00', null, null, false, false, true),
+  ('bicicleta-infantil-nathor-aro-12-aajpktts6t', 'Bicicleta Infantil Nathor Aro 12', 'brinquedos', 'shopee', 23750, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-7r98o-md4nw4kyc1f6ef', 'https://s.shopee.com.br/AAJpkttS6T', '2026-12-27T00:00:00-03:00', null, null, false, false, true),
+  ('livro-mulheres-com-deus-365-dias-de-fe-auwg9vsbqz', 'Livro Mulheres com Deus — 365 Dias de Fé Devocional', 'papelaria', 'shopee', 1660, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/sg-11134201-7rdxz-mc9mb2wz7xjld0', 'https://s.shopee.com.br/AUwg9VsBQZ', '2026-12-27T00:00:00-03:00', null, null, false, false, true),
+  ('macaquinho-fitness-alcinha-blackout-blends-9kkilmwcnm', 'Macaquinho Fitness de Alcinha Blackout Zero Transparência Blends Fitness', 'moda', 'shopee', 4499, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lo-mto5tu9if6dd50', 'https://s.shopee.com.br/9KkilMwcnM', '2026-12-27T00:00:00-03:00', null, null, false, false, true),
+  ('camera-seguranca-jl-protec-4k-8mp-2-lentes-w9kf9bufh', 'Câmera de Segurança JL PROTEC 4K 8MP 2 Lentes WiFi 355°', 'tecnologia', 'shopee', 16815, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134201-81ztc-mj6htjflukg333', 'https://s.shopee.com.br/W9KF9BuFH', '2026-12-27T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

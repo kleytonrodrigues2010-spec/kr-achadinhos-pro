@@ -324,6 +324,25 @@ import type { Product } from '@/lib/types'
  * Dados lidos das páginas reais dos anúncios em 26/12/2026.
  * Comissões não exibidas — ficam "a confirmar". Links do
  * TikTok Shop vencem em 100 dias: 05/04/2027.
+ *
+ * Em 27/12/2026 entraram 5 dos 6 Shopee "fortes" que ele
+ * escolheu dos links de 26/12 (links de afiliado dele gerados
+ * no painel da Shopee em 27/12): Alto Falante Triaxial JBL
+ * Multisystem 6TRMS80 R$ 319,00 (R$ 303,05 no Pix; nota 4,8;
+ * 427 vendidos; automotivo); Bicicleta Infantil Nathor Aro 12
+ * R$ 237,50 no Pix (R$ 249,99 no cartão; nota 4,9; 481
+ * vendidos; brinquedos); Livro Mulheres com Deus — 365 Dias
+ * de Fé R$ 16,60 (de R$ 39,90; nota 5,0; +200 mil vendidos;
+ * papelaria); Macaquinho Fitness Blackout Blends R$ 44,99 (de
+ * R$ 47,99; nota 4,9; 155 vendidos; moda); Câmera JL PROTEC
+ * 4K 8MP 2 Lentes R$ 168,15 no Pix (R$ 176,99 no cartão; nota
+ * 4,9; +20 mil vendidos; tecnologia). Fotos reais validadas.
+ * O 6º (Capa de Telefone à Prova D'água para Banheiro com
+ * Bluetooth, R$ 113,05 no Pix) ficou PENDENTE: a foto real do
+ * anúncio retornou 404 no CDN da Shopee nas duas formas
+ * tentadas e nenhuma outra rota entregou a foto — entra
+ * quando a foto voltar ou ele mandar um print do anúncio.
+ * Comissões não exibidas no painel — ficam "a confirmar".
  */
 export const seedProducts: Product[] = [
   {
@@ -3760,5 +3779,105 @@ export const seedProducts: Product[] = [
     dealOfDay: false,
     isDemo: false,
     updatedAt: '2026-12-26T00:00:00-03:00',
+  },
+  {
+    id: 'alto-falante-triaxial-jbl-multisystem-6trms80-a00pyau5rq',
+    name: 'Par Alto Falante Triaxial JBL Multisystem 6TRMS80 6 Pol 160W RMS',
+    category: 'automotivo',
+    platform: 'shopee',
+    priceCents: 31900,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://cf.shopee.com.br/file/br-11134207-81z1k-mgjfhz2sq8zrd2',
+    affiliateUrl: 'https://s.shopee.com.br/A00PYau5RQ',
+    affiliateLinkCreatedAt: '2026-12-27T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-27T00:00:00-03:00',
+  },
+  {
+    id: 'bicicleta-infantil-nathor-aro-12-aajpktts6t',
+    name: 'Bicicleta Infantil Nathor Aro 12',
+    category: 'brinquedos',
+    platform: 'shopee',
+    priceCents: 23750,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-7r98o-md4nw4kyc1f6ef',
+    affiliateUrl: 'https://s.shopee.com.br/AAJpkttS6T',
+    affiliateLinkCreatedAt: '2026-12-27T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-27T00:00:00-03:00',
+  },
+  {
+    id: 'livro-mulheres-com-deus-365-dias-de-fe-auwg9vsbqz',
+    name: 'Livro Mulheres com Deus — 365 Dias de Fé Devocional',
+    category: 'papelaria',
+    platform: 'shopee',
+    priceCents: 1660,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/sg-11134201-7rdxz-mc9mb2wz7xjld0',
+    affiliateUrl: 'https://s.shopee.com.br/AUwg9VsBQZ',
+    affiliateLinkCreatedAt: '2026-12-27T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-27T00:00:00-03:00',
+  },
+  {
+    id: 'macaquinho-fitness-alcinha-blackout-blends-9kkilmwcnm',
+    name: 'Macaquinho Fitness de Alcinha Blackout Zero Transparência Blends Fitness',
+    category: 'moda',
+    platform: 'shopee',
+    priceCents: 4499,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134207-820lo-mto5tu9if6dd50',
+    affiliateUrl: 'https://s.shopee.com.br/9KkilMwcnM',
+    affiliateLinkCreatedAt: '2026-12-27T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-27T00:00:00-03:00',
+  },
+  {
+    id: 'camera-seguranca-jl-protec-4k-8mp-2-lentes-w9kf9bufh',
+    name: 'Câmera de Segurança JL PROTEC 4K 8MP 2 Lentes WiFi 355°',
+    category: 'tecnologia',
+    platform: 'shopee',
+    priceCents: 16815,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://down-br.img.susercontent.com/file/br-11134201-81ztc-mj6htjflukg333',
+    affiliateUrl: 'https://s.shopee.com.br/W9KF9BuFH',
+    affiliateLinkCreatedAt: '2026-12-27T00:00:00-03:00',
+    affiliateLinkExpiresAt: null,
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-27T00:00:00-03:00',
   },
 ]
