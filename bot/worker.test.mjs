@@ -625,3 +625,21 @@ test('Insights distingue idade, formato, dados ausentes e paginação sem regist
   assert.deepEqual(result.insightsEligibility,{listed:5,eligible:1,unsupportedFormat:1,invalidMetadata:1,duplicate:0,tooRecent:1,tooOld:1,incompleteMetrics:1,missingReach:0,missingSaved:1,missingShares:0,moreMediaAvailable:true})
   assert.ok(!JSON.stringify(result).includes('987654325') && !JSON.stringify(result).includes('other.example') && !JSON.stringify(result).includes('mock-insights'))
 })
+
+test('radar recusa o preço mínimo de uma variante como se fosse o preço do kit inteiro', async () => {
+  // Caso comercial reproduzido com identificadores, credenciais e links fictícios.
+  const ranged = { ...node, itemId: 901, productName: 'Organizador de cabos (kit de 3 peças)',
+    priceMin: '12.30', priceMax: '16.30', offerLink: 'https://s.shopee.com.br/test-range' }
+  const fixed = { ...node, itemId: 902, productName: 'Organizador de cabos (variante única)',
+    priceMin: '16.30', priceMax: '16.30', offerLink: 'https://s.shopee.com.br/test-fixed' }
+  assert.equal(normalizeShopeeOffer(ranged, search, now), null)
+  assert.equal(normalizeShopeeOffer(fixed, search, now).price_cents, 1630)
+  const offers = await discoverShopee(configured, now, async (_url, options) => {
+    const payload = JSON.parse(options.body)
+    assert.match(payload.query, /productOfferV2/)
+    assert.match(payload.query, /priceMin priceMax/)
+    assert.doesNotMatch(payload.query, /\bprice\b/)
+    return Response.json({data:{productOfferV2:{nodes:[ranged,fixed]}}})
+  })
+  assert.deepEqual(offers.map(x=>[x.id,x.price_cents]), [['krbot-shopee-456-902',1630]])
+})
