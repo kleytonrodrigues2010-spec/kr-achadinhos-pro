@@ -1,0 +1,134 @@
+[
+  {
+    "codigo": "FES-01",
+    "departamento": "Artigos de Festa",
+    "subcategoria": "Pratinhos, Copos e Garfos",
+    "titulo": "Kit Descartáveis Festa Infantil (Prato, Copo e Garfo)",
+    "preco_ref": 24.90,
+    "plataforma": "Shopee",
+    "link_afiliado": "https://shopee.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "FES-02",
+    "departamento": "Artigos de Festa",
+    "subcategoria": "Balões",
+    "titulo": "Kit 50 Balões Bexiga Metálica Decoração de Festa",
+    "preco_ref": 15.90,
+    "plataforma": "Mercado Livre",
+    "link_afiliado": "https://www.mercadolivre.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "BRQ-01",
+    "departamento": "Brinquedos",
+    "subcategoria": "Blocos e Jogos",
+    "titulo": "Blocos de Montar Educativo Infantil 100 Peças",
+    "preco_ref": 34.90,
+    "plataforma": "Shopee",
+    "link_afiliado": "https://shopee.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "INF-01",
+    "departamento": "Roupa Infantil",
+    "subcategoria": "Conjuntos",
+    "titulo": "Conjunto Infantil Verão Algodão Confortável",
+    "preco_ref": 29.90,
+    "plataforma": "TikTok Shop",
+    "link_afiliado": "https://www.tiktok.com/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "CAS-01",
+    "departamento": "Casa e Organização",
+    "subcategoria": "Iluminação e Sensor",
+    "titulo": "Luminária LED com Sensor de Movimento Magnética USB",
+    "preco_ref": 19.90,
+    "plataforma": "Shopee",
+    "link_afiliado": "https://shopee.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "ELE-01",
+    "departamento": "Eletrodomésticos",
+    "subcategoria": "Ventilação",
+    "titulo": "Mini Ventilador de Mesa USB Silencioso 3 Velocidades",
+    "preco_ref": 44.90,
+    "plataforma": "Mercado Livre",
+    "link_afiliado": "https://www.mercadolivre.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "TEC-01",
+    "departamento": "Tech e Eletrônicos",
+    "subcategoria": "Áudio",
+    "titulo": "Fone Bluetooth TWS com Case Carregadora",
+    "preco_ref": 39.90,
+    "plataforma": "Shopee",
+    "link_afiliado": "https://shopee.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "LIM-01",
+    "departamento": "Limpeza",
+    "subcategoria": "Mops e Escovas",
+    "titulo": "Mop Giratório Multiuso com Refil de Microfibra",
+    "preco_ref": 49.90,
+    "plataforma": "Mercado Livre",
+    "link_afiliado": "https://www.mercadolivre.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "BEL-01",
+    "departamento": "Beleza e Cuidados",
+    "subcategoria": "Skincare",
+    "titulo": "Esponja de Limpeza Facial Elétrica Silicone",
+    "preco_ref": 22.90,
+    "plataforma": "Shopee",
+    "link_afiliado": "https://shopee.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "ESC-01",
+    "departamento": "Volta às Aulas / Papelaria",
+    "subcategoria": "Estojos e Canetas",
+    "titulo": "Estojo Escolar Grande Organizador 100 Pens",
+    "preco_ref": 28.90,
+    "plataforma": "Mercado Livre",
+    "link_afiliado": "https://www.mercadolivre.com.br/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "MOD-01",
+    "departamento": "Moda e Acessórios",
+    "subcategoria": "Acessórios",
+    "titulo": "Kit Strass e Adesivos Faciais Brilho Pré-Carnaval",
+    "preco_ref": 14.90,
+    "plataforma": "TikTok Shop",
+    "link_afiliado": "https://www.tiktok.com/",
+    "imagem": "",
+    "ativo": true
+  },
+  {
+    "codigo": "MOD-02",
+    "departamento": "Moda e Acessórios",
+    "subcategoria": "Calçados",
+    "titulo": "Tênis Nike Revolution 8 Masculino (Azul Marinho / Marrom)",
+    "preco_ref": 315.78,
+    "plataforma": "Mercado Livre",
+    "link_afiliado": "https://www.mercadolivre.com.br/tenis-nike-revolution-8-masculino/up/MLBU4073318881",
+    "imagem": "",
+    "ativo": true
+  }
+]
