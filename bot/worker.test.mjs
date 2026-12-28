@@ -662,7 +662,7 @@ test('Shopee distingue lote vazio de ofertas descartadas sem relaxar filtros', a
   assert.equal(filtered.receivedOffers,2)
   assert.equal(filtered.normalizedOffers,0)
   assert.equal(filtered.eligibleOffers,0)
-  assert.equal(status(env).shopeeDiagnosticRevision,'safe-codes-counts-v1')
+  assert.equal(status(env).shopeeDiagnosticRevision,'system-retry-v2')
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
 })
@@ -690,4 +690,46 @@ test('Shopee registra apenas códigos seguros de erros HTTP e GraphQL', async ()
     {reason:'redirect_blocked',httpStatus:302})
   assert.deepEqual((await check(async()=>{ throw new Error('mock-secret') })).shopeeDiagnostic,{reason:'request_failed'})
   assert.deepEqual((await check(async()=>{ throw new DOMException('mock-secret','TimeoutError') })).shopeeDiagnostic,{reason:'request_timeout'})
+})
+
+test('Shopee em validação repete uma única consulta para erro 10000 e atualiza assinatura', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret' }
+  const timestamps = []
+  const result = await validateIntegrations(env, now, async (url, opts) => {
+    assert.equal(url, 'https://open-api.affiliate.shopee.com.br/graphql')
+    const ts = Number(opts.headers.Authorization.match(/Timestamp=(\d+)/)[1])
+    timestamps.push(ts)
+    assert.equal(opts.headers.Authorization, await shopeeAuthorization('123','mock-secret',opts.body,ts))
+    assert.equal(opts.redirect,'manual')
+    return timestamps.length === 1
+      ? Response.json({errors:[{message:'mock-secret',extensions:{code:10000}}]})
+      : Response.json({data:{productOfferV2:{nodes:[node]}}})
+  })
+  assert.equal(timestamps.length,2)
+  assert.ok(timestamps[1] >= timestamps[0])
+  assert.equal(result.shopee,'offers_validated')
+  assert.equal(result.shopeeRetried,true)
+  assert.equal(result.eligibleOffers,1)
+  assert.ok(!JSON.stringify(result).includes('mock-secret'))
+})
+
+test('Shopee para após segunda falha de sistema e não repete outros erros', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret' }
+  let calls = 0
+  const fail10000 = () => Response.json({errors:[{extensions:{code:10000}}]})
+  const failed = await validateIntegrations(env, now, async () => { calls++; return fail10000() })
+  assert.equal(calls,2)
+  assert.deepEqual(failed.shopeeDiagnostic,{reason:'graphql_rejected',httpStatus:200,apiCode:10000,retried:true})
+  for (const code of [10010,10020,10030,10031,10035,11001]) {
+    calls = 0
+    const result = await validateIntegrations(env,now,async()=>{ calls++; return Response.json({errors:[{extensions:{code}}]}) })
+    assert.equal(calls,1)
+    assert.equal(result.shopeeDiagnostic.apiCode,code)
+    assert.equal(result.shopeeDiagnostic.retried,undefined)
+  }
+  calls = 0
+  await assert.rejects(discoverShopee(configured,now,async()=>{ calls++; return fail10000() }),/graphql_rejected/)
+  assert.equal(calls,1)
 })
