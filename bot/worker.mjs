@@ -154,18 +154,39 @@ async function shopeeRequest(options, fetcher) {
   return data.data.productOfferV2.nodes
 }
 
-async function discoverShopeeBatch(env, now, fetcher) {
+async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false) {
   const search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
   const body = JSON.stringify({
     query: `query { productOfferV2(keyword: ${JSON.stringify(search.keyword)}, sortType: 5, page: 1, limit: 12) { nodes { itemId shopId productName priceMin priceMax priceDiscountRate commissionRate imageUrl offerLink periodStartTime periodEndTime } } }`,
   })
-  const timestamp = Math.floor(now / 1000)
-  const authorization = await shopeeAuthorization(env.SHOPEE_APP_ID, env.SHOPEE_APP_SECRET, body, timestamp)
-  const nodes = await shopeeRequest({
-    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
-  }, fetcher)
+  const attempt = async () => {
+    // Use the actual request time (not a potentially delayed cron timestamp).
+    const timestamp = Math.floor(Date.now() / 1000)
+    const authorization = await shopeeAuthorization(env.SHOPEE_APP_ID, env.SHOPEE_APP_SECRET, body, timestamp)
+    return shopeeRequest({
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
+    }, fetcher)
+  }
+  let nodes, retried = false
+  try {
+    nodes = await attempt()
+  } catch (error) {
+    // One extra read-only call, only during validation, for the observed system error.
+    // Never repeat auth/permission, throttling, parsing or other failures.
+    if (!retrySystemError || !(error instanceof ShopeeDiagnosticError) ||
+        error.diagnostic.reason !== 'graphql_rejected' || error.diagnostic.httpStatus !== 200 ||
+        error.diagnostic.apiCode !== 10000) throw error
+    retried = true
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    try {
+      nodes = await attempt()
+    } catch (retryError) {
+      if (retryError instanceof ShopeeDiagnosticError) retryError.diagnostic.retried = true
+      throw retryError
+    }
+  }
   const normalized = nodes.map(node => normalizeShopeeOffer(node, search, now)).filter(Boolean)
-  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized) }
+  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized), retried }
 }
 
 export async function discoverShopee(env, now, fetcher = runtimeFetch) {
@@ -395,7 +416,7 @@ export function status(env) {
     integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
-    shopeeDiagnosticRevision: 'safe-codes-counts-v1',
+    shopeeDiagnosticRevision: 'system-retry-v2',
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
@@ -419,11 +440,12 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
   }
   if (config.shopeeConfigured) {
     try {
-      const { offers, receivedOffers, normalizedOffers } = await discoverShopeeBatch(env, now, fetcher)
+      const { offers, receivedOffers, normalizedOffers, retried } = await discoverShopeeBatch(env, now, fetcher, true)
       results.shopee = offers.length ? 'offers_validated' : 'api_connected_no_eligible_offers'
       results.receivedOffers = receivedOffers
       results.normalizedOffers = normalizedOffers
       results.eligibleOffers = offers.length
+      if (retried) results.shopeeRetried = true
     } catch (error) {
       results.shopee = 'validation_failed'
       results.shopeeDiagnostic = error instanceof ShopeeDiagnosticError
