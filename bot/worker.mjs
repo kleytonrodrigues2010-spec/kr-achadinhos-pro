@@ -121,19 +121,55 @@ async function jsonRequest(url, options, fetcher) {
   return response.json()
 }
 
-export async function discoverShopee(env, now, fetcher = runtimeFetch) {
+// Preserve only bounded numeric API codes; never log remote messages, headers or payloads.
+class ShopeeDiagnosticError extends Error {
+  constructor(reason, response, data) {
+    super('Shopee: ' + reason)
+    this.diagnostic = { reason }
+    if (Number.isInteger(response?.status) && response.status >= 100 && response.status <= 599) {
+      this.diagnostic.httpStatus = response.status
+    }
+    const rawCode = data?.errors?.[0]?.extensions?.code ?? data?.errors?.[0]?.code ?? data?.code
+    const code = typeof rawCode === 'string' && /^\d{1,7}$/.test(rawCode) ? Number(rawCode) : rawCode
+    if (Number.isSafeInteger(code) && code >= 0 && code <= 9999999) this.diagnostic.apiCode = code
+  }
+}
+
+async function shopeeRequest(options, fetcher) {
+  let response
+  try {
+    response = await fetcher(SHOPEE_ENDPOINT, { ...options, redirect: 'manual', signal: AbortSignal.timeout(10000) })
+  } catch (error) {
+    throw new ShopeeDiagnosticError(error?.name === 'TimeoutError' || error?.name === 'AbortError'
+      ? 'request_timeout' : 'request_failed')
+  }
+  if (response.status >= 300 && response.status < 400) throw new ShopeeDiagnosticError('redirect_blocked', response)
+  let data
+  try { data = await response.json() } catch {
+    throw new ShopeeDiagnosticError(response.ok ? 'invalid_response' : 'http_rejected', response)
+  }
+  if (!response.ok) throw new ShopeeDiagnosticError('http_rejected', response, data)
+  if (data?.errors?.length) throw new ShopeeDiagnosticError('graphql_rejected', response, data)
+  if (!Array.isArray(data?.data?.productOfferV2?.nodes)) throw new ShopeeDiagnosticError('invalid_response', response, data)
+  return data.data.productOfferV2.nodes
+}
+
+async function discoverShopeeBatch(env, now, fetcher) {
   const search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
   const body = JSON.stringify({
     query: `query { productOfferV2(keyword: ${JSON.stringify(search.keyword)}, sortType: 5, page: 1, limit: 12) { nodes { itemId shopId productName priceMin priceMax priceDiscountRate commissionRate imageUrl offerLink periodStartTime periodEndTime } } }`,
   })
   const timestamp = Math.floor(now / 1000)
   const authorization = await shopeeAuthorization(env.SHOPEE_APP_ID, env.SHOPEE_APP_SECRET, body, timestamp)
-  const data = await jsonRequest(SHOPEE_ENDPOINT, {
+  const nodes = await shopeeRequest({
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
   }, fetcher)
-  if (data.errors?.length || !Array.isArray(data.data?.productOfferV2?.nodes)) throw new Error('Resposta da Shopee inválida ou acesso não autorizado')
-  const offers = data.data.productOfferV2.nodes.map(node => normalizeShopeeOffer(node, search, now)).filter(Boolean)
-  return rankShopeeOffers(offers)
+  const normalized = nodes.map(node => normalizeShopeeOffer(node, search, now)).filter(Boolean)
+  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized) }
+}
+
+export async function discoverShopee(env, now, fetcher = runtimeFetch) {
+  return (await discoverShopeeBatch(env, now, fetcher)).offers
 }
 
 // Seleção conservadora: dados conflitantes ficam fora; economia antes da comissão.
@@ -359,6 +395,7 @@ export function status(env) {
     integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
+    shopeeDiagnosticRevision: 'safe-codes-counts-v1',
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
@@ -382,10 +419,16 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
   }
   if (config.shopeeConfigured) {
     try {
-      const offers = await discoverShopee(env, now, fetcher)
+      const { offers, receivedOffers, normalizedOffers } = await discoverShopeeBatch(env, now, fetcher)
       results.shopee = offers.length ? 'offers_validated' : 'api_connected_no_eligible_offers'
+      results.receivedOffers = receivedOffers
+      results.normalizedOffers = normalizedOffers
       results.eligibleOffers = offers.length
-    } catch { results.shopee = 'validation_failed' }
+    } catch (error) {
+      results.shopee = 'validation_failed'
+      results.shopeeDiagnostic = error instanceof ShopeeDiagnosticError
+        ? error.diagnostic : { reason: 'unexpected_error' }
+    }
   }
   if (config.instagramConfigured) {
     try {
