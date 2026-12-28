@@ -1406,3 +1406,24 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Arranhador Pet Charm (TikTok Shop) cadastrado em 28/12/2026 com o link de
+-- afiliado gerado pelo Kleyton no app (Dia 6). O link resolve para o anuncio
+-- 'Carpete Adesivado Arranhador Premium...' da Pet Charm: R$ 16,99
+-- (de R$ 34,99, -51 por cento), 4,6 estrelas (251 avaliacoes), 44,8 mil vendidos,
+-- frete gratis - dados do cartao de compartilhamento do proprio link e do
+-- ranking publico do TikTok Shop BR. Foto: imagem de compartilhamento do
+-- anuncio (tiktokcdn). Comissao a confirmar. Link vence em 100 dias.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('carpete-adesivado-arranhador-gato-protetor-sofa-cama-box', 'Carpete Adesivado Arranhador Premium para Gatos Protetor de Sofá e Cama Box - Alta Qualidade', 'pet', 'tiktok-shop', 1699, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/1b2d70f66e0374520a1e3a9a3123e6e88a6b2c0ec19f3a7a719dbf492f8d36cd~tplv-7pdue4nx4k-1.png', 'https://vt.tiktok.com/ZS9mMcSVA4qJ2-kVSwF/', '2026-12-28T00:00:00-03:00', '2027-04-07T00:00:00-03:00', null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();

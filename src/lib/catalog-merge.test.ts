@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(181)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(181)
-    expect(mergeCatalog(seedProducts)).toHaveLength(181)
+    expect(merged).toHaveLength(182)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(182)
+    expect(mergeCatalog(seedProducts)).toHaveLength(182)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -371,7 +371,7 @@ describe('catálogo Mercado Livre', () => {
     // É outro produto: não confundir com o ventilador de teto já cadastrado.
     expect(ventilador!.id).not.toBe('ventilador-teto-luz-controle-remoto-ovqiv')
     const tiktok = seedProducts.filter((p) => p.platform === 'tiktok-shop')
-    expect(tiktok).toHaveLength(16)
+    expect(tiktok).toHaveLength(17)
   })
   it('tem a Luminária LED Bastão do TikTok Shop com foto real e link compartilhado pelo Kleyton em 24/12', () => {
     const luminaria = seedProducts.find(
@@ -391,6 +391,27 @@ describe('catálogo Mercado Livre', () => {
     // do TikTok nem com a smart luminária com sensor da Shopee.
     expect(luminaria!.id).not.toBe('lampada-noturna-led-sensor-usb')
     expect(luminaria!.id).not.toBe('smart-luminaria-led-sensor-movimento')
+  })
+  it('tem o Arranhador Adesivo Pet Charm do TikTok Shop com link gerado pelo Kleyton no app em 28/12 (Dia 6)', () => {
+    const arranhador = seedProducts.find(
+      (p) => p.id === 'carpete-adesivado-arranhador-gato-protetor-sofa-cama-box',
+    )
+    expect(arranhador).toBeTruthy()
+    expect(arranhador!.platform).toBe('tiktok-shop')
+    expect(arranhador!.category).toBe('pet')
+    // R$ 16,99 (de R$ 34,99, -51%) do anúncio real por trás do link dele:
+    // "Carpete Adesivado Arranhador Premium" da Pet Charm, 4,6 estrelas
+    // (251 avaliações), 44,8 mil vendidos, frete grátis. Não confundir com
+    // o anúncio da Pet Tobby (R$ 21,90) usado no vídeo do Dia 6.
+    expect(arranhador!.priceCents).toBe(1699)
+    expect(arranhador!.affiliateUrl).toBe(
+      'https://vt.tiktok.com/ZS9mMcSVA4qJ2-kVSwF/',
+    )
+    // Foto real do anúncio por trás do link (cartão de compartilhamento).
+    expect(arranhador!.imageUrl).toContain('tiktokcdn.com')
+    expect(arranhador!.affiliateLinkExpiresAt).toBe(
+      '2027-04-07T00:00:00-03:00',
+    )
   })
   it('tem o Travesseiro Ortopédico Borboleta Cervical com foto real e link gerado no painel dele em 19/12', () => {
     const travesseiro = seedProducts.find(
