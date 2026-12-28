@@ -422,7 +422,7 @@ test('validação programada pausada consulta somente perfil e ofertas, RPC vazi
     assert.equal(u.hostname,'graph.instagram.com'); assert.equal(options.method,'GET'); assert.ok(u.pathname.endsWith('/123'))
     return Response.json({id:'123',username:'krachadinhospro'})
   })
-  assert.deepEqual(result,{status:'validation_only',storage:'connected',storageRpc:'connected',shopee:'offers_validated',eligibleOffers:1,instagram:'profile_verified'})
+  assert.deepEqual(result,{status:'validation_only',storage:'connected',storageRpc:'connected',shopee:'offers_validated',receivedOffers:1,normalizedOffers:1,eligibleOffers:1,instagram:'profile_verified'})
   assert.deepEqual(hits,['/rest/v1/kr_bot_drafts','/rest/v1/rpc/kr_bot_stage_shopee','/graphql','/v25.0/123'])
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
@@ -642,4 +642,52 @@ test('radar recusa o preço mínimo de uma variante como se fosse o preço do ki
     return Response.json({data:{productOfferV2:{nodes:[ranged,fixed]}}})
   })
   assert.deepEqual(offers.map(x=>[x.id,x.price_cents]), [['krbot-shopee-456-902',1630]])
+})
+
+test('Shopee distingue lote vazio de ofertas descartadas sem relaxar filtros', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret' }
+  const check = nodes => validateIntegrations(env, now, async (url, opts) => {
+    assert.equal(url, 'https://open-api.affiliate.shopee.com.br/graphql')
+    assert.equal(opts.redirect, 'manual')
+    return Response.json({data:{productOfferV2:{nodes}}})
+  })
+  const empty = await check([])
+  assert.equal(empty.shopee,'api_connected_no_eligible_offers')
+  assert.equal(empty.receivedOffers,0)
+  assert.equal(empty.normalizedOffers,0)
+  assert.equal(empty.eligibleOffers,0)
+  const filtered = await check([{...node,priceMax:'99.99'}, {...node,commissionRate:0}])
+  assert.equal(filtered.shopee,'api_connected_no_eligible_offers')
+  assert.equal(filtered.receivedOffers,2)
+  assert.equal(filtered.normalizedOffers,0)
+  assert.equal(filtered.eligibleOffers,0)
+  assert.equal(status(env).shopeeDiagnosticRevision,'safe-codes-counts-v1')
+  assert.equal(status(env).siteAutoPublish,false)
+  assert.equal(status(env).instagramAutoPublish,false)
+})
+
+test('Shopee registra apenas códigos seguros de erros HTTP e GraphQL', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret' }
+  const check = fetcher => validateIntegrations(env, now, fetcher)
+  const http = await check(async () => Response.json({errors:[{message:'mock-secret',extensions:{code:10020}}]},{status:403}))
+  assert.equal(http.shopee,'validation_failed')
+  assert.deepEqual(http.shopeeDiagnostic,{reason:'http_rejected',httpStatus:403,apiCode:10020})
+  assert.ok(!JSON.stringify(http).includes('mock-secret'))
+  const graphql = await check(async () => Response.json({errors:[{message:'mock-secret',extensions:{code:'10010'}}]}))
+  assert.equal(graphql.shopee,'validation_failed')
+  assert.deepEqual(graphql.shopeeDiagnostic,{reason:'graphql_rejected',httpStatus:200,apiCode:10010})
+  const unsafe = await check(async () => Response.json({errors:[{message:'mock-secret',extensions:{code:'mock-secret'}}]}))
+  assert.deepEqual(unsafe.shopeeDiagnostic,{reason:'graphql_rejected',httpStatus:200})
+  assert.ok(!JSON.stringify([graphql,unsafe]).includes('mock-secret'))
+  assert.deepEqual((await check(async()=>new Response('mock-secret',{status:502}))).shopeeDiagnostic,
+    {reason:'http_rejected',httpStatus:502})
+  assert.deepEqual((await check(async()=>new Response('mock-secret',{status:200}))).shopeeDiagnostic,
+    {reason:'invalid_response',httpStatus:200})
+  assert.deepEqual((await check(async()=>Response.json(null))).shopeeDiagnostic,{reason:'invalid_response',httpStatus:200})
+  assert.deepEqual((await check(async()=>new Response(null,{status:302,headers:{Location:'https://evil.example/'}}))).shopeeDiagnostic,
+    {reason:'redirect_blocked',httpStatus:302})
+  assert.deepEqual((await check(async()=>{ throw new Error('mock-secret') })).shopeeDiagnostic,{reason:'request_failed'})
+  assert.deepEqual((await check(async()=>{ throw new DOMException('mock-secret','TimeoutError') })).shopeeDiagnostic,{reason:'request_timeout'})
 })
