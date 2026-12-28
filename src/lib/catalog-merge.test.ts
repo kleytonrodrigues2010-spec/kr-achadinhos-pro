@@ -81,9 +81,9 @@ describe('categorias', () => {
 })
 
 describe('catálogo Mercado Livre', () => {
-  it('tem 42 produtos Mercado Livre com link meli.la e foto', () => {
+  it('tem 68 produtos Mercado Livre com link meli.la e foto', () => {
     const ml = seedProducts.filter((p) => p.platform === 'mercado-livre')
-    expect(ml).toHaveLength(42)
+    expect(ml).toHaveLength(68)
     expect(
       ml.every((p) => p.affiliateUrl?.startsWith('https://meli.la/')),
     ).toBe(true)
@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(183)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(183)
-    expect(mergeCatalog(seedProducts)).toHaveLength(183)
+    expect(merged).toHaveLength(209)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(209)
+    expect(mergeCatalog(seedProducts)).toHaveLength(209)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))

@@ -1447,3 +1447,373 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Lojinha ML (perfil de afiliado dele) cadastrada em 28/12/2026: 26 produtos
+-- novos com link meli.la dele, preco do card da lojinha e foto real do anuncio
+-- (mlstatic, forma -O, validada). Comissao a confirmar (o card nao exibe).
+-- Massageador Deep 3D (meli.la/1v5iUM6) e Kit Mochila Escolar (meli.la/2bUvjST)
+-- ficaram PENDENTES: foto real sem URL de origem localizada.
+-- 1. Biquíni Preto Cortininha Asa Delta com Detalhe Dourado — R$ 25,90 — https://meli.la/1iv4STF
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('biquini-preto-cortininha-asa-delta-detalhe-dourado-1iv4stf', 'Biquíni Preto Cortininha Asa Delta com Detalhe Dourado', 'moda', 'mercado-livre', 2590, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_912925-MLB121462259971_112026-O.jpg', 'https://meli.la/1iv4STF', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 2. Lixeira Inteligente Automática com Sensor Recarregável Anti Odor 16L — R$ 69,99 — https://meli.la/2TFkGzr
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('lixeira-inteligente-automatica-sensor-recarregavel-16l-2tfkgzr', 'Lixeira Inteligente Automática com Sensor Recarregável Anti Odor 16L', 'casa', 'mercado-livre', 6999, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_765803-MLA112010174337_052026-O.webp', 'https://meli.la/2TFkGzr', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 3. Macacão Fitness Forrado Feminino Longo em Suplex Academia — R$ 71,90 — https://meli.la/2NHXVV6
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('macacao-fitness-forrado-feminino-longo-suplex-2nhxvv6', 'Macacão Fitness Forrado Feminino Longo em Suplex Academia', 'academia', 'mercado-livre', 7190, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_651223-MLB120362401346_112026-O.webp', 'https://meli.la/2NHXVV6', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 4. Climatizador Ar Frio Portátil Kht Umidificador 20 Litros — R$ 784,87 — https://meli.la/2nkQ3Bk
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('climatizador-ar-frio-portatil-kht-umidificador-20-litros-2nkq3bk', 'Climatizador Ar Frio Portátil Kht Umidificador 20 Litros', 'casa', 'mercado-livre', 78487, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_700537-MLB119019987903_102026-O-climatizador-ar-frio-portatil-kht-umidificador-20-litros.webp', 'https://meli.la/2nkQ3Bk', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 5. Kit Material Escolar Completo Lápis Cor Canetas Marca Texto — R$ 34,90 — https://meli.la/1sjF42n
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-material-escolar-completo-lapis-cor-canetas-1sjf42n', 'Kit Material Escolar Completo Lápis Cor Canetas Marca Texto', 'papelaria', 'mercado-livre', 3490, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_725142-MLB118840897811_102026-O.webp', 'https://meli.la/1sjF42n', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 6. Chaleira de Vidro Tampa de Bambu com Filtro Infusor Inox — R$ 23,90 — https://meli.la/1zmpugv
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('chaleira-vidro-tampa-bambu-filtro-infusor-inox-1zmpugv', 'Chaleira de Vidro Tampa de Bambu com Filtro Infusor Inox', 'cozinha', 'mercado-livre', 2390, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_835788-MLA119416092810_112026-O.webp', 'https://meli.la/1zmpugv', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 7. Kit Banheiro 3 Peças Tapete Bolinha Antiderrapante Premium — R$ 84,90 — https://meli.la/2Qcejdg
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-banheiro-3-pecas-tapete-bolinha-antiderrapante-2qcejdg', 'Kit Banheiro 3 Peças Tapete Bolinha Antiderrapante Premium', 'casa', 'mercado-livre', 8490, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_755808-MLB105957065088_022026-O-kit-banheiro-3-pecas-tapete-bolinha-antiderrapante-premium.webp', 'https://meli.la/2Qcejdg', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 8. Body Maiô Luxo com Bojo Removível Praia Piscina — R$ 49,99 — https://meli.la/1p8EHXB
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('body-maio-luxo-bojo-removivel-praia-piscina-1p8ehxb', 'Body Maiô Luxo com Bojo Removível Praia Piscina', 'moda', 'mercado-livre', 4999, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_820510-MLB104653318273_012026-O-body-mai-luxo-com-bojo-removivel-praia-piscina.webp', 'https://meli.la/1p8EHXB', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 10. Porta Condimentos 12 Potes Giratório WoW World Of Wonders — R$ 63,90 — https://meli.la/2H56TEV
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('porta-condimentos-12-potes-giratorio-wow-2h56tev', 'Porta Condimentos 12 Potes Giratório WoW World Of Wonders', 'cozinha', 'mercado-livre', 6390, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_970602-MLA110408104740_052026-O.webp', 'https://meli.la/2H56TEV', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 11. Jogo de Panela Cerâmica Antiaderente 5 Peças Tampa Silicone Indução — R$ 278,99 — https://meli.la/2mWMrds
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('jogo-panela-ceramica-antiaderente-5-pecas-inducao-2mwmrds', 'Jogo de Panela Cerâmica Antiaderente 5 Peças Tampa Silicone Indução', 'cozinha', 'mercado-livre', 27899, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_621118-MLB109277885270_042026-O.webp', 'https://meli.la/2mWMrds', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 12. Kit 4 Short Feminino Social Cintura Alta — R$ 330,00 — https://meli.la/1zuPy6J
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-4-short-feminino-social-cintura-alta-1zupy6j', 'Kit 4 Short Feminino Social Cintura Alta', 'moda', 'mercado-livre', 33000, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_945746-MLB110683841452_052026-O.webp', 'https://meli.la/1zuPy6J', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 14. Top Puma Original Feminino Alta Sustentação Academia — R$ 45,99 — https://meli.la/2wkaC2o
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('top-puma-original-feminino-alta-sustentacao-2wkac2o', 'Top Puma Original Feminino Alta Sustentação Academia', 'academia', 'mercado-livre', 4599, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_899152-MLB113410235826_072026-O-top-puma-original-feminino-alta-sustentaco-academia-fitness-preto-lisa-p-36-38.webp', 'https://meli.la/2wkaC2o', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 15. Chinelo Sandália Kenner Nk6 Pro Original c/ Nota Fiscal — R$ 139,11 — https://meli.la/2UzLfQo
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('chinelo-sandalia-kenner-nk6-pro-original-2uzlfqo', 'Chinelo Sandália Kenner Nk6 Pro Original c/ Nota Fiscal', 'moda', 'mercado-livre', 13911, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_811257-MLB110056224920_042026-O.webp', 'https://meli.la/2UzLfQo', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 16. Armário de Cozinha Completa Aéreo 7 Portas e 2 Gavetas — R$ 425,90 — https://meli.la/32C8cK5
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('armario-cozinha-completa-aereo-7-portas-2-gavetas-32c8ck5', 'Armário de Cozinha Completa Aéreo 7 Portas e 2 Gavetas', 'casa', 'mercado-livre', 42590, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_720684-MLA99386192146_112025-O.webp', 'https://meli.la/32C8cK5', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 17. Kit Cobre Leito Colcha King 3 Peças Boutis Dupla Face — R$ 119,89 — https://meli.la/27FTEEq
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-cobre-leito-colcha-king-3-pecas-boutis-27fteeq', 'Kit Cobre Leito Colcha King 3 Peças Boutis Dupla Face', 'casa', 'mercado-livre', 11989, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_853977-MLA107443050841_022026-O.webp', 'https://meli.la/27FTEEq', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 18. Jogo de 6 Copos de Vidro Alto 300ml Quadrado — R$ 38,90 — https://meli.la/2EXsPxN
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('jogo-6-copos-vidro-alto-300ml-quadrado-2exspxn', 'Jogo de 6 Copos de Vidro Alto 300ml Quadrado', 'cozinha', 'mercado-livre', 3890, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_949870-MLA100122501681_122025-O.webp', 'https://meli.la/2EXsPxN', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 19. Kit 8 Peças de Roupa Conjunto Infantil Menino Verão — R$ 99,90 — https://meli.la/1FreXWv
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-8-pecas-roupa-conjunto-infantil-menino-verao-1frexwv', 'Kit 8 Peças de Roupa Conjunto Infantil Menino Verão', 'moda', 'mercado-livre', 9990, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_976107-MLB109377301819_032026-O.webp', 'https://meli.la/1FreXWv', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 20. Porta Utensílios Bancada Porta Talheres Cozinha — R$ 38,00 — https://meli.la/2uWwm4g
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('porta-utensilios-bancada-porta-talheres-cozinha-2uwwm4g', 'Porta Utensílios Bancada Porta Talheres Cozinha', 'cozinha', 'mercado-livre', 3800, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_Q_NP_2X_603651-MLB116423411007_082026-O-porta-utensilios-bancada-porta-talheres-cozinha-bancada.webp', 'https://meli.la/2uWwm4g', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 21. Jogo de Panelas Antiaderentes 10 Peças Baunilha Nacional — R$ 229,90 — https://meli.la/2dtEWF2
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('jogo-panelas-antiaderentes-10-pecas-baunilha-2dtewf2', 'Jogo de Panelas Antiaderentes 10 Peças Baunilha Nacional', 'cozinha', 'mercado-livre', 22990, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_897550-MLA111138894183_052026-O.webp', 'https://meli.la/2dtEWF2', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 22. Soprador de Folhas e Resíduos Elétrico 2000w The Black Tools — R$ 184,89 — https://meli.la/25NQF8E
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('soprador-folhas-eletrico-2000w-the-black-tools-25nqf8e', 'Soprador de Folhas e Resíduos Elétrico 2000w The Black Tools', 'ferramentas', 'mercado-livre', 18489, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_807807-MLA115106682262_082026-O.webp', 'https://meli.la/25NQF8E', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 23. Lustre Teto Led Pendente Moderno Sala Quarto Cozinha — R$ 159,99 — https://meli.la/1U4Kep6
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('lustre-teto-led-pendente-moderno-1u4kep6', 'Lustre Teto Led Pendente Moderno Sala Quarto Cozinha', 'casa', 'mercado-livre', 15999, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_Q_NP_2X_818733-MLB100990699182_122025-O-lustre-teto-led-pendente-moderno-para-sala-quarto-cozinha-127220v-dourado.webp', 'https://meli.la/1U4Kep6', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 24. O Boticário Floratta My Blue Deo-Colônia 75ml — R$ 110,00 — https://meli.la/1FXmLiv
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('boticario-floratta-my-blue-deo-colonia-75ml-1fxmliv', 'O Boticário Floratta My Blue Deo-Colônia 75ml', 'beleza', 'mercado-livre', 11000, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_731309-MLA119240968960_112026-O.webp', 'https://meli.la/1FXmLiv', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 25. Sabonete em Barra Natura Tododia Maçã Caramelada e Baunilha 5un 90g — R$ 30,01 — https://meli.la/2qJ9G6R
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('sabonete-barra-natura-tododia-maca-caramelada-baunilha-2qj9g6r', 'Sabonete em Barra Natura Tododia Maçã Caramelada e Baunilha 5un 90g', 'beleza', 'mercado-livre', 3001, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_868079-MLA99925997663_112025-O.webp', 'https://meli.la/2qJ9G6R', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 26. Mochila Feminina Bolsa Escolar Reforçada c/ Pompom — R$ 44,97 — https://meli.la/2Dfjc8D
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('mochila-feminina-bolsa-escolar-reforcada-pompom-2dfjc8d', 'Mochila Feminina Bolsa Escolar Reforçada c/ Pompom', 'moda', 'mercado-livre', 4497, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_704680-MLA99608147674_122025-O.webp', 'https://meli.la/2Dfjc8D', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 27. Kit 6 Copos Oca Nadir 300ml Vidro para Água e Suco — R$ 27,41 — https://meli.la/1bZ3twq
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-6-copos-oca-nadir-300ml-vidro-1bz3twq', 'Kit 6 Copos Oca Nadir 300ml Vidro para Água e Suco', 'cozinha', 'mercado-livre', 2741, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_613276-MLA99575853630_122025-O.webp', 'https://meli.la/1bZ3twq', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 28. Lápis de Cor Faber-Castell Kit c/ 24 Cores + 4 Tons Pastel — R$ 39,99 — https://meli.la/2nVGMET
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('lapis-cor-faber-castell-24-cores-4-tons-pastel-2nvgmet', 'Lápis de Cor Faber-Castell Kit c/ 24 Cores + 4 Tons Pastel', 'papelaria', 'mercado-livre', 3999, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_Q_NP_2X_830858-MLA99586540636_122025-O.webp', 'https://meli.la/2nVGMET', '2026-12-28T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
