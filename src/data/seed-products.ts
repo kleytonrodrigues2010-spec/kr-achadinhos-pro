@@ -343,6 +343,18 @@ import type { Product } from '@/lib/types'
  * tentadas e nenhuma outra rota entregou a foto — entra
  * quando a foto voltar ou ele mandar um print do anúncio.
  * Comissões não exibidas no painel — ficam "a confirmar".
+ *
+ * Em 28/12/2026 entrou 1 do TikTok Shop, do link de afiliado que
+ * ele gerou no app e compartilhou no chat: Mini Ventilador de
+ * Mesa USB Recarregável Portátil (loja RIOMAR SHOP) — R$ 29,12
+ * (de R$ 69,33, -58%), nota 4,5 (41 avaliações), 386 vendidos,
+ * frete grátis, dados lidos do anúncio real em 28/12/2026, com
+ * foto real (CDN ibyteimg, forma limpa sem parâmetros de
+ * assinatura). É o produto do vídeo #ELE-01. Produto diferente
+ * dos ventiladores já cadastrados (Electrolux 40cm de mesa,
+ * Ventisol 30cm e o de teto): este é mini, USB e recarregável.
+ * Comissão não exibida na página — fica "a confirmar". Link do
+ * TikTok Shop vence em 100 dias: 07/04/2027.
  */
 export const seedProducts: Product[] = [
   {
@@ -3976,6 +3988,26 @@ export const seedProducts: Product[] = [
     imageUrl:
       'https://p16-latam-linkshare-image-sg.tiktokcdn.com/tos-alisg-i-7pdue4nx4k-sg/1b2d70f66e0374520a1e3a9a3123e6e88a6b2c0ec19f3a7a719dbf492f8d36cd~tplv-7pdue4nx4k-1.png',
     affiliateUrl: 'https://vt.tiktok.com/ZS9mMcSVA4qJ2-kVSwF/',
+    affiliateLinkCreatedAt: '2026-12-28T00:00:00-03:00',
+    affiliateLinkExpiresAt: '2027-04-07T00:00:00-03:00',
+    compareGroup: null,
+    featured: false,
+    dealOfDay: false,
+    isDemo: false,
+    updatedAt: '2026-12-28T00:00:00-03:00',
+  },
+  {
+    id: 'mini-ventilador-mesa-usb-recarregavel-portatil',
+    name: 'Mini Ventilador de Mesa USB Recarregável Portátil',
+    category: 'tecnologia',
+    platform: 'tiktok-shop',
+    priceCents: 2912,
+    description: '',
+    highlights: [],
+    tags: [],
+    imageUrl:
+      'https://p16-oec-va.ibyteimg.com/tos-maliva-i-o3syd03w52-us/3e463c6d4d5f4857a494d8477b3cf856~tplv-o3syd03w52-resize-webp:800:800.webp',
+    affiliateUrl: 'https://vt.tiktok.com/ZS9mM3Fs6kcCv-rdjBw/',
     affiliateLinkCreatedAt: '2026-12-28T00:00:00-03:00',
     affiliateLinkExpiresAt: '2027-04-07T00:00:00-03:00',
     compareGroup: null,

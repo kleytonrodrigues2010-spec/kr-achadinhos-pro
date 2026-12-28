@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(182)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(182)
-    expect(mergeCatalog(seedProducts)).toHaveLength(182)
+    expect(merged).toHaveLength(183)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(183)
+    expect(mergeCatalog(seedProducts)).toHaveLength(183)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -371,7 +371,7 @@ describe('catálogo Mercado Livre', () => {
     // É outro produto: não confundir com o ventilador de teto já cadastrado.
     expect(ventilador!.id).not.toBe('ventilador-teto-luz-controle-remoto-ovqiv')
     const tiktok = seedProducts.filter((p) => p.platform === 'tiktok-shop')
-    expect(tiktok).toHaveLength(17)
+    expect(tiktok).toHaveLength(18)
   })
   it('tem a Luminária LED Bastão do TikTok Shop com foto real e link compartilhado pelo Kleyton em 24/12', () => {
     const luminaria = seedProducts.find(
@@ -411,6 +411,32 @@ describe('catálogo Mercado Livre', () => {
     expect(arranhador!.imageUrl).toContain('tiktokcdn.com')
     expect(arranhador!.affiliateLinkExpiresAt).toBe(
       '2027-04-07T00:00:00-03:00',
+    )
+  })
+  it('tem o Mini Ventilador de Mesa USB do TikTok Shop com link gerado pelo Kleyton no app em 28/12 (vídeo #ELE-01)', () => {
+    const ventilador = seedProducts.find(
+      (p) => p.id === 'mini-ventilador-mesa-usb-recarregavel-portatil',
+    )
+    expect(ventilador).toBeTruthy()
+    expect(ventilador!.platform).toBe('tiktok-shop')
+    expect(ventilador!.category).toBe('tecnologia')
+    // R$ 29,12 (de R$ 69,33, -58%) do anúncio real da RIOMAR SHOP:
+    // nota 4,5 (41 avaliações), 386 vendidos, frete grátis.
+    expect(ventilador!.priceCents).toBe(2912)
+    expect(ventilador!.affiliateUrl).toBe(
+      'https://vt.tiktok.com/ZS9mM3Fs6kcCv-rdjBw/',
+    )
+    // Foto real do anúncio (ibyteimg, forma limpa sem assinatura).
+    expect(ventilador!.imageUrl).toContain('ibyteimg.com')
+    expect(ventilador!.affiliateLinkExpiresAt).toBe(
+      '2027-04-07T00:00:00-03:00',
+    )
+    // É outro produto: não confundir com os ventiladores já cadastrados.
+    expect(ventilador!.id).not.toBe(
+      'ventilador-mesa-electrolux-40cm-6-pas-efd40-mt2tv',
+    )
+    expect(ventilador!.id).not.toBe(
+      'ventilador-teto-luz-controle-remoto-ovqiv',
     )
   })
   it('tem o Travesseiro Ortopédico Borboleta Cervical com foto real e link gerado no painel dele em 19/12', () => {

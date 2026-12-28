@@ -1427,3 +1427,23 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Mini Ventilador de Mesa USB (TikTok Shop) cadastrado em 28/12/2026 com o
+-- link de afiliado gerado pelo Kleyton no app (produto do video #ELE-01).
+-- Anuncio da RIOMAR SHOP: R$ 29,12 (de R$ 69,33, -58 por cento), nota 4,5
+-- (41 avaliacoes), 386 vendidos, frete gratis - dados lidos do anuncio real
+-- em 28/12/2026. Foto real do anuncio (ibyteimg, forma limpa sem assinatura).
+-- Comissao a confirmar. Link vence em 100 dias.
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('mini-ventilador-mesa-usb-recarregavel-portatil', 'Mini Ventilador de Mesa USB Recarregável Portátil', 'tecnologia', 'tiktok-shop', 2912, '', '[]'::jsonb, '[]'::jsonb, 'https://p16-oec-va.ibyteimg.com/tos-maliva-i-o3syd03w52-us/3e463c6d4d5f4857a494d8477b3cf856~tplv-o3syd03w52-resize-webp:800:800.webp', 'https://vt.tiktok.com/ZS9mM3Fs6kcCv-rdjBw/', '2026-12-28T00:00:00-03:00', '2027-04-07T00:00:00-03:00', null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
