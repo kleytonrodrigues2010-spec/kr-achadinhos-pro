@@ -69,8 +69,25 @@ function cents(value) {
   return Number.isSafeInteger(amount) && amount > 0 && amount <= 2147483647 ? amount : null
 }
 
+// Keep the numeric rate reported by the API; never infer a percent from a fraction,
+// derive an old price, or interpret missing/null/blank/boolean values as zero.
+function reportedNumber(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return NaN
+  if (typeof value === 'string' && !/^\d+(?:\.\d+)?$/.test(value)) return NaN
+  return Number(value)
+}
+
+// Internal review classifications based on the API field, not public advertising.
+export function shopeeRadarClass(rate) {
+  if (!Number.isFinite(rate) || rate < 0 || rate > 100) return null
+  if (rate >= 30) return 'superOffer'
+  if (rate >= 10) return 'priorityOffer'
+  if (rate >= 5) return 'reviewPick'
+  return 'reviewOnly'
+}
+
 // First rejection only: stable, internal codes, never raw product data.
-function assessShopeeOffer(node, search, now) {
+function assessShopeeOffer(node, search, now, allowReviewCandidates = false) {
   if (!node || typeof node !== 'object') return { reason: 'invalidNode' }
   // IDs numéricos fora da precisão segura devem vir como strings da API.
   if ([node.itemId, node.shopId].some((id) => typeof id === 'number' && !Number.isSafeInteger(id))) return { reason: 'invalidId' }
@@ -84,10 +101,12 @@ function assessShopeeOffer(node, search, now) {
   // fixo poderia induzir o comprador ao erro.
   if (!low || !high) return { reason: 'invalidPrice' }
   if (low !== high) return { reason: 'priceRange' }
-  const discount = Number(node.priceDiscountRate)
-  const commission = Number(node.commissionRate)
-  if (!Number.isFinite(discount) || discount > 100) return { reason: 'invalidDiscount' }
-  if (discount < 10) return { reason: 'discountBelowMinimum' }
+  const discount = reportedNumber(node.priceDiscountRate)
+  const commission = reportedNumber(node.commissionRate)
+  const radarClass = shopeeRadarClass(discount)
+  if (!radarClass) return { reason: 'invalidDiscount' }
+  // Only the isolated private review queue accepts lower rates.
+  if (discount < 10 && !allowReviewCandidates) return { reason: 'discountBelowMinimum' }
   if (!Number.isFinite(commission) || commission <= 0 || commission > 1) return { reason: 'invalidCommission' }
   if (!allowedHttps(node.offerLink, LINK_HOSTS.shopee)) return { reason: 'invalidAffiliateLink' }
   if (!allowedHttps(node.imageUrl, ['susercontent.com'])) return { reason: 'invalidImage' }
@@ -103,8 +122,10 @@ function assessShopeeOffer(node, search, now) {
     name: node.productName.trim().slice(0, 240),
     category: search.category,
     price_cents: low,
-    description: 'Oferta consultada na API de afiliados da Shopee. Confira o preço e a disponibilidade na loja.',
-    tags: [search.keyword, 'oferta'],
+    description: discount < 10
+      ? 'Produto para revisão privada, consultado na API de afiliados da Shopee. Confirme preço, desconto e disponibilidade na loja.'
+      : 'Oferta consultada na API de afiliados da Shopee. Confira o preço e a disponibilidade na loja.',
+    tags: [search.keyword, discount < 10 ? 'revisao' : 'oferta'],
     image_url: node.imageUrl,
     affiliate_url: node.offerLink,
     checked_at: new Date(now).toISOString(),
@@ -164,7 +185,9 @@ async function shopeeRequest(options, fetcher) {
   return data.data.productOfferV2.nodes
 }
 
-async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false) {
+async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false, allowReviewCandidates = false) {
+  // Defense in depth: low-rate candidates cannot enter the legacy/catalog workflow.
+  allowReviewCandidates = allowReviewCandidates && dedicatedStorage(env)
   const search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
   const body = JSON.stringify({
     query: `query { productOfferV2(keyword: ${JSON.stringify(search.keyword)}, sortType: 5, page: 1, limit: 12) { nodes { itemId shopId productName priceMin priceMax priceDiscountRate commissionRate imageUrl offerLink periodStartTime periodEndTime } } }`,
@@ -197,7 +220,7 @@ async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false) 
   }
   const normalized = [], rejectionCounts = {}
   for (const node of nodes) {
-    const { offer, reason } = assessShopeeOffer(node, search, now)
+    const { offer, reason } = assessShopeeOffer(node, search, now, allowReviewCandidates)
     if (offer) normalized.push(offer)
     else rejectionCounts[reason] = (rejectionCounts[reason] ?? 0) + 1
   }
@@ -431,7 +454,7 @@ export function status(env) {
     integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
-    shopeeDiagnosticRevision: 'eligibility-reasons-v3',
+    shopeeDiagnosticRevision: 'commercial-radar-v4',
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
@@ -455,11 +478,16 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
   }
   if (config.shopeeConfigured) {
     try {
-      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts } = await discoverShopeeBatch(env, now, fetcher, true)
-      results.shopee = offers.length ? 'offers_validated' : 'api_connected_no_eligible_offers'
+      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts } = await discoverShopeeBatch(env, now, fetcher, true, true)
+      const discountTiers = { superOffer: 0, priorityOffer: 0, reviewPick: 0, reviewOnly: 0 }
+      for (const offer of offers) discountTiers[shopeeRadarClass(offer.discount)]++
+      results.eligibleOffers = discountTiers.superOffer + discountTiers.priorityOffer
+      results.reviewCandidates = discountTiers.reviewPick + discountTiers.reviewOnly
+      results.radarSelected = offers.length
+      results.discountTiers = discountTiers
+      results.shopee = results.eligibleOffers ? 'offers_validated' : results.reviewCandidates ? 'review_candidates_found' : 'api_connected_no_eligible_offers'
       results.receivedOffers = receivedOffers
       results.normalizedOffers = normalizedOffers
-      results.eligibleOffers = offers.length
       // Emit aggregate, fixed reason counts only; never product names, IDs, links or API fields.
       if (receivedOffers > normalizedOffers) results.shopeeRejections = rejectionCounts
       if (retried) results.shopeeRetried = true
@@ -509,7 +537,8 @@ export async function run(env, now = Date.now(), fetcher = runtimeFetch) {
     if (await db.checkCatalog() !== 'connected') return { status: 'armazenamento de rascunhos indisponível' }
     if (!config.shopeeConfigured) return { status: 'Shopee aguardando credenciais' }
     try {
-      const offers = await discoverShopee(env, now, fetcher)
+      // RPC is isolated; all rows remain private drafts, including lower-rate candidates.
+      const { offers } = await discoverShopeeBatch(env, now, fetcher, false, true)
       results.shopee = await db.rpc('kr_bot_stage_shopee', { p_offers: offers })
     } catch {
       results.shopee = 'falha na descoberta ou armazenamento de rascunhos'

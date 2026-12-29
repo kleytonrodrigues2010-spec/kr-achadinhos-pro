@@ -9,7 +9,13 @@ create table public.kr_bot_drafts (
   affiliate_url text not null unique check (affiliate_url ~ '^https://([a-zA-Z0-9-]+\.)*(shopee\.com\.br|shopee\.ee)/'),
   checked_at timestamptz not null,
   expires_at timestamptz not null,
-  discount numeric not null check (discount between 10 and 100),
+  discount numeric not null check (discount between 0 and 100),
+  -- Classificação interna do campo informado pela API; todo registro é um rascunho privado.
+  radar_class text generated always as (
+    case when discount >= 30 then 'superOffer' when discount >= 10 then 'priorityOffer'
+         when discount >= 5 then 'reviewPick' else 'reviewOnly' end
+  ) stored,
+  discount_review_only boolean generated always as (discount < 10) stored,
   commission numeric not null check (commission > 0 and commission <= 1),
   check (expires_at > checked_at and expires_at <= checked_at + interval '12 hours')
 );
