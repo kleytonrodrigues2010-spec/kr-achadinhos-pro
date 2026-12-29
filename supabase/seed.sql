@@ -2002,3 +2002,17 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+-- 14. Jogo de Panelas Ecoglide Indução Antiaderente Cerâmica 10 Peças Baunilha — R$ 364,90 — https://meli.la/2am5WDj
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('jogo-de-panelas-ecoglide-inducao-antiaderente-ceramica-10-pecas-baunilha-2am5wdj', 'Jogo de Panelas Ecoglide Indução Antiaderente Cerâmica 10 Peças Baunilha', 'cozinha', 'mercado-livre', 36490, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_896529-MLA98735006295_112025-O.webp', 'https://meli.la/2am5WDj', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
