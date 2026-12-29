@@ -69,30 +69,36 @@ function cents(value) {
   return Number.isSafeInteger(amount) && amount > 0 && amount <= 2147483647 ? amount : null
 }
 
-export function normalizeShopeeOffer(node, search, now) {
-  if (!node || typeof node !== 'object') return null
+// First rejection only: stable, internal codes, never raw product data.
+function assessShopeeOffer(node, search, now) {
+  if (!node || typeof node !== 'object') return { reason: 'invalidNode' }
   // IDs numéricos fora da precisão segura devem vir como strings da API.
-  if ([node.itemId, node.shopId].some((id) => typeof id === 'number' && !Number.isSafeInteger(id))) return null
+  if ([node.itemId, node.shopId].some((id) => typeof id === 'number' && !Number.isSafeInteger(id))) return { reason: 'invalidId' }
   const itemId = String(node.itemId ?? '')
   const shopId = String(node.shopId ?? '')
-  if (!/^\d{1,20}$/.test(itemId) || !/^\d{1,20}$/.test(shopId)) return null
-  if (typeof node.productName !== 'string' || !node.productName.trim()) return null
+  if (!/^\d{1,20}$/.test(itemId) || !/^\d{1,20}$/.test(shopId)) return { reason: 'invalidId' }
+  if (typeof node.productName !== 'string' || !node.productName.trim()) return { reason: 'invalidName' }
   const low = cents(node.priceMin)
   const high = cents(node.priceMax)
   // O catálogo existente exibe um preço único. Importar uma faixa como preço
   // fixo poderia induzir o comprador ao erro.
-  if (!low || low !== high) return null
+  if (!low || !high) return { reason: 'invalidPrice' }
+  if (low !== high) return { reason: 'priceRange' }
   const discount = Number(node.priceDiscountRate)
   const commission = Number(node.commissionRate)
-  if (!Number.isFinite(discount) || discount < 10 || discount > 100 ||
-      !Number.isFinite(commission) || commission <= 0 || commission > 1) return null
-  if (!allowedHttps(node.offerLink, LINK_HOSTS.shopee) || !allowedHttps(node.imageUrl, ['susercontent.com'])) return null
+  if (!Number.isFinite(discount) || discount > 100) return { reason: 'invalidDiscount' }
+  if (discount < 10) return { reason: 'discountBelowMinimum' }
+  if (!Number.isFinite(commission) || commission <= 0 || commission > 1) return { reason: 'invalidCommission' }
+  if (!allowedHttps(node.offerLink, LINK_HOSTS.shopee)) return { reason: 'invalidAffiliateLink' }
+  if (!allowedHttps(node.imageUrl, ['susercontent.com'])) return { reason: 'invalidImage' }
   const periodStart = timestampSeconds(node.periodStartTime)
   const periodEnd = timestampSeconds(node.periodEndTime)
-  if (!Number.isFinite(periodStart) || !Number.isFinite(periodEnd) ||
-      periodStart > now || (periodEnd > 0 && (periodEnd <= now || periodEnd < periodStart))) return null
+  if (!Number.isFinite(periodStart) || !Number.isFinite(periodEnd)) return { reason: 'invalidPeriod' }
+  if (periodStart > now) return { reason: 'notStarted' }
+  if (periodEnd > 0 && periodEnd < periodStart) return { reason: 'invalidPeriod' }
+  if (periodEnd > 0 && periodEnd <= now) return { reason: 'expired' }
   const expiresAt = Math.min(now + MAX_OFFER_AGE, periodEnd > 0 ? periodEnd : Infinity)
-  return {
+  return { offer: {
     id: `krbot-shopee-${shopId}-${itemId}`,
     name: node.productName.trim().slice(0, 240),
     category: search.category,
@@ -105,7 +111,11 @@ export function normalizeShopeeOffer(node, search, now) {
     expires_at: new Date(expiresAt).toISOString(),
     discount,
     commission,
-  }
+  } }
+}
+
+export function normalizeShopeeOffer(node, search, now) {
+  return assessShopeeOffer(node, search, now).offer ?? null
 }
 
 export async function shopeeAuthorization(appId, secret, body, timestamp) {
@@ -185,8 +195,13 @@ async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false) 
       throw retryError
     }
   }
-  const normalized = nodes.map(node => normalizeShopeeOffer(node, search, now)).filter(Boolean)
-  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized), retried }
+  const normalized = [], rejectionCounts = {}
+  for (const node of nodes) {
+    const { offer, reason } = assessShopeeOffer(node, search, now)
+    if (offer) normalized.push(offer)
+    else rejectionCounts[reason] = (rejectionCounts[reason] ?? 0) + 1
+  }
+  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized), retried, rejectionCounts }
 }
 
 export async function discoverShopee(env, now, fetcher = runtimeFetch) {
@@ -416,7 +431,7 @@ export function status(env) {
     integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
-    shopeeDiagnosticRevision: 'system-retry-v2',
+    shopeeDiagnosticRevision: 'eligibility-reasons-v3',
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
@@ -440,11 +455,13 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
   }
   if (config.shopeeConfigured) {
     try {
-      const { offers, receivedOffers, normalizedOffers, retried } = await discoverShopeeBatch(env, now, fetcher, true)
+      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts } = await discoverShopeeBatch(env, now, fetcher, true)
       results.shopee = offers.length ? 'offers_validated' : 'api_connected_no_eligible_offers'
       results.receivedOffers = receivedOffers
       results.normalizedOffers = normalizedOffers
       results.eligibleOffers = offers.length
+      // Emit aggregate, fixed reason counts only; never product names, IDs, links or API fields.
+      if (receivedOffers > normalizedOffers) results.shopeeRejections = rejectionCounts
       if (retried) results.shopeeRetried = true
     } catch (error) {
       results.shopee = 'validation_failed'
