@@ -422,7 +422,7 @@ test('validação programada pausada consulta somente perfil e ofertas, RPC vazi
     assert.equal(u.hostname,'graph.instagram.com'); assert.equal(options.method,'GET'); assert.ok(u.pathname.endsWith('/123'))
     return Response.json({id:'123',username:'krachadinhospro'})
   })
-  assert.deepEqual(result,{status:'validation_only',storage:'connected',storageRpc:'connected',shopee:'offers_validated',receivedOffers:1,normalizedOffers:1,eligibleOffers:1,reviewCandidates:0,radarSelected:1,discountTiers:{superOffer:0,priorityOffer:1,reviewPick:0,reviewOnly:0},instagram:'profile_verified'})
+  assert.deepEqual(result,{status:'validation_only',storage:'connected',storageRpc:'connected',shopee:'offers_validated',shopeeAttempts:[{keyword:'jogo de lençol',category:'casa',outcome:'connected',receivedOffers:1}],receivedOffers:1,normalizedOffers:1,eligibleOffers:1,reviewCandidates:0,radarSelected:1,discountTiers:{superOffer:0,priorityOffer:1,reviewPick:0,reviewOnly:0},instagram:'profile_verified'})
   assert.deepEqual(hits,['/rest/v1/kr_bot_drafts','/rest/v1/rpc/kr_bot_stage_shopee','/graphql','/v25.0/123'])
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
@@ -664,7 +664,7 @@ test('Shopee distingue lote vazio de ofertas descartadas sem relaxar filtros', a
   assert.equal(filtered.eligibleOffers,0)
   assert.deepEqual(filtered.shopeeRejections,{priceRange:1,invalidCommission:1})
   assert.equal(empty.shopeeRejections,undefined)
-  assert.equal(status(env).shopeeDiagnosticRevision,'commercial-radar-v4')
+  assert.equal(status(env).shopeeDiagnosticRevision,'adaptive-radar-v5')
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
 })
@@ -694,14 +694,15 @@ test('Shopee registra apenas códigos seguros de erros HTTP e GraphQL', async ()
   assert.deepEqual((await check(async()=>{ throw new DOMException('mock-secret','TimeoutError') })).shopeeDiagnostic,{reason:'request_timeout'})
 })
 
-test('Shopee em validação repete uma única consulta para erro 10000 e atualiza assinatura', async () => {
+test('Shopee em validação troca a categoria uma única vez para erro 10000 e reassina o novo corpo', async () => {
   const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
     BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret' }
-  const timestamps = []
+  const timestamps = [], bodies = []
   const result = await validateIntegrations(env, now, async (url, opts) => {
     assert.equal(url, 'https://open-api.affiliate.shopee.com.br/graphql')
     const ts = Number(opts.headers.Authorization.match(/Timestamp=(\d+)/)[1])
     timestamps.push(ts)
+    bodies.push(JSON.parse(opts.body).query)
     assert.equal(opts.headers.Authorization, await shopeeAuthorization('123','mock-secret',opts.body,ts))
     assert.equal(opts.redirect,'manual')
     return timestamps.length === 1
@@ -709,6 +710,14 @@ test('Shopee em validação repete uma única consulta para erro 10000 e atualiz
       : Response.json({data:{productOfferV2:{nodes:[node]}}})
   })
   assert.equal(timestamps.length,2)
+  assert.match(bodies[0], /keyword: "jogo de lençol"/)
+  assert.match(bodies[1], /keyword: "garrafa térmica"/)
+  assert.ok(bodies.every(query=>query.includes('limit: 12')))
+  assert.notEqual(bodies[0],bodies[1])
+  assert.deepEqual(result.shopeeAttempts,[
+    {keyword:'jogo de lençol',category:'casa',outcome:'failed',reason:'graphql_rejected',httpStatus:200,apiCode:10000},
+    {keyword:'garrafa térmica',category:'cozinha',outcome:'connected',receivedOffers:1}
+  ])
   assert.ok(timestamps[1] >= timestamps[0])
   assert.equal(result.shopee,'offers_validated')
   assert.equal(result.shopeeRetried,true)
@@ -724,12 +733,17 @@ test('Shopee para após segunda falha de sistema e não repete outros erros', as
   const failed = await validateIntegrations(env, now, async () => { calls++; return fail10000() })
   assert.equal(calls,2)
   assert.deepEqual(failed.shopeeDiagnostic,{reason:'graphql_rejected',httpStatus:200,apiCode:10000,retried:true})
+  assert.deepEqual(failed.shopeeAttempts,[
+    {keyword:'jogo de lençol',category:'casa',outcome:'failed',reason:'graphql_rejected',httpStatus:200,apiCode:10000},
+    {keyword:'garrafa térmica',category:'cozinha',outcome:'failed',reason:'graphql_rejected',httpStatus:200,apiCode:10000}
+  ])
   for (const code of [10010,10020,10030,10031,10035,11001]) {
     calls = 0
     const result = await validateIntegrations(env,now,async()=>{ calls++; return Response.json({errors:[{extensions:{code}}]}) })
     assert.equal(calls,1)
     assert.equal(result.shopeeDiagnostic.apiCode,code)
     assert.equal(result.shopeeDiagnostic.retried,undefined)
+    assert.equal(result.shopeeAttempts.length,1)
   }
   calls = 0
   await assert.rejects(discoverShopee(configured,now,async()=>{ calls++; return fail10000() }),/graphql_rejected/)
@@ -856,4 +870,73 @@ test('radar só aceita descontos baixos no fluxo dedicado e envia somente rascun
   })
   assert.deepEqual(staged,{shopee:3})
   assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/graphql','/rest/v1/rpc/kr_bot_stage_shopee'])
+})
+
+
+test('radar adaptativo usa casa como alternativa de outra categoria e preserva revisão privada', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    SUPABASE_SECRET_KEY:'sb_secret_mock_only', BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true',
+    SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret', AUTO_PUBLISH_SITE:'true', AUTO_PUBLISH_INSTAGRAM:'true',
+    SHOPEE_VALIDATED:'true', INSTAGRAM_VALIDATED:'true' }
+  const queries=[], paths=[]
+  // Next scheduled slot: escova secadora (beleza).
+  const result=await validateIntegrations(env,now+1800000,async(url,opts)=>{
+    const u=new URL(url); paths.push(u.pathname)
+    if (u.pathname.endsWith('/kr_bot_drafts')) {assert.equal(opts.method,'GET'); return Response.json([])}
+    if (u.pathname.endsWith('/kr_bot_stage_shopee')) {assert.deepEqual(JSON.parse(opts.body),{p_offers:[]});return Response.json(0)}
+    assert.equal(u.hostname,'open-api.affiliate.shopee.com.br')
+    queries.push(JSON.parse(opts.body).query)
+    if(queries.length===1) return Response.json({errors:[{extensions:{code:'10000'},message:'private-error'}]})
+    return Response.json({data:{productOfferV2:{nodes:[{...node,priceDiscountRate:5,productName:'private-product'}]}}})
+  })
+  assert.equal(queries.length,2)
+  assert.match(queries[0], /keyword: "escova secadora"/)
+  assert.match(queries[1], /keyword: "jogo de lençol"/)
+  assert.equal(result.shopee,'review_candidates_found')
+  assert.equal(result.reviewCandidates,1)
+  assert.equal(result.eligibleOffers,0)
+  assert.equal(result.radarSelected,1)
+  assert.deepEqual(result.shopeeAttempts,[
+    {keyword:'escova secadora',category:'beleza',outcome:'failed',reason:'graphql_rejected',httpStatus:200,apiCode:10000},
+    {keyword:'jogo de lençol',category:'casa',outcome:'connected',receivedOffers:1}
+  ])
+  assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/rest/v1/rpc/kr_bot_stage_shopee','/graphql','/graphql'])
+  for(const forbidden of ['mock-secret','private-error','private-product',node.offerLink,node.imageUrl]) assert.ok(!JSON.stringify(result).includes(forbidden))
+  assert.equal(status(env).siteAutoPublish,false)
+  assert.equal(status(env).instagramAutoPublish,false)
+})
+
+test('radar não amplia consultas se a resposta for válida sem candidatos ou HTTP 429/503',async()=>{
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret' }
+  for(const httpStatus of [429,503]) {
+    let calls=0
+    const result=await validateIntegrations(env,now,async()=>{calls++;return Response.json({errors:[{extensions:{code:10000}}]},{status:httpStatus})})
+    assert.equal(calls,1)
+    assert.equal(result.shopee,'validation_failed')
+    assert.equal(result.shopeeDiagnostic.retried,undefined)
+    assert.deepEqual(result.shopeeAttempts,[{keyword:'jogo de lençol',category:'casa',outcome:'failed',reason:'http_rejected',httpStatus,apiCode:10000}])
+  }
+  let calls=0
+  const result=await validateIntegrations(env,now,async()=>{calls++;return Response.json({data:{productOfferV2:{nodes:[]}}})})
+  assert.equal(calls,1)
+  assert.equal(result.shopee,'api_connected_no_eligible_offers')
+  assert.deepEqual(result.shopeeAttempts,[{keyword:'jogo de lençol',category:'casa',outcome:'connected',receivedOffers:0}])
+})
+
+test('radar adaptativo não faz nova tentativa no modo de rascunhos ativo',async()=>{
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    SUPABASE_SECRET_KEY:'sb_secret_mock_only', BOT_ENABLED:'true', BOT_VALIDATE_INTEGRATIONS:'true',
+    SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret',AUTO_PUBLISH_SITE:'true',AUTO_PUBLISH_INSTAGRAM:'true' }
+  const paths=[]
+  const result=await run(env,now,async(url)=>{
+    const u=new URL(url);paths.push(u.pathname)
+    if(u.pathname.endsWith('/kr_bot_drafts')) return Response.json([])
+    assert.equal(u.hostname,'open-api.affiliate.shopee.com.br')
+    return Response.json({errors:[{extensions:{code:10000}}]})
+  })
+  assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/graphql'])
+  assert.equal(result.shopee,'falha na descoberta ou armazenamento de rascunhos')
+  assert.equal(status(env).siteAutoPublish,false)
+  assert.equal(status(env).instagramAutoPublish,false)
 })
