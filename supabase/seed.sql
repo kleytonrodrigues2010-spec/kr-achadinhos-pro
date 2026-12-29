@@ -1817,3 +1817,188 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+
+-- Lote papelaria da lojinha ML de 29/12/2026 (13 produtos novos, links que ele mandou;
+-- preços do card da lojinha, fotos reais mlstatic forma -O validadas uma a uma).
+-- 1. Caderno São Paulo FC 10 Matérias 160 Folhas Oficial Credeal — R$ 43,39 — https://meli.la/1iNDcr3
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-sao-paulo-fc-10-materias-160-folhas-oficial-credeal-1indcr3', 'Caderno São Paulo FC 10 Matérias 160 Folhas Oficial Credeal', 'papelaria', 'mercado-livre', 4339, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_989362-MLB115259207510_082026-O-caderno-sao-paulo-fc-10-materias-160-folhas-oficial-credeal.webp', 'https://meli.la/1iNDcr3', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 2. Caderno Spiral 10 Matérias Louco Por Ti Corinthians Timão Preto/Cinza — R$ 53,67 — https://meli.la/1xg8d4U
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-spiral-10-materias-louco-por-ti-corinthians-timao-preto-cinza-1xg8d4u', 'Caderno Spiral 10 Matérias Louco Por Ti Corinthians Timão Preto/Cinza', 'papelaria', 'mercado-livre', 5367, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_653859-MLA103734899906_012026-O.webp', 'https://meli.la/1xg8d4U', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 3. Caderno 10 Matérias 200 Folhas GTA 6 Capa Adesivada — R$ 48,00 — https://meli.la/1PwMgZ1
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-10-materias-200-folhas-gta-6-capa-adesivada-1pwmgz1', 'Caderno 10 Matérias 200 Folhas GTA 6 Capa Adesivada', 'papelaria', 'mercado-livre', 4800, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_901420-MLB120464067516_112026-O-caderno-10-materias-200-fls-gta-6-capa-adesivada.webp', 'https://meli.la/1PwMgZ1', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 4. Kit 6 Marca Texto Cores Pastel BRW Escolar — R$ 19,00 — https://meli.la/2m37fXW
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-6-marca-texto-cores-pastel-brw-escolar-2m37fxw', 'Kit 6 Marca Texto Cores Pastel BRW Escolar', 'papelaria', 'mercado-livre', 1900, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_852303-MLB117160689725_092026-O-kit-6-marca-texto-cores-pastel-brw-escolar-estudo-empresas.webp', 'https://meli.la/2m37fXW', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 5. Caderno 10 Matérias 160 Folhas Palmeiras Oficial Credeal — R$ 43,39 — https://meli.la/2VJFFKT
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-10-materias-160-folhas-palmeiras-oficial-credeal-2vjffkt', 'Caderno 10 Matérias 160 Folhas Palmeiras Oficial Credeal', 'papelaria', 'mercado-livre', 4339, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_746110-MLB116246301187_082026-O-caderno-10-materias-160-folhas-palmeiras-oficial-credeal.webp', 'https://meli.la/2VJFFKT', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 6. Caderno 20 Matérias 400 Folhas Neymar Jr — R$ 68,00 — https://meli.la/1Y2a2mn
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-20-materias-400-folhas-neymar-jr-1y2a2mn', 'Caderno 20 Matérias 400 Folhas Neymar Jr', 'papelaria', 'mercado-livre', 6800, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_770675-MLB122601236297_112026-O-caderno-20-materias-400-folhas-neymar-jr.webp', 'https://meli.la/1Y2a2mn', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 7. Caderno 10 Matérias 200 Folhas Jujutsu Kaisen — R$ 55,00 — https://meli.la/2Gup5qQ
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-10-materias-200-folhas-jujutsu-kaisen-2gup5qq', 'Caderno 10 Matérias 200 Folhas Jujutsu Kaisen', 'papelaria', 'mercado-livre', 5500, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_868546-MLB121243811179_112026-O-caderno-de-10-materias-com-200-folhas-jujutsu-kaisen.webp', 'https://meli.la/2Gup5qQ', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 8. Kit Marca-Texto Masterprint MP612 6 Neon e 6 Tons Pastel — R$ 20,99 — https://meli.la/1vxvXKW
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('kit-marca-texto-masterprint-mp612-6-neon-e-6-tons-pastel-1vxvxkw', 'Kit Marca-Texto Masterprint MP612 6 Neon e 6 Tons Pastel', 'papelaria', 'mercado-livre', 2099, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_911081-MLA99839521763_112025-O.webp', 'https://meli.la/1vxvXKW', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 9. Caderno Universitário Santos 10 Matérias 160 Folhas Tilibra — R$ 52,90 — https://meli.la/1HoXtoh
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-universitario-santos-10-materias-160-folhas-tilibra-1hoxtoh', 'Caderno Universitário Santos 10 Matérias 160 Folhas Tilibra', 'papelaria', 'mercado-livre', 5290, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_773135-MLB114872333946_082026-O-caderno-univ-santos-10-materias-160-folhas-escolar-tilibra.webp', 'https://meli.la/1HoXtoh', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 10. Caderno 10 Matérias 200 Folhas Fortnite Capa Adesivada — R$ 48,00 — https://meli.la/1iGbojR
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-10-materias-200-folhas-fortnite-capa-adesivada-1igbojr', 'Caderno 10 Matérias 200 Folhas Fortnite Capa Adesivada', 'papelaria', 'mercado-livre', 4800, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_892646-MLB123070310861_122026-O-caderno-10-materias-200-fls-fortnite-capa-adesivada.webp', 'https://meli.la/1iGbojR', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 11. Caderno Lilo e Stitch 10 Matérias — R$ 46,55 — https://meli.la/2PhonJX
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-lilo-e-stitch-10-materias-2phonjx', 'Caderno Lilo e Stitch 10 Matérias', 'papelaria', 'mercado-livre', 4655, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_760465-MLB119518376318_112026-O-caderno-lilo-e-stitch-10-materias.webp', 'https://meli.la/2PhonJX', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 12. Caderno Lilo & Stitch Capa Dura 1, 10 ou 20 Matérias — R$ 71,25 — https://meli.la/1Kymq2s
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-lilo-stitch-capa-dura-1-10-ou-20-materias-1kymq2s', 'Caderno Lilo & Stitch Capa Dura 1, 10 ou 20 Matérias', 'papelaria', 'mercado-livre', 7125, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_701376-MLB119499686402_112026-O-caderno-lilo-stitch-1-10-ou-20-materias-capa-dura.webp', 'https://meli.la/1Kymq2s', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
+-- 13. Caderno 10 Matérias 200 Folhas Lilo & Stitch — R$ 55,00 — https://meli.la/2286ar5
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('caderno-10-materias-200-folhas-lilo-stitch-2286ar5', 'Caderno 10 Matérias 200 Folhas Lilo & Stitch', 'papelaria', 'mercado-livre', 5500, '', '[]'::jsonb, '[]'::jsonb, 'https://http2.mlstatic.com/D_NQ_NP_730033-MLB119523288322_112026-O-caderno-de-10-materias-com-200-folhas-lilo-stitch.webp', 'https://meli.la/2286ar5', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
