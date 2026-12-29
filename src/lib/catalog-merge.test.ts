@@ -99,9 +99,9 @@ describe('catálogo Mercado Livre', () => {
   it('mescla sem duplicar por id ou link', () => {
     const remote = seedProducts.slice(0, 10)
     const merged = mergeCatalog(remote)
-    expect(merged).toHaveLength(223)
-    expect(new Set(merged.map((p) => p.id)).size).toBe(223)
-    expect(mergeCatalog(seedProducts)).toHaveLength(223)
+    expect(merged).toHaveLength(224)
+    expect(new Set(merged.map((p) => p.id)).size).toBe(224)
+    expect(mergeCatalog(seedProducts)).toHaveLength(224)
   })
   it('tem 4 novos TikTok Shop com link vt.tiktok.com, foto e preço', () => {
     const novos = seedProducts.filter((p) => p.affiliateUrl?.includes('ZS9aY'))
@@ -131,9 +131,9 @@ describe('catálogo Mercado Livre', () => {
       'https://s.shopee.com.br/6VQDYTbc3H',
     ])
   })
-  it('tem 123 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
+  it('tem 124 Shopee no total e 10 novos de 17/12 com link e preço do painel', () => {
     const shopee = seedProducts.filter((p) => p.platform === 'shopee')
-    expect(shopee).toHaveLength(123)
+    expect(shopee).toHaveLength(124)
     const novos = shopee.filter(
       (p) =>
         p.affiliateLinkCreatedAt?.startsWith('2026-12-17') &&

@@ -2016,3 +2016,17 @@ on conflict (id) do update set
   affiliate_link_created_at = excluded.affiliate_link_created_at,
   affiliate_link_expires_at = excluded.affiliate_link_expires_at,
   published = excluded.published, updated_at = now();
+-- 15. Vestido Saia Rodada Alcinha Franzido Lateral — R$ 39,99 — https://s.shopee.com.br/5AvDMWzQSg
+insert into public.products
+  (id, name, category, platform, price_cents, description, highlights, tags,
+   image_url, affiliate_url, affiliate_link_created_at, affiliate_link_expires_at,
+   compare_group, featured, deal_of_day, published)
+values
+  ('vestido-saia-rodada-alcinha-franzido-lateral-5avdmwzqsg', 'Vestido Saia Rodada Alcinha Franzido Lateral', 'moda', 'shopee', 3999, '', '[]'::jsonb, '[]'::jsonb, 'https://down-br.img.susercontent.com/file/br-11134207-820lj-munnd3tvre9v5c', 'https://s.shopee.com.br/5AvDMWzQSg', '2026-12-29T00:00:00-03:00', null, null, false, false, true)
+on conflict (id) do update set
+  name = excluded.name, category = excluded.category, platform = excluded.platform,
+  price_cents = excluded.price_cents, image_url = excluded.image_url,
+  affiliate_url = excluded.affiliate_url,
+  affiliate_link_created_at = excluded.affiliate_link_created_at,
+  affiliate_link_expires_at = excluded.affiliate_link_expires_at,
+  published = excluded.published, updated_at = now();
