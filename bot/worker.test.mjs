@@ -662,7 +662,9 @@ test('Shopee distingue lote vazio de ofertas descartadas sem relaxar filtros', a
   assert.equal(filtered.receivedOffers,2)
   assert.equal(filtered.normalizedOffers,0)
   assert.equal(filtered.eligibleOffers,0)
-  assert.equal(status(env).shopeeDiagnosticRevision,'system-retry-v2')
+  assert.deepEqual(filtered.shopeeRejections,{priceRange:1,invalidCommission:1})
+  assert.equal(empty.shopeeRejections,undefined)
+  assert.equal(status(env).shopeeDiagnosticRevision,'eligibility-reasons-v3')
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
 })
@@ -732,4 +734,50 @@ test('Shopee para após segunda falha de sistema e não repete outros erros', as
   calls = 0
   await assert.rejects(discoverShopee(configured,now,async()=>{ calls++; return fail10000() }),/graphql_rejected/)
   assert.equal(calls,1)
+})
+
+
+test('Shopee diagnostica individualmente os motivos sem expor dados e sem novas chamadas', async () => {
+  const env = { BOT_STORAGE_MODE:'dedicated', SUPABASE_URL:'https://askkhthpplwfzvmmsztj.supabase.co',
+    BOT_ENABLED:'false', BOT_VALIDATE_INTEGRATIONS:'true', SHOPEE_APP_ID:'123', SHOPEE_APP_SECRET:'mock-secret' }
+  const cases = [
+    [null, 'invalidNode'],
+    [{...node, itemId:'not-an-id'}, 'invalidId'],
+    [{...node, shopId:Number.MAX_SAFE_INTEGER+1}, 'invalidId'],
+    [{...node, productName:'  '}, 'invalidName'],
+    [{...node, priceMax:'30.9999'}, 'invalidPrice'],
+    [{...node, priceMax:'50.00'}, 'priceRange'],
+    [{...node, priceDiscountRate:'invalid'}, 'invalidDiscount'],
+    [{...node, priceDiscountRate:9}, 'discountBelowMinimum'],
+    [{...node, commissionRate:0}, 'invalidCommission'],
+    [{...node, offerLink:'https://bad.example/private-url'}, 'invalidAffiliateLink'],
+    [{...node, imageUrl:'https://bad.example/private-image'}, 'invalidImage'],
+    [{...node, periodEndTime:'malformed'}, 'invalidPeriod'],
+    [{...node, periodStartTime:now/1000+120}, 'notStarted'],
+    [{...node, periodEndTime:now/1000-1}, 'expired'],
+  ]
+  // Each simulated query stays within the documented batch used by the bot.
+  for (const part of [cases.slice(0, 8), cases.slice(8)]) {
+    const bad = part.map(([candidate]) => candidate && {...candidate, ...(candidate.productName.trim() ? {productName:'private-product'} : {})})
+    const nodes = [...bad, node]
+    const expected = {}
+    for (const [, reason] of part) expected[reason] = (expected[reason] ?? 0) + 1
+    let calls = 0
+    const result = await validateIntegrations(env, now, async (url, opts) => {
+      assert.equal(url,'https://open-api.affiliate.shopee.com.br/graphql')
+      assert.equal(opts.method,'POST')
+      calls++
+      return Response.json({data:{productOfferV2:{nodes}}})
+    })
+    assert.equal(calls,1)
+    assert.equal(result.shopee,'offers_validated')
+    assert.equal(result.receivedOffers,nodes.length)
+    assert.equal(result.normalizedOffers,1)
+    assert.equal(result.eligibleOffers,1)
+    assert.deepEqual(result.shopeeRejections,expected)
+    assert.equal(Object.values(result.shopeeRejections).reduce((a,b)=>a+b,0),nodes.length-1)
+    for (const forbidden of ['private-product','private-url','private-image','mock-secret',node.offerLink,node.imageUrl])
+      assert.ok(!JSON.stringify(result).includes(forbidden))
+    for (const candidate of bad) assert.equal(normalizeShopeeOffer(candidate,search,now),null)
+  }
 })
