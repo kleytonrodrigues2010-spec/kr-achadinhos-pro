@@ -185,34 +185,47 @@ async function shopeeRequest(options, fetcher) {
   return data.data.productOfferV2.nodes
 }
 
-async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false, allowReviewCandidates = false) {
+async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false, allowReviewCandidates = false, attempts = null) {
   // Defense in depth: low-rate candidates cannot enter the legacy/catalog workflow.
   allowReviewCandidates = allowReviewCandidates && dedicatedStorage(env)
-  const search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
-  const body = JSON.stringify({
-    query: `query { productOfferV2(keyword: ${JSON.stringify(search.keyword)}, sortType: 5, page: 1, limit: 12) { nodes { itemId shopId productName priceMin priceMax priceDiscountRate commissionRate imageUrl offerLink periodStartTime periodEndTime } } }`,
-  })
-  const attempt = async () => {
-    // Use the actual request time (not a potentially delayed cron timestamp).
-    const timestamp = Math.floor(Date.now() / 1000)
-    const authorization = await shopeeAuthorization(env.SHOPEE_APP_ID, env.SHOPEE_APP_SECRET, body, timestamp)
-    return shopeeRequest({
-      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
-    }, fetcher)
+  let search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
+  const attempt = async (selected) => {
+    // The query and signature are rebuilt together for each attempt, including fallback.
+    const body = JSON.stringify({
+      query: `query { productOfferV2(keyword: ${JSON.stringify(selected.keyword)}, sortType: 5, page: 1, limit: 12) { nodes { itemId shopId productName priceMin priceMax priceDiscountRate commissionRate imageUrl offerLink periodStartTime periodEndTime } } }`,
+    })
+    try {
+      const timestamp = Math.floor(Date.now() / 1000)
+      const authorization = await shopeeAuthorization(env.SHOPEE_APP_ID, env.SHOPEE_APP_SECRET, body, timestamp)
+      const nodes = await shopeeRequest({
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: authorization }, body,
+      }, fetcher)
+      // Only predefined search terms, aggregate counts and safe diagnostic codes.
+      attempts?.push({ keyword: selected.keyword, category: selected.category, outcome: 'connected', receivedOffers: nodes.length })
+      return nodes
+    } catch (error) {
+      attempts?.push({ keyword: selected.keyword, category: selected.category, outcome: 'failed',
+        ...(error instanceof ShopeeDiagnosticError ? error.diagnostic : { reason: 'unexpected_error' }) })
+      throw error
+    }
   }
   let nodes, retried = false
   try {
-    nodes = await attempt()
+    nodes = await attempt(search)
   } catch (error) {
-    // One extra read-only call, only during validation, for the observed system error.
+    // One extra read-only call, only during isolated validation, for the observed code.
     // Never repeat auth/permission, throttling, parsing or other failures.
-    if (!retrySystemError || !(error instanceof ShopeeDiagnosticError) ||
+    if (!retrySystemError || !allowReviewCandidates || !(error instanceof ShopeeDiagnosticError) ||
         error.diagnostic.reason !== 'graphql_rejected' || error.diagnostic.httpStatus !== 200 ||
         error.diagnostic.apiCode !== 10000) throw error
     retried = true
     await new Promise(resolve => setTimeout(resolve, 1500))
+    // Both alternatives returned offers in earlier real cron runs. This is a fixed
+    // recovery preference, not a prediction or guarantee of platform availability.
+    // Choose a different category and query; do not retry the same search.
+    search = search.category === 'casa' ? SEARCHES[2] : SEARCHES[0]
     try {
-      nodes = await attempt()
+      nodes = await attempt(search)
     } catch (retryError) {
       if (retryError instanceof ShopeeDiagnosticError) retryError.diagnostic.retried = true
       throw retryError
@@ -454,7 +467,7 @@ export function status(env) {
     integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
-    shopeeDiagnosticRevision: 'commercial-radar-v4',
+    shopeeDiagnosticRevision: 'adaptive-radar-v5',
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
@@ -477,8 +490,9 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
     } catch { results.storageRpc = 'failed' }
   }
   if (config.shopeeConfigured) {
+    results.shopeeAttempts = []
     try {
-      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts } = await discoverShopeeBatch(env, now, fetcher, true, true)
+      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts } = await discoverShopeeBatch(env, now, fetcher, true, true, results.shopeeAttempts)
       const discountTiers = { superOffer: 0, priorityOffer: 0, reviewPick: 0, reviewOnly: 0 }
       for (const offer of offers) discountTiers[shopeeRadarClass(offer.discount)]++
       results.eligibleOffers = discountTiers.superOffer + discountTiers.priorityOffer
