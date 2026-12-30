@@ -87,7 +87,7 @@ export function shopeeRadarClass(rate) {
 }
 
 // First rejection only: stable, internal codes, never raw product data.
-function assessShopeeOffer(node, search, now, allowReviewCandidates = false) {
+function assessShopeeOffer(node, search, now, allowReviewCandidates = false, inspectVariant = false) {
   if (!node || typeof node !== 'object') return { reason: 'invalidNode' }
   // IDs numéricos fora da precisão segura devem vir como strings da API.
   if ([node.itemId, node.shopId].some((id) => typeof id === 'number' && !Number.isSafeInteger(id))) return { reason: 'invalidId' }
@@ -100,7 +100,7 @@ function assessShopeeOffer(node, search, now, allowReviewCandidates = false) {
   // O catálogo existente exibe um preço único. Importar uma faixa como preço
   // fixo poderia induzir o comprador ao erro.
   if (!low || !high) return { reason: 'invalidPrice' }
-  if (low !== high) return { reason: 'priceRange' }
+  if (low !== high && (!inspectVariant || low > high)) return { reason: 'priceRange' }
   const discount = reportedNumber(node.priceDiscountRate)
   const commission = reportedNumber(node.commissionRate)
   const radarClass = shopeeRadarClass(discount)
@@ -116,6 +116,9 @@ function assessShopeeOffer(node, search, now, allowReviewCandidates = false) {
   if (periodStart > now) return { reason: 'notStarted' }
   if (periodEnd > 0 && periodEnd < periodStart) return { reason: 'invalidPeriod' }
   if (periodEnd > 0 && periodEnd <= now) return { reason: 'expired' }
+  // Diagnostic-only: an ascending range may pass all other field checks,
+  // but can never become an offer, even in the private draft pipeline.
+  if (low !== high) return { reason: 'priceRange', variantReview: true }
   const expiresAt = Math.min(now + MAX_OFFER_AGE, periodEnd > 0 ? periodEnd : Infinity)
   return { offer: {
     id: `krbot-shopee-${shopId}-${itemId}`,
@@ -133,6 +136,45 @@ function assessShopeeOffer(node, search, now, allowReviewCandidates = false) {
     discount,
     commission,
   } }
+}
+
+// Independent field diagnostics: fixed counters only, no raw URLs, hosts,
+// IDs or amounts. No image downloads, redirects, or domain-list expansion.
+function classifyShopeeImage(value) {
+  if (value == null || (typeof value === 'string' && !value.trim())) return 'missing'
+  if (typeof value !== 'string') return 'invalidType'
+  let url
+  try { url = new URL(value) } catch { return 'malformedUrl' }
+  if (url.protocol !== 'https:') return 'nonHttps'
+  if (url.username || url.password) return 'credentials'
+  if (url.port) return 'nonDefaultPort'
+  return allowedHttps(value, ['susercontent.com']) ? 'approvedHost' : 'unapprovedHost'
+}
+
+function diagnoseShopeeFields(nodes, search, now, allowReviewCandidates) {
+  const images = { missing: 0, invalidType: 0, malformedUrl: 0, nonHttps: 0,
+    credentials: 0, nonDefaultPort: 0, unapprovedHost: 0, approvedHost: 0 }
+  const prices = { invalidPrice: 0, singlePrice: 0, ascendingRange: 0, reversedRange: 0 }
+  let skippedInvalidNodes = 0, variantReviewCandidates = 0
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object' || Array.isArray(node)) {
+      skippedInvalidNodes++
+      continue
+    }
+    images[classifyShopeeImage(node.imageUrl)]++
+    const low = cents(node.priceMin), high = cents(node.priceMax)
+    if (!low || !high) prices.invalidPrice++
+    else if (low === high) prices.singlePrice++
+    else if (low > high) prices.reversedRange++
+    else {
+      prices.ascendingRange++
+      // All other existing field checks must pass. This count is before
+      // deduplication/ranking and is not a count of eligible or staged offers.
+      if (assessShopeeOffer(node, search, now, allowReviewCandidates, true).variantReview)
+        variantReviewCandidates++
+    }
+  }
+  return { inspectedRows: nodes.length - skippedInvalidNodes, skippedInvalidNodes, images, prices, variantReviewCandidates }
 }
 
 export function normalizeShopeeOffer(node, search, now) {
@@ -237,7 +279,10 @@ async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false, 
     if (offer) normalized.push(offer)
     else rejectionCounts[reason] = (rejectionCounts[reason] ?? 0) + 1
   }
-  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized), retried, rejectionCounts }
+  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized), retried, rejectionCounts,
+    // Only the dedicated, disabled-bot validation path supplies attempts.
+    ...(attempts && retrySystemError && allowReviewCandidates
+      ? { fieldDiagnostics: diagnoseShopeeFields(nodes, search, now, allowReviewCandidates) } : {}) }
 }
 
 export async function discoverShopee(env, now, fetcher = runtimeFetch) {
@@ -467,7 +512,7 @@ export function status(env) {
     integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
-    shopeeDiagnosticRevision: 'adaptive-radar-v5',
+    shopeeDiagnosticRevision: 'intelligent-radar-v6',
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
@@ -492,7 +537,7 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
   if (config.shopeeConfigured) {
     results.shopeeAttempts = []
     try {
-      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts } = await discoverShopeeBatch(env, now, fetcher, true, true, results.shopeeAttempts)
+      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts, fieldDiagnostics } = await discoverShopeeBatch(env, now, fetcher, true, true, results.shopeeAttempts)
       const discountTiers = { superOffer: 0, priorityOffer: 0, reviewPick: 0, reviewOnly: 0 }
       for (const offer of offers) discountTiers[shopeeRadarClass(offer.discount)]++
       results.eligibleOffers = discountTiers.superOffer + discountTiers.priorityOffer
@@ -504,6 +549,7 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
       results.normalizedOffers = normalizedOffers
       // Emit aggregate, fixed reason counts only; never product names, IDs, links or API fields.
       if (receivedOffers > normalizedOffers) results.shopeeRejections = rejectionCounts
+      if (fieldDiagnostics) results.shopeeFieldDiagnostics = fieldDiagnostics
       if (retried) results.shopeeRetried = true
     } catch (error) {
       results.shopee = 'validation_failed'
