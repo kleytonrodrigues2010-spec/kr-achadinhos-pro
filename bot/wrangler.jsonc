@@ -12,6 +12,8 @@
     "BOT_STORAGE_MODE": "dedicated",
     "BOT_ENABLED": "false",
     "BOT_VALIDATE_INTEGRATIONS": "false",
+    "BOT_CAPTURE_PRIVATE": "false",
+    "BOT_CAPTURE_AT": "",
     "BOT_VALIDATE_INSTAGRAM_INSIGHTS": "false",
     "AUTO_PUBLISH_SITE": "false",
     "SHOPEE_VALIDATED": "false",
