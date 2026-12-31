@@ -1,0 +1,37 @@
+name: KR BOT PRO - preflight privado (sem deploy)
+on:
+  push:
+    branches: [codex/kr-bot-controlled-ci-preflight]
+    paths: ['.github/workflows/kr-bot-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Testar o bot sem chamadas externas
+        run: node --test bot/*.test.mjs
+      - name: Validar configuração segura do Worker
+        run: |
+          node --input-type=module -e '
+          import fs from "node:fs";
+          const c=JSON.parse(fs.readFileSync("bot/wrangler.jsonc","utf8"));
+          const keys=["BOT_ENABLED","BOT_VALIDATE_INTEGRATIONS","BOT_CAPTURE_PRIVATE","BOT_VALIDATE_INSTAGRAM_INSIGHTS","AUTO_PUBLISH_SITE","AUTO_PUBLISH_INSTAGRAM","SHOPEE_VALIDATED","INSTAGRAM_VALIDATED"];
+          if(c.name!=="kr-achadinhos-bot" || c.vars.BOT_STORAGE_MODE!=="dedicated" || keys.some(k=>c.vars[k]!=="false") || c.vars.BOT_CAPTURE_AT!=="") process.exit(1);
+          console.log("Proteções explícitas confirmadas no arquivo; nenhuma alteração remota.");
+          '
+      - name: Verificar somente presença das credenciais de CI
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -n "$CF_TOKEN" && -n "$CF_ACCOUNT" ]]; then
+            echo "Credenciais de CI presentes (validade e permissões não testadas)."
+          else
+            echo "Credenciais de CI não disponíveis para este fluxo."
+            exit 1
+          fi
