@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Heart, Menu, Moon, Search, Sun } from 'lucide-react'
-import { useState } from 'react'
+import { Heart, Menu, Moon, Search, Sun, Zap } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Logo } from '@/components/logo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -70,7 +70,7 @@ export function HeaderSearch({ className, onDone }: { className?: string; onDone
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Buscar achadinhos…"
-          className="h-10 rounded-full pl-9"
+          className="h-10 rounded-full shadow-xs pl-9"
           type="search"
         />
       </label>
@@ -80,9 +80,22 @@ export function HeaderSearch({ className, onDone }: { className?: string; onDone
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-content items-center gap-4 px-4 sm:px-6">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur-md transition-[background-color,box-shadow] duration-300 after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-gradient-to-r after:from-transparent after:via-neon/50 after:to-transparent after:opacity-70 ${
+        scrolled
+          ? 'bg-background/95 shadow-[0_10px_36px_-16px_rgb(2_6_23/0.35)]'
+          : 'bg-background/85'
+      }`}
+    >
+      <div className="mx-auto flex h-[4.25rem] max-w-content items-center gap-4 px-4 sm:px-6">
         <Link to="/" aria-label="KR Achadinhos PRO — página inicial" className="shrink-0">
           <Logo />
         </Link>
@@ -91,7 +104,7 @@ export function SiteHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-highlight"
+              className="relative rounded-full px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors after:duration-200 hover:bg-accent hover:text-foreground data-[status=active]:font-semibold data-[status=active]:text-highlight data-[status=active]:after:bg-highlight"
               activeOptions={{ exact: item.to === '/' }}
             >
               {item.label}
@@ -100,6 +113,13 @@ export function SiteHeader() {
           <a href={`${import.meta.env.BASE_URL}area-18/`} className="rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground" aria-label="Área reservada para maiores de 18 anos">+18</a>
         </nav>
         <HeaderSearch className="ml-auto hidden w-64 md:block lg:w-44 xl:w-64" />
+        <Link
+          to="/ofertas"
+          className="hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-200 via-gold to-amber-400 px-4 py-2 font-display text-sm font-extrabold whitespace-nowrap text-gold-foreground shadow-gold transition-all duration-200 outline-none hover:scale-[1.03] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:scale-100 xl:inline-flex"
+        >
+          <Zap className="size-4 fill-current" aria-hidden />
+          Ofertas do dia
+        </Link>
         <div className="ml-auto flex items-center gap-1 md:ml-0">
           <FavoritesLink />
           <ThemeToggle />
@@ -123,7 +143,7 @@ export function SiteHeader() {
                       to={item.to}
                       onClick={() => setOpen(false)}
                       activeOptions={{ exact: item.to === '/' }}
-                      className="rounded-md px-3 py-3 text-base font-medium hover:bg-accent data-[status=active]:text-highlight"
+                      className="rounded-md px-3 py-3 text-base font-medium transition-colors duration-200 hover:bg-accent active:bg-accent data-[status=active]:font-semibold data-[status=active]:text-highlight"
                     >
                       {item.label}
                     </Link>

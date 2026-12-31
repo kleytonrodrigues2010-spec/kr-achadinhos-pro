@@ -82,10 +82,15 @@ export function SeasonalBanner({ products, now }: { products: Product[]; now?: D
   return (
     <section
       aria-label={campaign ? `Campanha atual: ${campaign.name}` : 'KR Ofertas 365'}
-      className="relative overflow-hidden rounded-3xl border border-white/10 bg-navy text-white shadow-2xl"
+      className="relative overflow-hidden rounded-3xl border border-gold/30 bg-navy text-white shadow-hero ring-1 ring-white/10"
     >
       {/* Arte da campanha (fundo) + gradiente de leitura */}
       <div className={`absolute inset-0 bg-gradient-to-br ${banner.gradient}`} aria-hidden />
+      {/* Brilho dourado sutil no canto da arte */}
+      <div
+        className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_85%_0%,rgb(250_204_21/0.16),transparent_70%)]"
+        aria-hidden
+      />
       {art && (
         <img
           src={art}
@@ -96,27 +101,29 @@ export function SeasonalBanner({ products, now }: { products: Product[]; now?: D
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-r from-[#050914] via-[#050914]/78 to-transparent" aria-hidden />
-      <div className="relative max-w-2xl p-6 sm:p-10">
-        <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-black/40 px-3 py-1 text-xs font-bold tracking-wide text-gold uppercase backdrop-blur">
+      {/* Linha dourada de acabamento na base do banner */}
+      <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-gold/70 via-gold/25 to-transparent" aria-hidden />
+      <div className="relative flex max-w-2xl flex-col justify-center p-6 sm:min-h-[21rem] sm:p-10 lg:p-12">
+        <p className="inline-flex items-center gap-2 self-start rounded-full border border-gold/60 bg-black/45 px-3.5 py-1.5 text-xs font-bold tracking-widest text-gold uppercase shadow-lg backdrop-blur">
           <span aria-hidden>{banner.emoji}</span> {banner.badge}
         </p>
-        <h2 className="font-display mt-4 text-4xl leading-[1.02] font-extrabold sm:text-5xl">
+        <h2 className="font-display mt-4 text-4xl leading-[1.02] font-extrabold drop-shadow-[0_2px_16px_rgb(0_0_0/0.55)] sm:text-6xl">
           {banner.title}
         </h2>
         <p className="mt-3 max-w-xl text-base text-slate-200 sm:text-lg">{banner.subtitle}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center gap-3">
           {target.to === '/catalogo' ? (
             <Link
               to="/catalogo"
               search={target.search}
-              className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-3 font-display text-sm font-extrabold text-gold-foreground shadow-lg transition-transform hover:scale-[1.03] motion-reduce:transition-none"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-gold to-amber-400 px-6 py-3.5 font-display text-base font-extrabold text-gold-foreground shadow-xl transition-all duration-200 outline-none hover:scale-[1.03] hover:shadow-gold-lg hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               {banner.ctaLabel} <ArrowRight className="size-4" aria-hidden />
             </Link>
           ) : (
             <Link
               to="/ofertas"
-              className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-3 font-display text-sm font-extrabold text-gold-foreground shadow-lg transition-transform hover:scale-[1.03] motion-reduce:transition-none"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-amber-200 via-gold to-amber-400 px-6 py-3.5 font-display text-base font-extrabold text-gold-foreground shadow-xl transition-all duration-200 outline-none hover:scale-[1.03] hover:shadow-gold-lg hover:brightness-105 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               {banner.ctaLabel} <ArrowRight className="size-4" aria-hidden />
             </Link>
@@ -177,7 +184,7 @@ export function CampaignCalendar({ products, now }: { products: Product[]; now?:
                 )}
               </>
             )
-            const classes = `relative block w-36 shrink-0 rounded-2xl bg-gradient-to-br ${c.gradient} p-4 shadow-lg transition-transform hover:scale-[1.04] motion-reduce:transition-none ${
+            const classes = `relative block w-36 shrink-0 rounded-2xl bg-gradient-to-br ${c.gradient} p-4 shadow-lg transition-all duration-200 outline-none hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:hover:scale-100 ${
               isActive ? 'ring-3 ring-gold' : 'ring-1 ring-white/15'
             }`
             return (

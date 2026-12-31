@@ -101,6 +101,15 @@ code {
 @theme inline {
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
+  /* Sombras da marca (neon = --brand-neon, gold = --brand-yellow) */
+  --shadow-card: 0 1px 3px rgb(2 6 23 / 0.06), 0 12px 32px -20px rgb(2 6 23 / 0.28);
+  --shadow-lift: 0 20px 44px -18px rgb(2 6 23 / 0.35);
+  --shadow-neon: 0 12px 40px -12px rgb(34 211 238 / 0.38);
+  --shadow-neon-sm: 0 6px 20px -8px rgb(34 211 238 / 0.55);
+  --shadow-gold: 0 12px 34px -10px rgb(250 204 21 / 0.5);
+  --shadow-gold-lg: 0 18px 48px -12px rgb(250 204 21 / 0.55);
+  --shadow-hero: 0 32px 64px -24px rgb(2 6 23 / 0.55), 0 24px 48px -32px rgb(34 211 238 / 0.25);
+  --shadow-price: 0 10px 30px -14px rgb(2 6 23 / 0.35);
   --container-content: var(--content-width);
   --container-reading: var(--reading-width);
   --color-background: var(--background);
@@ -149,15 +158,51 @@ code {
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    scroll-behavior: smooth;
+    /* compensa o cabeçalho fixo ao navegar por âncoras */
+    scroll-padding-top: 5.5rem;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 55%, transparent)
+      transparent;
   }
   body {
     @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--brand-neon);
+    color: var(--brand-navy);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+    border: 2px solid var(--background);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
 @layer base {
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
   h3,
   h4 {
     font-family: var(--font-heading);
@@ -172,6 +217,55 @@ code {
   background-size: 36px 36px;
 }
 
+/* Grade do hero que some suavemente nas bordas */
+.bg-grid-fade {
+  mask-image: radial-gradient(
+    ellipse 95% 85% at 50% 15%,
+    black 45%,
+    transparent 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 95% 85% at 50% 15%,
+    black 45%,
+    transparent 100%
+  );
+}
+
 .text-glow {
   text-shadow: 0 0 24px rgb(34 211 238 / 0.45);
+}
+
+/* Textos com gradiente da marca (usados sobre fundos escuros, ex.: hero) */
+.text-gradient-neon {
+  background-image: linear-gradient(100deg, #a5f3fc 0%, var(--brand-neon) 48%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-gold {
+  background-image: linear-gradient(100deg, #fde68a 0%, var(--brand-yellow) 45%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Brilho suave que atravessa o card no hover (aplicado num elemento decorativo) */
+.card-sheen {
+  background-image: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.14) 48%,
+    transparent 62%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.9s ease;
+}
+.group:hover .card-sheen {
+  transform: translateX(110%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-sheen {
+    display: none;
+  }
 }

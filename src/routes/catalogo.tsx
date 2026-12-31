@@ -66,10 +66,10 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none motion-reduce:transition-none',
+        'rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-200 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100',
         active
-          ? 'border-neon bg-neon text-navy'
-          : 'bg-card text-muted-foreground hover:border-neon/60 hover:text-foreground',
+          ? 'border-neon bg-neon font-semibold text-navy shadow-neon-sm'
+          : 'bg-card text-muted-foreground hover:-translate-y-px hover:border-neon/60 hover:text-foreground motion-reduce:hover:translate-y-0',
       )}
     >
       {children}
@@ -111,12 +111,16 @@ function Catalogo() {
   const categoryLabel = categories.find((c) => c.id === search.categoria)?.label
 
   return (
-    <main className="mx-auto max-w-content px-4 py-10 sm:px-6">
-      <header className="mb-6">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">
+    <main className="mx-auto max-w-content px-4 py-10 sm:px-6 sm:py-12">
+      <header className="mb-8">
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-tight">
           {categoryLabel ? `Catálogo: ${categoryLabel}` : 'Catálogo de produtos'}
         </h1>
-        <p className="mt-2 text-muted-foreground">
+        <div
+          aria-hidden
+          className="mt-3 h-[5px] w-20 rounded-full bg-gradient-to-r from-neon via-neon/70 to-gold shadow-[0_0_14px_rgb(34_211_238/0.45)]"
+        />
+        <p className="mt-3 max-w-2xl text-muted-foreground sm:text-lg">
           Pesquise por nome, característica ou uso — a busca entende sinônimos e
           ignora acentos.
         </p>
@@ -131,7 +135,7 @@ function Catalogo() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Ex.: fone sem fio, airfryer, suporte para carro…"
-            className="h-12 rounded-xl pl-11 text-base"
+            className="h-12 rounded-2xl pl-11 text-base shadow-card"
           />
         </label>
         <div className="flex gap-3">
@@ -216,8 +220,10 @@ function Catalogo() {
           {results.length > 0 ? (
             <ProductGrid products={results} />
           ) : (
-            <div className="grid place-items-center rounded-2xl border border-dashed px-6 py-16 text-center">
-              <SearchX className="mb-3 size-10 text-muted-foreground" aria-hidden />
+            <div className="grid place-items-center rounded-2xl border border-dashed bg-card/60 px-6 py-16 text-center">
+              <span className="mb-4 grid size-16 place-items-center rounded-full bg-navy text-neon">
+                <SearchX className="size-8" aria-hidden />
+              </span>
               <h2 className="text-lg font-semibold">Nenhum produto encontrado</h2>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Tente outras palavras ou remova algum filtro.
@@ -245,7 +251,7 @@ function Catalogo() {
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2.5 text-xs font-bold tracking-wider text-muted-foreground uppercase">{title}</legend>
+      <legend className="relative mb-2.5 pl-3 text-xs font-bold tracking-wider text-muted-foreground uppercase before:absolute before:top-1/2 before:left-0 before:h-3.5 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-gradient-to-b before:from-neon before:to-gold">{title}</legend>
       <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
   )

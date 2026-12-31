@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { createFileRoute } from '@tanstack/react-router'
 import {
   ArrowRight,
+  BadgeCheck,
+  CircleDollarSign,
   Clapperboard,
   Flame,
   Heart,
@@ -10,6 +12,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Store,
   Zap,
 } from 'lucide-react'
 import { categoryIcons } from '@/components/category-icon'
@@ -49,12 +52,12 @@ function Stat({
   tone: 'neon' | 'gold'
 }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+    <div className="rounded-xl border border-white/10 bg-white/5 p-4 transition-colors duration-200 hover:border-neon/40 hover:bg-white/[0.07]">
       <p
         className={
           tone === 'neon'
-            ? 'font-display text-3xl font-extrabold text-neon'
-            : 'font-display text-3xl font-extrabold text-gold'
+            ? 'font-display text-4xl font-extrabold text-neon'
+            : 'font-display text-4xl font-extrabold text-gold'
         }
       >
         {value}
@@ -80,7 +83,7 @@ function Home() {
     <main>
       {/* Hero / dashboard */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <div className="bg-grid absolute inset-0" aria-hidden />
+        <div className="bg-grid bg-grid-fade absolute inset-0" aria-hidden />
         <div
           className="absolute -top-40 -left-32 size-[28rem] rounded-full bg-neon/20 blur-3xl"
           aria-hidden
@@ -89,28 +92,31 @@ function Home() {
           className="absolute -right-24 -bottom-40 size-[24rem] rounded-full bg-gold/15 blur-3xl"
           aria-hidden
         />
-        <div className="relative mx-auto grid max-w-content gap-8 px-4 py-10 sm:px-6 md:py-14 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+        <div className="relative mx-auto grid max-w-content gap-10 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-12">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-neon/40 bg-neon/10 px-3 py-1 text-xs font-semibold text-neon">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-neon/40 bg-neon/10 px-3.5 py-1.5 text-xs font-semibold text-neon shadow-lg backdrop-blur">
               <Zap className="size-3.5 fill-gold text-gold" aria-hidden />
               Shopee + Mercado Livre + TikTok Shop em um só lugar
             </p>
-            <h1 className="font-display text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
-              Achadinhos <span className="text-neon text-glow">inteligentes</span>,
+            <h1 className="font-display text-[2.6rem] leading-[1.04] font-extrabold tracking-tight sm:text-6xl lg:text-[4.35rem]">
+              Achadinhos <span className="text-gradient-neon">inteligentes</span>,
               <br className="hidden sm:block" /> economia{' '}
-              <span className="text-gold">de verdade</span>.
+              <span className="text-gradient-gold">de verdade</span>.
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-slate-300">
-              Produtos selecionados de tecnologia, casa, cozinha, beleza, moda,
-              academia, ferramentas, automotivo, pet, kids, games e mais nas
-              três plataformas, com busca inteligente, filtros e comparador de
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
+              Os melhores achadinhos da Shopee, do Mercado Livre e do TikTok
+              Shop, selecionados a dedo — com busca inteligente e comparador de
               preços. A compra é feita sempre no site oficial da loja.
             </p>
-            <div className="mt-7 max-w-lg [&_input]:h-12 [&_input]:border-white/15 [&_input]:bg-white/10 [&_input]:text-white [&_input]:placeholder:text-slate-400">
+            <div className="mt-7 max-w-lg rounded-full bg-white/[0.07] p-1.5 shadow-2xl ring-1 ring-white/15 backdrop-blur [&_input]:h-12 [&_input]:border-transparent [&_input]:bg-white/10 [&_input]:text-base [&_input]:text-white [&_input]:shadow-none [&_input]:placeholder:text-slate-400 [&_input]:focus-visible:ring-2 [&_input]:focus-visible:ring-neon">
               <HeaderSearch />
             </div>
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="font-semibold">
+              <Button
+                asChild
+                size="lg"
+                className="font-semibold transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
                 <Link to="/catalogo" search={{}}>
                   Explorar catálogo <ArrowRight />
                 </Link>
@@ -119,7 +125,7 @@ function Home() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-gold/60 bg-transparent font-semibold text-gold hover:bg-gold hover:text-gold-foreground dark:bg-transparent"
+                className="border-gold/60 bg-transparent font-semibold text-gold transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold hover:text-gold-foreground hover:shadow-gold motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-transparent"
               >
                 <Link to="/catalogo" search={{}}>
                   <Zap /> Ver achadinhos
@@ -128,9 +134,14 @@ function Home() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-5 shadow-2xl backdrop-blur">
+          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-5 shadow-hero backdrop-blur sm:p-6">
+            <div
+              className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-neon via-gold to-neon opacity-80"
+              aria-hidden
+            />
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-200">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+                <span className="size-2 rounded-full bg-neon shadow-[0_0_10px_rgb(34_211_238/0.9)]" aria-hidden />
                 Painel do catálogo
               </h2>
               {isDemoOnly && (
@@ -158,7 +169,7 @@ function Home() {
                   <Link
                     to="/catalogo"
                     search={{ plataforma: pl.id }}
-                    className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2 py-3 text-center transition-colors hover:border-neon/60"
+                    className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-2 py-3 text-center transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-neon/60 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-neon motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                   >
                     <PlatformMark platform={pl.id} className="size-7" />
                     <span className="font-display text-xl font-extrabold text-white">
@@ -197,10 +208,30 @@ function Home() {
               </li>
             </ul>
           </div>
+
+          {/* Faixa de confiança */}
+          <ul
+            aria-label="Compromissos da loja"
+            className="grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/10 pt-7 lg:col-span-2 lg:grid-cols-4"
+          >
+            {[
+              { icon: BadgeCheck, text: 'Produtos verificados' },
+              { icon: CircleDollarSign, text: 'Preços conferidos' },
+              { icon: Store, text: 'Links oficiais das lojas' },
+              { icon: ShieldCheck, text: 'Compra sempre no site oficial' },
+            ].map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span className="text-sm font-semibold text-slate-100">{text}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <div className="mx-auto max-w-content space-y-16 px-4 pt-8 sm:px-6">
+      <div className="mx-auto max-w-content space-y-16 px-4 pt-10 sm:space-y-20 sm:px-6">
         {/* Promoções sazonais logo no topo: campanha do momento + calendário 365 */}
         <SeasonalBanner products={products} />
         <CampaignCalendar products={products} />
@@ -227,9 +258,9 @@ function Home() {
                   key={c.id}
                   to="/catalogo"
                   search={{ categoria: c.id }}
-                  className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-neon/60 motion-reduce:transition-none"
+                  className="group flex items-center gap-3 rounded-xl border bg-card p-4 shadow-card transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-neon/60 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-navy text-neon transition-transform group-hover:scale-105 motion-reduce:transition-none">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-navy text-neon transition-transform duration-200 group-hover:scale-110 motion-reduce:transition-none">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <span className="min-w-0">
@@ -254,9 +285,10 @@ function Home() {
               <Link
                 to="/catalogo"
                 search={{}}
-                className="text-sm font-semibold text-highlight hover:underline"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-highlight shadow-card transition-all duration-200 outline-none hover:-translate-y-px hover:border-neon/60 hover:text-foreground hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 Ver catálogo completo
+                <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
               </Link>
             }
           />
@@ -281,9 +313,10 @@ function Home() {
               action={
                 <Link
                   to="/ofertas"
-                  className="text-sm font-semibold text-highlight hover:underline"
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-highlight shadow-card transition-all duration-200 outline-none hover:-translate-y-px hover:border-neon/60 hover:text-foreground hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   Ver todas
+                  <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
                 </Link>
               }
             />
@@ -301,7 +334,7 @@ function Home() {
           </h2>
           <Link
             to="/gerador"
-            className="group rounded-2xl border bg-card p-6 transition-colors hover:border-neon/60"
+            className="group rounded-2xl border bg-card p-6 shadow-card transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-neon/60 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <Sparkles className="mb-3 size-7 text-gold" aria-hidden />
             <h3 className="text-xl font-bold">
@@ -318,7 +351,7 @@ function Home() {
           </Link>
           <Link
             to="/roteiros"
-            className="group rounded-2xl border bg-card p-6 transition-colors hover:border-neon/60"
+            className="group rounded-2xl border bg-card p-6 shadow-card transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-neon/60 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <Clapperboard className="mb-3 size-7 text-gold" aria-hidden />
             <h3 className="text-xl font-bold">Roteiros para vídeos curtos</h3>
@@ -333,7 +366,7 @@ function Home() {
           </Link>
           <Link
             to="/comparador"
-            className="group rounded-2xl border bg-card p-6 transition-colors hover:border-neon/60"
+            className="group rounded-2xl border bg-card p-6 shadow-card transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-neon/60 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <Scale className="mb-3 size-7 text-neon" aria-hidden />
             <h3 className="text-xl font-bold">Comparador de preços</h3>
@@ -348,7 +381,7 @@ function Home() {
           </Link>
           <Link
             to="/aviso-de-afiliados"
-            className="group rounded-2xl border bg-card p-6 transition-colors hover:border-neon/60"
+            className="group rounded-2xl border bg-card p-6 shadow-card transition-all duration-200 outline-none hover:-translate-y-0.5 hover:border-neon/60 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
           >
             <ShieldCheck className="mb-3 size-7 text-neon" aria-hidden />
             <h3 className="text-xl font-bold">

@@ -88,7 +88,7 @@ function ProductPage() {
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <div className="overflow-hidden rounded-3xl border">
+        <div className="overflow-hidden rounded-3xl border shadow-card">
           <ProductVisual product={product} width={900} priority />
         </div>
 
@@ -104,8 +104,15 @@ function ProductPage() {
           </div>
           <h1 className="text-3xl font-extrabold sm:text-4xl">{product.name}</h1>
 
-          <div className="rounded-2xl border bg-card p-5">
-            <p className="font-display text-4xl font-extrabold tracking-tight">
+          <div className="relative overflow-hidden rounded-3xl border bg-card p-5 shadow-card sm:p-6">
+            <div
+              className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-neon via-gold to-neon opacity-80"
+              aria-hidden
+            />
+            <p className="text-[0.65rem] font-bold tracking-widest text-muted-foreground uppercase">
+              Por apenas
+            </p>
+            <p className="font-display mt-1 text-5xl font-extrabold tracking-tight">
               {formatBRL(product.priceCents)}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -114,7 +121,7 @@ function ProductPage() {
                 : `Preço informado no cadastro em ${new Date(product.updatedAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}. Confirme o valor final ${onPlatform(product.platform)}.`}
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <AffiliateButton product={product} size="lg" className="sm:flex-1" />
+              <AffiliateButton product={product} size="lg" className="font-bold shadow-neon sm:flex-1" />
               <div className="flex gap-3">
                 <FavoriteButton product={product} withLabel className="h-10 flex-1" />
                 <ShareWhatsAppButton product={product} withLabel className="h-10 flex-1" />
@@ -183,6 +190,7 @@ function ProductPage() {
       {comparison && (
         <section aria-labelledby="comparador" className="mt-12">
           <h2 id="comparador" className="mb-2 text-2xl font-extrabold">Compare entre as plataformas</h2>
+          <div aria-hidden className="mb-3 h-[5px] w-20 rounded-full bg-gradient-to-r from-neon via-neon/70 to-gold shadow-[0_0_14px_rgb(34_211_238/0.45)]" />
           <p className="mb-5 text-sm text-muted-foreground">
             Preços informados no cadastro de cada oferta. Confirme sempre o valor final na loja.
           </p>
@@ -192,7 +200,8 @@ function ProductPage() {
 
       {related.length > 0 && (
         <section aria-labelledby="relacionados" className="mt-16">
-          <h2 id="relacionados" className="mb-5 text-2xl font-extrabold">Você também pode gostar</h2>
+          <h2 id="relacionados" className="text-2xl font-extrabold">Você também pode gostar</h2>
+          <div aria-hidden className="mt-3 mb-5 h-[5px] w-20 rounded-full bg-gradient-to-r from-neon via-neon/70 to-gold shadow-[0_0_14px_rgb(34_211_238/0.45)]" />
           <ProductGrid products={related} />
         </section>
       )}
