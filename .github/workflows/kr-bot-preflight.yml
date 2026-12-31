@@ -8,7 +8,7 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,3 +35,40 @@ jobs:
             echo "Credenciais de CI não disponíveis para este fluxo."
             exit 1
           fi
+      - name: Verificar autenticação real do token de conta
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          result="$(mktemp)"
+          trap 'rm -f "$result"' EXIT
+          curl --silent --show-error --fail --max-time 20 \
+            -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/tokens/verify" > "$result"
+          node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(!r.success||r.result?.status!=="active")process.exit(1); console.log("Token de conta ativo confirmado pela API oficial.");' "$result"
+      - name: Instalar versão publicada e fixada do Wrangler (sem segredos)
+        run: npm install --prefix "$RUNNER_TEMP/kr-wrangler" --no-audit --no-fund wrangler@4.176.1
+      - name: Compilar em dry-run sem deploy
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          "$RUNNER_TEMP/kr-wrangler/node_modules/.bin/wrangler" deploy --config bot/wrangler.jsonc --dry-run --outdir "$RUNNER_TEMP/kr-dry-run"
+      - name: Verificar leitura do Worker existente
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          if "$RUNNER_TEMP/kr-wrangler/node_modules/.bin/wrangler" deployments list --name kr-achadinhos-bot --config bot/wrangler.jsonc --json > "$RUNNER_TEMP/kr-deployments.json" 2> "$RUNNER_TEMP/kr-deployments.err"; then
+            node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(!Array.isArray(r)||r.length===0)process.exit(1); console.log("Wrangler leu implantações reais do Worker existente.");' "$RUNNER_TEMP/kr-deployments.json"
+          else
+            echo "Wrangler não conseguiu ler as implantações com o escopo concedido."
+            exit 1
+          fi
+      - name: Verificar proteções reais do endpoint do bot
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail --max-time 20 'https://kr-achadinhos-bot.kleyton-rodrigues2010.workers.dev/health' > "$RUNNER_TEMP/kr-health.json"
+          node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(s.enabled!==false||s.siteAutoPublish!==false||s.instagramAutoPublish!==false||s.storageMode!=="dedicated"||s.integrationValidationEnabled!==false)process.exit(1); console.log("Worker em pausa, armazenamento dedicado e publicações bloqueadas.");' "$RUNNER_TEMP/kr-health.json"
