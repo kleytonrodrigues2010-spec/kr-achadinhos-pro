@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>KR Radar PRO V7.1 — Revisão privada</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#10131b;color:#f4f4f2}*{box-sizing:border-box}body{max-width:850px;margin:auto;padding:24px}header{border-bottom:1px solid #54462a;padding-bottom:20px}h1{margin:0;color:#efcc71;font-size:1.7rem}h2{font-size:1.15rem;margin:0 0 12px}section,article{background:#191e29;padding:18px;margin-top:16px;border:1px solid #32394a;border-radius:12px}label{display:block;margin:10px 0;color:#e5e7eb}input[type=file]{display:block;max-width:100%;margin-top:8px}button{background:#efcc71;border:0;color:#161616;border-radius:8px;padding:12px;font:inherit;font-weight:700;margin:8px 4px 0 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#10131b;padding:12px;border-radius:8px}p{line-height:1.5}small{color:#b8bdc9}.state{color:#f0ce74}
+</style>
+<header><h1>KR Radar Inteligente PRO V7.1</h1><p>Revisão privada · sem conexão com as lojas ou redes sociais</p></header>
+<section><h2>Importar captura e evidências</h2><label>Captura JSON exportada do banco dedicado<input id="capture" type="file" accept=".json,application/json"></label>
+<label>Conferências manuais JSON<input id="evidence" type="file" accept=".json,application/json"></label>
+<button id="review">Conferir candidatos</button><button id="download" disabled>Exportar rascunhos privados</button>
+<p id="status" role="status">Nenhum dado carregado. Arquivos ficam somente nesta sessão.</p></section><main id="results" aria-live="polite"></main>
+<script>
+// Offline only. Import a private run exported by the administrator, never secrets.
+const validId = /^krbot-shopee-[0-9]{1,20}-[0-9]{1,20}$/
+const cleanText = (v) => typeof v === 'string' && v.length > 0 && v.length <= 240 && !/[\x00-\x1f\x7f]/.test(v)
+function affiliateLink(v) {
+  try {
+    const u = new URL(v)
+    return typeof v === 'string' && u.protocol === 'https:' && !u.port && !u.username && !u.password &&
+      ['shopee.com.br','shope.ee'].some(h=>u.hostname===h || u.hostname.endsWith('.'+h))
+  } catch { return false }
+}
+const brl = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n/100)
+function reviewCampaigns(run, checks = {}, now = Date.now()) {
+  if (!Array.isArray(run?.rows) || run.rows.length > 12 || !Number.isFinite(now)) throw new Error('Lote inválido')
+  const selected = run.rows.filter(r=>r?.status==='selected')
+  if (selected.length>5 || new Set(selected.map(r=>r.id)).size!==selected.length ||
+      new Set(selected.map(r=>r.rank)).size!==selected.length || new Set(selected.map(r=>r.offer?.affiliate_url)).size!==selected.length) throw new Error('Seleção inválida')
+  return selected.sort((a,b)=>a.rank-b.rank).map(row=>{
+    const o=row.offer, c=Object.hasOwn(checks,row.id)?checks[row.id]:null, pending=[]
+    if (!o || !validId.test(row.id) || o.id!==row.id || !Number.isInteger(row.rank) || row.rank<1 || row.rank>5 ||
+      !cleanText(o.name) || !Number.isSafeInteger(o.price_cents) || o.price_cents<=0 || o.price_cents>2147483647 ||
+      !affiliateLink(o.affiliate_url) || !Number.isFinite(o.commission) || o.commission<=0 || o.commission>1 ||
+      !Number.isFinite(o.discount) || o.discount<0 || o.discount>100) return {id:validId.test(row.id)?row.id:null,status:'blocked',pending:['invalid_offer']}
+    const checked=Date.parse(o.checked_at), expiry=Date.parse(o.expires_at)
+    if (!Number.isFinite(checked) || checked!==Date.parse(run.run_at) || checked>now || !Number.isFinite(expiry) || expiry<=now || expiry>checked+43200000) pending.push('expired_or_invalid')
+    const verified=Date.parse(c?.verified_at)
+    if (!Number.isFinite(verified) || verified<checked || verified>now || now-verified>7200000) pending.push('fresh_manual_check')
+    if (c?.price_cents!==o.price_cents || c?.variant_confirmed!==true) pending.push('price_and_variant')
+    if (c?.in_stock!==true) pending.push('stock')
+    if (c?.affiliate_url!==o.affiliate_url || c?.affiliate_confirmed!==true) pending.push('affiliate_link')
+    if (c?.commission!==o.commission || c?.commission_confirmed!==true) pending.push('commission')
+    // Rights are separate from URL format and availability. Never load product media.
+    if (c?.image_rights_confirmed!==true) pending.push('image_rights')
+    const result={id:row.id,rank:row.rank,name:o.name,status:pending.length?'pending_review':'draft_for_owner_review',pending}
+    if (!pending.length) {
+      result.caption=`Achadinho KR: ${o.name}\nPreço conferido: ${brl(o.price_cents)}. Consulte a oferta e a opção confirmada.\n${o.affiliate_url}\nPublicidade | Link de afiliado. Posso receber comissão. Preço e estoque sujeitos a alteração.`
+      result.story=`${o.name} — ${brl(o.price_cents)} na consulta. Confira o link. Publicidade | Link de afiliado.`
+      result.reel=['0–3s: apresente o produto sem prometer desconto.','3–10s: destaque apenas características verificadas.','10–15s: mostre o preço conferido e o aviso de link de afiliado.']
+      result.visual='Fundo original preto e dourado KR, use somente imagem com direitos e disponibilidade confirmados.'
+    }
+    return result
+  })
+}
+
+const $=id=>document.getElementById(id);
+const labels={expired_or_invalid:'Oferta vencida ou inválida',fresh_manual_check:'Conferência recente necessária',price_and_variant:'Confirmar preço e variante',stock:'Confirmar estoque',affiliate_link:'Confirmar link de afiliado',commission:'Confirmar comissão',image_rights:'Confirmar direitos de imagem',invalid_offer:'Dados inválidos'};
+let result=null;
+function append(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+function reset(){result=null;$('download').disabled=true;$('results').replaceChildren();$('status').textContent='Conferências pendentes.'}
+$('capture').addEventListener('change',reset);$('evidence').addEventListener('change',reset);
+$('review').addEventListener('click',async()=>{
+ reset();try{
+  const a=$('capture').files[0],b=$('evidence').files[0];if(!a||a.size>1000000||b?.size>1000000)throw Error();
+  const run=JSON.parse(await a.text()),checks=b?JSON.parse(await b.text()):{};
+  result=reviewCampaigns(run,checks);$('status').textContent=result.length+' candidatos selecionados · '+run.rows.filter(r=>r.status==='rejected').length+' rejeições.';
+  for(const r of result){const card=document.createElement('article');$('results').append(card);append(card,'h2',r.name||r.id||'Candidato inválido');append(card,'p',r.status==='draft_for_owner_review'?'Rascunho pronto para revisão do titular':'Bloqueado / aguardando conferência').className='state';
+   for(const p of r.pending)append(card,'p',labels[p]||'Conferência necessária');
+   if(r.caption){append(card,'pre',r.caption);append(card,'pre',r.story);append(card,'p',r.reel.join(' '));append(card,'small',r.visual)}
+  }
+  const rejected=run.rows.filter(r=>r.status==='rejected');if(rejected.length){const card=document.createElement('section');$('results').append(card);append(card,'h2','Histórico de rejeições');for(const r of rejected)append(card,'p',(r.id||'Sem ID válido')+' — '+r.reason)}
+  $('download').disabled=!result.some(r=>r.caption);
+ }catch{reset();$('status').textContent='Arquivo inválido. Confira o formato no README.'}
+});
+$('download').addEventListener('click',()=>{
+ if(!result)return;const blob=new Blob([JSON.stringify(result,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='kr-rascunhos-privados.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+});
+</script>
+</html>
