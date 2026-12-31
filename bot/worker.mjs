@@ -4,6 +4,20 @@ import { collectGrowthInsights, InsightsDiagnosticError } from './growth-insight
 const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
 const REVISION = 'instagram-diagnostic-v3'
+const RADAR_CAPTURE_REVISION = 'private-trace-v7.1'
+// Requires an explicitly approved single cron timestamp, never a public route.
+// Missing flags are not treated as false for this additional write path.
+function captureAllowed(env, scheduledTime) {
+  if (env.BOT_STORAGE_MODE !== 'dedicated' || !dedicatedStorage(env) ||
+      env.BOT_ENABLED !== 'false' || env.AUTO_PUBLISH_SITE !== 'false' ||
+      env.AUTO_PUBLISH_INSTAGRAM !== 'false' || env.BOT_VALIDATE_INTEGRATIONS !== 'true' ||
+      env.BOT_VALIDATE_INSTAGRAM_INSIGHTS !== 'false' || env.BOT_CAPTURE_PRIVATE !== 'true') return false
+  if (!Number.isSafeInteger(scheduledTime)) return false
+  const date = new Date(scheduledTime)
+  if (!Number.isFinite(date.getTime()) || ![7, 37].includes(date.getUTCMinutes()) ||
+      date.getUTCSeconds() !== 0 || date.getUTCMilliseconds() !== 0) return false
+  return env.BOT_CAPTURE_AT === date.toISOString()
+}
 function dedicatedStorage(env) {
   try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
 }
@@ -241,7 +255,7 @@ async function shopeeRequest(options, fetcher) {
   return data.data.productOfferV2.nodes
 }
 
-async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false, allowReviewCandidates = false, attempts = null) {
+async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false, allowReviewCandidates = false, attempts = null, capture = false) {
   // Defense in depth: low-rate candidates cannot enter the legacy/catalog workflow.
   allowReviewCandidates = allowReviewCandidates && dedicatedStorage(env)
   let search = SEARCHES[Math.floor(now / DISCOVERY_INTERVAL) % SEARCHES.length]
@@ -287,13 +301,35 @@ async function discoverShopeeBatch(env, now, fetcher, retrySystemError = false, 
       throw retryError
     }
   }
-  const normalized = [], rejectionCounts = {}
+  const normalized = [], rejectionCounts = {}, trace = []
   for (const node of nodes) {
     const { offer, reason } = assessShopeeOffer(node, search, now, allowReviewCandidates)
     if (offer) normalized.push(offer)
     else rejectionCounts[reason] = (rejectionCounts[reason] ?? 0) + 1
+    if (capture && nodes.length <= 12) {
+      // Only well-formed identifiers for rejected rows; no rejected raw payloads.
+      const validId = (value) => (typeof value === 'string' || Number.isSafeInteger(value)) && /^\d{1,20}$/.test(String(value))
+      const id = validId(node?.shopId) && validId(node?.itemId) ? `krbot-shopee-${node.shopId}-${node.itemId}` : null
+      trace.push(offer ? { id: offer.id, offer } : { id, reason })
+    }
   }
-  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers: rankShopeeOffers(normalized), retried, rejectionCounts,
+  const ranking = rankShopeeDetails(normalized)
+  const offers = ranking.offers
+  const selectedIds = new Map(offers.map((offer, index) => [offer.id, index + 1]))
+  const seen = new Set()
+  const privateTrace = capture && nodes.length <= 12 ? trace.map((row) => {
+    if (!row.offer) return { id: row.id, status: 'rejected', reason: row.reason }
+    if (ranking.conflicting.has(row.id)) return { id: row.id, status: 'rejected', reason: 'conflict' }
+    if (seen.has(row.id)) return { id: row.id, status: 'rejected', reason: 'duplicate' }
+    seen.add(row.id)
+    const rank = selectedIds.get(row.id)
+    if (!rank) return { id: row.id, status: 'rejected', reason: 'rankingLimit' }
+    const { id, name, category, price_cents, image_url, affiliate_url, checked_at, expires_at, discount, commission } = row.offer
+    return { id, status: 'selected', rank, offer: { id, name, category, price_cents, image_url, affiliate_url,
+      checked_at, expires_at, discount, commission }, review: 'pending' }
+  }) : null
+  return { receivedOffers: nodes.length, normalizedOffers: normalized.length, offers, retried, rejectionCounts,
+    ...(capture ? { privateTrace } : {}),
     // Only the dedicated, disabled-bot validation path supplies attempts.
     ...(attempts && retrySystemError && allowReviewCandidates
       ? { fieldDiagnostics: diagnoseShopeeFields(nodes, search, now, allowReviewCandidates) } : {}) }
@@ -304,7 +340,7 @@ export async function discoverShopee(env, now, fetcher = runtimeFetch) {
 }
 
 // Seleção conservadora: dados conflitantes ficam fora; economia antes da comissão.
-export function rankShopeeOffers(offers) {
+function rankShopeeDetails(offers) {
   const byId = new Map(), conflicting = new Set(), linkOwners = new Map()
   const fields = ['name', 'price_cents', 'discount', 'commission', 'affiliate_url', 'image_url', 'expires_at']
   for (const offer of offers) {
@@ -318,9 +354,14 @@ export function rankShopeeOffers(offers) {
     else if (!previous) byId.set(offer.id, offer)
   }
   for (const owners of linkOwners.values()) if (owners.size > 1) for (const id of owners) conflicting.add(id)
-  return [...byId.values()].filter(offer => !conflicting.has(offer.id))
+  const ranked = [...byId.values()].filter(offer => !conflicting.has(offer.id))
     .sort((a, b) => b.discount - a.discount || b.commission - a.commission || a.price_cents - b.price_cents || a.id.localeCompare(b.id))
     .slice(0, 5)
+  return { offers: ranked, conflicting }
+}
+
+export function rankShopeeOffers(offers) {
+  return rankShopeeDetails(offers).offers
 }
 
 function supabaseCredential(env) {
@@ -527,6 +568,7 @@ export function status(env) {
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
     shopeeDiagnosticRevision: 'image-connect-v7',
+    privateRadarRevision: RADAR_CAPTURE_REVISION,
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
@@ -538,7 +580,7 @@ export function status(env) {
 }
 
 // Only the scheduled event can opt into validation; never expose a public trigger.
-export async function validateIntegrations(env, now = Date.now(), fetcher = runtimeFetch) {
+export async function validateIntegrations(env, now = Date.now(), fetcher = runtimeFetch, scheduled = false) {
   const config = status(env)
   if (!config.integrationValidationEnabled || config.storageMode !== 'dedicated') return { status: 'validação desativada' }
   const results = { status: 'validation_only', storage: await checkStorage(env, fetcher), shopee: 'not_configured', instagram: 'not_configured' }
@@ -548,10 +590,12 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
       results.storageRpc = await database(env, fetcher).rpc('kr_bot_stage_shopee', { p_offers: [] }) === 0 ? 'connected' : 'unexpected_response'
     } catch { results.storageRpc = 'failed' }
   }
+  const capture = scheduled && captureAllowed(env, now)
+  if (capture) results.privateCapture = 'storage_unavailable'
   if (config.shopeeConfigured) {
     results.shopeeAttempts = []
     try {
-      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts, fieldDiagnostics } = await discoverShopeeBatch(env, now, fetcher, true, true, results.shopeeAttempts)
+      const { offers, receivedOffers, normalizedOffers, retried, rejectionCounts, fieldDiagnostics, privateTrace } = await discoverShopeeBatch(env, now, fetcher, true, true, results.shopeeAttempts, capture && results.storageRpc === 'connected')
       const discountTiers = { superOffer: 0, priorityOffer: 0, reviewPick: 0, reviewOnly: 0 }
       for (const offer of offers) discountTiers[shopeeRadarClass(offer.discount)]++
       results.eligibleOffers = discountTiers.superOffer + discountTiers.priorityOffer
@@ -565,8 +609,20 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
       if (receivedOffers > normalizedOffers) results.shopeeRejections = rejectionCounts
       if (fieldDiagnostics) results.shopeeFieldDiagnostics = fieldDiagnostics
       if (retried) results.shopeeRetried = true
+      if (capture && results.storageRpc === 'connected') {
+        if (!privateTrace) results.privateCapture = 'batch_limit_exceeded'
+        else {
+          try {
+            const saved = await database(env, fetcher).rpc('kr_bot_capture_radar_v71', {
+              p_run_at: new Date(now).toISOString(), p_rows: privateTrace,
+            })
+            results.privateCapture = saved === true ? 'saved' : saved === false ? 'already_saved' : 'unexpected_response'
+          } catch { results.privateCapture = 'failed' }
+        }
+      }
     } catch (error) {
       results.shopee = 'validation_failed'
+      if (capture) results.privateCapture = 'discovery_failed'
       results.shopeeDiagnostic = error instanceof ShopeeDiagnosticError
         ? error.diagnostic : { reason: 'unexpected_error' }
     }
@@ -661,7 +717,7 @@ export default {
     return Response.json(status(env), { headers: { 'Cache-Control': 'no-store' } })
   },
   scheduled(event, env, ctx) {
-    ctx.waitUntil((status(env).integrationValidationEnabled ? validateIntegrations(env, event.scheduledTime) : run(env, event.scheduledTime)).then((result) => console.log(JSON.stringify(result))).catch(() => {
+    ctx.waitUntil((status(env).integrationValidationEnabled ? validateIntegrations(env, event.scheduledTime, runtimeFetch, true) : run(env, event.scheduledTime)).then((result) => console.log(JSON.stringify(result))).catch(() => {
       console.error('KR BOT: execução interrompida; confira o serviço de banco e a configuração.')
     }))
   },
