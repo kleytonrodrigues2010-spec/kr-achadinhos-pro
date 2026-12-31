@@ -5,7 +5,10 @@ create table public.kr_bot_drafts (
   name text not null check (char_length(name) between 1 and 240),
   category text not null check (category in ('casa','beleza','cozinha','automotivo','tecnologia','academia','moda','ferramentas')),
   price_cents integer not null check (price_cents > 0),
-  image_url text not null check (image_url ~ '^https://([a-zA-Z0-9-]+\.)*susercontent\.com/'),
+  image_url text not null check (
+    image_url ~ '^https://([a-zA-Z0-9-]+\.)*susercontent\.com/'
+    or image_url ~ '^https://cf\.shopee\.com\.br/file/[A-Za-z0-9_-]{12,180}$'
+  ),
   affiliate_url text not null unique check (affiliate_url ~ '^https://([a-zA-Z0-9-]+\.)*(shopee\.com\.br|shopee\.ee)/'),
   checked_at timestamptz not null,
   expires_at timestamptz not null,
