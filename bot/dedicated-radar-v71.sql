@@ -46,9 +46,10 @@ begin
           coalesce(o->>'image_url','') ~ '^https://cf\.shopee\.com\.br/file/[A-Za-z0-9_-]{12,180}$')
         or jsonb_typeof(o->'discount') is distinct from 'number' or (o->>'discount')::numeric not between 0 and 100
         or jsonb_typeof(o->'commission') is distinct from 'number' or (o->>'commission')::numeric <= 0 or (o->>'commission')::numeric > 1
-        or (o->>'checked_at')::timestamptz is distinct from p_run_at
+        or o->>'checked_at' is null or (o->>'checked_at')::timestamptz < p_run_at
+        or (o->>'checked_at')::timestamptz >= p_run_at + interval '1 minute'
         or o->>'expires_at' is null or (o->>'expires_at')::timestamptz <= p_run_at
-        or (o->>'expires_at')::timestamptz > p_run_at + interval '12 hours'
+        or (o->>'expires_at')::timestamptz > (o->>'checked_at')::timestamptz + interval '12 hours'
         then raise exception 'Candidato inválido'; end if;
     elsif r->>'status' = 'rejected' then
       if (r - array['id','status','reason']) <> '{}'::jsonb or coalesce(r->>'reason','') not in
