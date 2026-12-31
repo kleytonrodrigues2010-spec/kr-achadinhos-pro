@@ -937,6 +937,7 @@ test('radar adaptativo não faz nova tentativa no modo de rascunhos ativo',async
   })
   assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/graphql'])
   assert.equal(result.shopee,'falha na descoberta ou armazenamento de rascunhos')
+  assert.deepEqual(result.shopeeDiagnostic,{stage:'discovery',reason:'graphql_rejected',httpStatus:200,apiCode:10000})
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
 })
@@ -1209,4 +1210,34 @@ test('V7.1 captura armada com bot ativo impede qualquer atividade no cron',async
     worker.scheduled({scheduledTime:captureAt},{...captureEnv,BOT_ENABLED:'true'},{waitUntil:p=>promise=p})
     await promise
   }finally{globalThis.fetch=old}
+})
+
+test('cron dedicado distingue falha de armazenamento sem repetir RPC nem expor dados',async()=>{
+  const env={...v6Env,BOT_ENABLED:'true',AUTO_PUBLISH_SITE:'true',AUTO_PUBLISH_INSTAGRAM:'true'}
+  const paths=[]
+  const result=await run(env,now,async(url)=>{
+    const u=new URL(url);paths.push(u.pathname)
+    if(u.pathname.endsWith('/kr_bot_drafts')) return Response.json([])
+    if(u.pathname==='/graphql') return Response.json({data:{productOfferV2:{nodes:[]}}})
+    if(u.pathname.endsWith('/kr_bot_stage_shopee')) return Response.json({message:'SENSITIVE-MOCK-DATA'},{status:500})
+    assert.fail('chamada inesperada')
+  })
+  assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/graphql','/rest/v1/rpc/kr_bot_stage_shopee'])
+  assert.deepEqual(result.shopeeDiagnostic,{stage:'storage',reason:'stage_failed'})
+  assert.ok(!JSON.stringify(result).includes('SENSITIVE-MOCK-DATA'))
+  assert.equal(status(env).siteAutoPublish,false)
+  assert.equal(status(env).instagramAutoPublish,false)
+})
+
+test('cron dedicado não replica mensagem ou segredo de erro da Shopee',async()=>{
+  const env={...v6Env,BOT_ENABLED:'true'}
+  const calls=[]
+  const result=await run(env,now,async(url)=>{
+    const u=new URL(url);calls.push(u.pathname)
+    if(u.pathname.endsWith('/kr_bot_drafts')) return Response.json([])
+    return Response.json({errors:[{message:'SENSITIVE-MOCK-DATA',extensions:{code:'not-a-number'}}]}, {status:403})
+  })
+  assert.deepEqual(calls,['/rest/v1/kr_bot_drafts','/graphql'])
+  assert.deepEqual(result.shopeeDiagnostic,{stage:'discovery',reason:'http_rejected',httpStatus:403})
+  assert.ok(!JSON.stringify(result).includes('SENSITIVE-MOCK-DATA'))
 })
