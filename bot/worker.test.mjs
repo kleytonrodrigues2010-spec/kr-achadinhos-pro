@@ -1119,3 +1119,94 @@ test('V7 deixa CDN novo fora do fluxo legado e preserva rascunho privado sem pub
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
 })
+
+const captureAt=Date.parse('2026-12-18T15:07:00.000Z')
+const captureEnv={...v6Env,BOT_STORAGE_MODE:'dedicated',BOT_ENABLED:'false',AUTO_PUBLISH_SITE:'false',
+  AUTO_PUBLISH_INSTAGRAM:'false',BOT_VALIDATE_INTEGRATIONS:'true',BOT_VALIDATE_INSTAGRAM_INSIGHTS:'false',
+  BOT_CAPTURE_PRIVATE:'true',BOT_CAPTURE_AT:new Date(captureAt).toISOString()}
+async function captureFixture(nodes,env=captureEnv,scheduled=true,options={}) {
+  const calls=[],payloads=[]
+  const result=await validateIntegrations(env,options.now??captureAt,async(url,opts)=>{
+    const u=new URL(url); calls.push(u.pathname)
+    if(u.pathname==='/rest/v1/kr_bot_drafts') return Response.json([], {status:options.storageFail?403:200})
+    if(u.pathname.endsWith('/kr_bot_stage_shopee')) { assert.deepEqual(JSON.parse(opts.body),{p_offers:[]});return Response.json(0) }
+    if(u.pathname==='/graphql') return Response.json({data:{productOfferV2:{nodes}}})
+    if(u.pathname.endsWith('/kr_bot_capture_radar_v71')) {
+      payloads.push(JSON.parse(opts.body))
+      return Response.json(options.saved??true,{status:options.writeFail?403:200})
+    }
+    assert.fail('unexpected network')
+  },scheduled)
+  return {result,calls,payloads}
+}
+test('V7.1 captura privada registra seleção exata e todos os motivos sem expor ao log',async()=>{
+  const offer=i=>({...node,itemId:5000+i,offerLink:'https://s.shopee.com.br/test-private-'+i, imageUrl:cfFixture,priceDiscountRate:30-i})
+  const a=offer(0), b=offer(1), c=offer(2)
+  const nodes=[a,a,b,{...b,priceMin:'31.00',priceMax:'31.00'},c,{...offer(3),offerLink:c.offerLink},
+    ...[4,5,6,7,8,9].map(offer)]
+  const {result,payloads,calls}=await captureFixture(nodes)
+  assert.equal(result.privateCapture,'saved'); assert.equal(payloads.length,1)
+  const rows=payloads[0].p_rows
+  assert.equal(rows.length,12)
+  assert.deepEqual(rows.filter(r=>r.status==='selected').map(r=>r.offer.id),[a,...[4,5,6,7].map(offer)].map(n=>'krbot-shopee-456-'+n.itemId))
+  assert.deepEqual(rows.filter(r=>r.status==='rejected').map(r=>r.reason),['duplicate','conflict','conflict','conflict','conflict','rankingLimit','rankingLimit'])
+  assert.equal(rows[0].offer.affiliate_url,a.offerLink)
+  assert.equal(rows[0].review,'pending')
+  assert.equal(rows[0].offer.commission,0.1)
+  assert.equal(rows[0].offer.price_cents,3099)
+  assert.equal(rows[0].offer.image_url,cfFixture)
+  assert.equal(result.radarSelected,5)
+  assert.equal(calls.filter(p=>p==='/graphql').length,1)
+  for(const secret of [a.offerLink,a.productName,'krbot-shopee-',cfFixture,'test-private-']) assert.ok(!JSON.stringify(result).includes(secret))
+})
+test('V7.1 rejeições não guardam dados brutos ou faixas de preço',async()=>{
+  const {payloads}=await captureFixture([{...node,priceMax:'50.00'},{...node,itemId:'<invalido>',offerLink:'https://fake.example/secret'},null])
+  assert.deepEqual(payloads[0].p_rows,[{id:'krbot-shopee-456-123',status:'rejected',reason:'priceRange'},{id:null,status:'rejected',reason:'invalidId'},{id:null,status:'rejected',reason:'invalidNode'}])
+})
+test('V7.1 só grava com cron exato, opt-in e flags explicitamente desligadas',async()=>{
+  for(const change of [{BOT_CAPTURE_PRIVATE:'false'},{BOT_CAPTURE_AT:'2026-12-18T15:37:00.000Z'},{AUTO_PUBLISH_SITE:'true'},
+    {AUTO_PUBLISH_INSTAGRAM:undefined},{BOT_VALIDATE_INSTAGRAM_INSIGHTS:'true'},{BOT_STORAGE_MODE:undefined},{BOT_ENABLED:'true'}]){
+    const {payloads}=await captureFixture([node],{...captureEnv,...change})
+    assert.equal(payloads.length,0)
+  }
+  assert.equal((await captureFixture([node],captureEnv,false)).payloads.length,0)
+  assert.equal((await captureFixture([node],captureEnv,true,{storageFail:true})).payloads.length,0)
+})
+test('V7.1 limita lotes, trata idempotência e falha privada sem retornar dados',async()=>{
+  assert.equal((await captureFixture(Array(13).fill(node))).result.privateCapture,'batch_limit_exceeded')
+  assert.equal((await captureFixture([node],captureEnv,true,{saved:false})).result.privateCapture,'already_saved')
+  assert.equal((await captureFixture([node],captureEnv,true,{writeFail:true})).result.privateCapture,'failed')
+  assert.equal((await captureFixture([])).payloads[0].p_rows.length,0)
+})
+test('V7.1 não oferece endpoint público de captura',async()=>{
+  for(const path of ['/radar','/capture','/health/capture']){
+    const response=await worker.fetch(new Request('https://worker.example'+path),captureEnv)
+    assert.equal(response.status,404)
+  }
+  const response=await worker.fetch(new Request('https://worker.example/health'),captureEnv)
+  const health=await response.json()
+  assert.equal(health.privateRadarRevision,'private-trace-v7.1')
+  assert.ok(!JSON.stringify(health).includes(captureEnv.BOT_CAPTURE_AT))
+})
+
+test('V7.1 aceita segundos reais dentro do minuto autorizado, mantendo chave canônica e horário real',async()=>{
+  const actual=captureAt+37912
+  const {result,payloads}=await captureFixture([node],captureEnv,true,{now:actual})
+  assert.equal(result.privateCapture,'saved')
+  assert.equal(payloads[0].p_run_at,new Date(captureAt).toISOString())
+  assert.equal(payloads[0].p_rows[0].offer.checked_at,new Date(actual).toISOString())
+  for (const offset of [-1,60000,1800000]) {
+    const attempt=await captureFixture([node],captureEnv,true,{now:captureAt+offset})
+    assert.deepEqual(attempt.result,{status:'capture_window_closed'})
+    assert.equal(attempt.calls.length,0)
+  }
+})
+test('V7.1 captura armada com bot ativo impede qualquer atividade no cron',async()=>{
+  const old=globalThis.fetch
+  try {
+    globalThis.fetch=async()=>assert.fail('network forbidden')
+    let promise
+    worker.scheduled({scheduledTime:captureAt},{...captureEnv,BOT_ENABLED:'true'},{waitUntil:p=>promise=p})
+    await promise
+  }finally{globalThis.fetch=old}
+})
