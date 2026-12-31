@@ -1126,7 +1126,7 @@ const captureEnv={...v6Env,BOT_STORAGE_MODE:'dedicated',BOT_ENABLED:'false',AUTO
   BOT_CAPTURE_PRIVATE:'true',BOT_CAPTURE_AT:new Date(captureAt).toISOString()}
 async function captureFixture(nodes,env=captureEnv,scheduled=true,options={}) {
   const calls=[],payloads=[]
-  const result=await validateIntegrations(env,captureAt,async(url,opts)=>{
+  const result=await validateIntegrations(env,options.now??captureAt,async(url,opts)=>{
     const u=new URL(url); calls.push(u.pathname)
     if(u.pathname==='/rest/v1/kr_bot_drafts') return Response.json([], {status:options.storageFail?403:200})
     if(u.pathname.endsWith('/kr_bot_stage_shopee')) { assert.deepEqual(JSON.parse(opts.body),{p_offers:[]});return Response.json(0) }
@@ -1187,4 +1187,26 @@ test('V7.1 não oferece endpoint público de captura',async()=>{
   const health=await response.json()
   assert.equal(health.privateRadarRevision,'private-trace-v7.1')
   assert.ok(!JSON.stringify(health).includes(captureEnv.BOT_CAPTURE_AT))
+})
+
+test('V7.1 aceita segundos reais dentro do minuto autorizado, mantendo chave canônica e horário real',async()=>{
+  const actual=captureAt+37912
+  const {result,payloads}=await captureFixture([node],captureEnv,true,{now:actual})
+  assert.equal(result.privateCapture,'saved')
+  assert.equal(payloads[0].p_run_at,new Date(captureAt).toISOString())
+  assert.equal(payloads[0].p_rows[0].offer.checked_at,new Date(actual).toISOString())
+  for (const offset of [-1,60000,1800000]) {
+    const attempt=await captureFixture([node],captureEnv,true,{now:captureAt+offset})
+    assert.deepEqual(attempt.result,{status:'capture_window_closed'})
+    assert.equal(attempt.calls.length,0)
+  }
+})
+test('V7.1 captura armada com bot ativo impede qualquer atividade no cron',async()=>{
+  const old=globalThis.fetch
+  try {
+    globalThis.fetch=async()=>assert.fail('network forbidden')
+    let promise
+    worker.scheduled({scheduledTime:captureAt},{...captureEnv,BOT_ENABLED:'true'},{waitUntil:p=>promise=p})
+    await promise
+  }finally{globalThis.fetch=old}
 })
