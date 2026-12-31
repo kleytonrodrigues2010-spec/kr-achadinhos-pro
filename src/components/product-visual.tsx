@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { categoryGradients, categoryIcons } from '@/components/category-icon'
 import { cn } from '@/lib/utils'
+import { catalogMediaStatus } from '@/lib/catalog-media'
 import type { Product } from '@/lib/types'
 
 /**
- * Capas ilustrativas próprias (arte KR) para produtos reais ainda sem foto.
- * Não são fotos do produto: quando o Kleyton enviar a foto/print real e ela
- * for cadastrada no admin, a foto substitui a capa automaticamente.
+ * Capas ilustrativas próprias (arte KR) preservadas para itens demonstrativos.
+ * Produtos reais sem foto usam exclusivamente a capa neutra.
  */
 type CoverKind =
   | 'lampada'
@@ -567,25 +567,10 @@ function ProductCover({
   )
 }
 
-const GENERIC_BG: Record<Product['category'], [string, string, string]> = {
-  casa: ['#101827', '#155e75', '#facc15'],
-  cozinha: ['#101827', '#7c2d12', '#fb923c'],
-  beleza: ['#101827', '#86198f', '#f472b6'],
-  tecnologia: ['#101827', '#1e3a8a', '#22d3ee'],
-  moda: ['#101827', '#6d28d9', '#f472b6'],
-  academia: ['#101827', '#14532d', '#4ade80'],
-  ferramentas: ['#101827', '#713f12', '#fbbf24'],
-  automotivo: ['#101827', '#7f1d1d', '#f87171'],
-  papelaria: ['#101827', '#881337', '#fda4af'],
-  pet: ['#101827', '#3f6212', '#bef264'],
-  kids: ['#101827', '#075985', '#7dd3fc'],
-  brinquedos: ['#101827', '#86198f', '#e879f9'],
-  games: ['#101827', '#312e81', '#a78bfa'],
-  jogos: ['#101827', '#7f1d1d', '#fda4af'],
-  flores: ['#101827', '#831843', '#f9a8d4'],
-}
-
-/** Capa ilustrativa genérica KR (preto/dourado) para produto real sem foto e sem capa própria. */
+/**
+ * Capa neutra quando não há foto utilizável. Não desenha um produto,
+ * embalagem, marca, quantidade, desconto ou característica não confirmada.
+ */
 function GenericCover({
   product,
   className,
@@ -593,105 +578,28 @@ function GenericCover({
   product: Product
   className?: string
 }) {
-  // Registros antigos podem ter categorias fora do conjunto atual.
-  const [from, to, accent] = GENERIC_BG[product.category] ?? GENERIC_BG.casa
-  const platform = String(product.platform)
-  const platformLabel = platform === 'shopee' ? 'Shopee' : platform === 'mercado-livre' || platform === 'mercadolivre' ? 'Mercado Livre' : platform === 'tiktok-shop' ? 'TikTok Shop' : 'Loja'
-  const label =
-    product.name.length > 34 ? `${product.name.slice(0, 34)}…` : product.name
+  const Icon = categoryIcons[product.category] ?? categoryIcons.tecnologia
   return (
-    <svg
-      viewBox="0 0 400 400"
+    <div
       role="img"
-      aria-label={`Capa ilustrativa de ${product.name}`}
-      className={cn('aspect-square w-full object-cover', className)}
+      aria-label={`Foto não disponível para ${product.name}; consulte o anúncio oficial`}
+      className={cn(
+        'relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden bg-[#10141e] px-3 pt-8 text-center text-amber-100',
+        className,
+      )}
     >
-      <defs>
-        <linearGradient
-          id={`kr-generic-${product.id}`}
-          x1="0"
-          y1="0"
-          x2="1"
-          y2="1"
-        >
-          <stop offset="0%" stopColor={from} />
-          <stop offset="100%" stopColor={to} />
-        </linearGradient>
-      </defs>
-      <rect width="400" height="400" fill={`url(#kr-generic-${product.id})`} />
-      <circle cx="352" cy="42" r="96" fill={accent} opacity="0.2" />
-      <circle cx="34" cy="356" r="82" fill={accent} opacity="0.16" />
-      {Array.from({ length: 5 }).map((_, i) => (
-        <line
-          key={i}
-          x1={i * 100}
-          y1="0"
-          x2={i * 100}
-          y2="400"
-          stroke="#ffffff"
-          strokeWidth="1"
-          opacity="0.07"
-        />
-      ))}
-      <path d="M214 84 L146 208 h44 L178 316 L268 178 h-46 z" fill={accent} />
-      <rect
-        x="24"
-        y="322"
-        width="352"
-        height="56"
-        rx="16"
-        fill="#020617"
-        opacity="0.72"
-      />
-      <text
-        x="42"
-        y="348"
-        fontFamily="Arial, sans-serif"
-        fontWeight="800"
-        fontSize="21"
-        fill="#ffffff"
-      >
-        {label}
-      </text>
-      <text
-        x="42"
-        y="368"
-        fontFamily="Arial, sans-serif"
-        fontSize="16"
-        fill="#cbd5e1"
-      >
-        {platformLabel} · arte ilustrativa
-      </text>
-      <circle cx="342" cy="350" r="21" fill={accent} />
-      <text
-        x="342"
-        y="357"
-        textAnchor="middle"
-        fontFamily="Arial, sans-serif"
-        fontWeight="900"
-        fontSize="16"
-        fill="#111827"
-      >
-        KR
-      </text>
-    </svg>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#252015] via-[#111827] to-[#171513]" aria-hidden />
+      <div className="pointer-events-none absolute inset-4 rounded-2xl border border-amber-300/20" aria-hidden />
+      <div className="relative flex flex-col items-center gap-2">
+        <div className="grid size-11 place-items-center rounded-xl border border-amber-200/30 bg-amber-200/10 sm:size-12" aria-hidden>
+          <Icon className="size-6 text-amber-200 sm:size-7" strokeWidth={1.5} />
+        </div>
+        <span className="max-w-52 text-sm font-semibold leading-tight text-white sm:text-base">Foto ainda não disponível</span>
+        <span className="text-[11px] leading-snug text-slate-300 sm:text-xs">Confira as imagens no anúncio oficial.</span>
+      </div>
+    </div>
   )
 }
-
-// URLs do catálogo legado conferidas em 27/12/2026: arquivo inexistente ou placeholder do fornecedor.
-// Não tentar carregar novamente até que o admin cadastre uma foto real diferente.
-const KNOWN_LEGACY_PLACEHOLDER_IMAGES = new Set([
-  'https://www.tiktok.com/shop/images/brinquedo-educativo.jpg',
-  'https://cf.shopee.com.br/file/br-11134207-7r98o1d4e5f6',
-  'https://cf.shopee.com.br/file/br-11134207-7r98o1z2x3y4',
-  'https://http2.mlstatic.com/D_NQ_NP_2X_fone-tws.webp',
-  'https://http2.mlstatic.com/D_NQ_NP_2X_garrafa-termica-1l.webp',
-  'https://http2.mlstatic.com/D_NQ_NP_2X_kit-ferramentas.webp',
-  'https://www.amazon.com.br/images/I/lampada-led-inteligente.jpg',
-  'https://cf.shopee.com.br/file/br-11134207-7r98o1a1b2c3',
-  'https://www.tiktok.com/shop/images/serum-vitamina-c.jpg',
-  'https://www.amazon.com.br/images/I/tenis-corrida-leve.jpg',
-])
 
 /** Imagem do produto (URL direta da CDN/Storage), capa ilustrativa KR ou arte da categoria. */
 export function ProductVisual({
@@ -708,11 +616,11 @@ export function ProductVisual({
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const Icon = categoryIcons[product.category] ?? categoryIcons.tecnologia
   const src = product.imageUrl
-  const knownPlaceholder = !!src && KNOWN_LEGACY_PLACEHOLDER_IMAGES.has(src)
-  const failedPhoto = !!src && (knownPlaceholder || failedSrc === src)
+  const photoRegistered = catalogMediaStatus(src) === 'registered'
+  const failedPhoto = !!src && failedSrc === src
   // URLs legadas /imagens/* (Netlify Blobs) não existem mais: usa a capa/arte.
   // Uma foto nova com URL diferente é tentada normalmente.
-  if (src && /^https:\/\//.test(src) && !failedPhoto) {
+  if (src && photoRegistered && !failedPhoto) {
     return (
       <img
         src={src}
@@ -726,11 +634,11 @@ export function ProductVisual({
       />
     )
   }
-  // Quando a foto falha, use arte genérica, sem atribuir características não verificadas.
-  if (!failedPhoto && coverFor(product))
-    return <ProductCover product={product} className={className} />
+  // Produtos reais sem foto utilizável nunca usam arte específica de outro item.
   if (!product.isDemo)
     return <GenericCover product={product} className={className} />
+  if (!failedPhoto && coverFor(product))
+    return <ProductCover product={product} className={className} />
   return (
     <div
       className={cn(

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { AlertTriangle, BookOpen, Plus, Radar } from 'lucide-react'
+import { AlertTriangle, BookOpen, ImageOff, Plus, Radar } from 'lucide-react'
 import { formatDateBR } from '@/components/link-status-badge'
 import { PlatformMark } from '@/components/platform-badge'
 import {
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { platforms } from '@/data/fixtures'
 import { summarizeByPlatform } from '@/lib/commissions'
 import { formatBRL } from '@/lib/format'
+import { catalogMediaLabel, catalogMediaReview } from '@/lib/catalog-media'
 import { EXPIRY_WARNING_DAYS, linkValidity, TIKTOK_LINK_VALIDITY_DAYS } from '@/lib/link-validity'
 import { listAdminProducts, listCommissions } from '@/lib/data'
 
@@ -26,6 +27,7 @@ export const Route = createFileRoute('/admin/')({
 function AdminHome() {
   const { products, commissions } = Route.useLoaderData()
   const totals = summarizeByPlatform(commissions, platforms.map((p) => p.id))
+  const media = catalogMediaReview(products)
   const alerts = products
     .map((p) => ({ p, v: linkValidity(p) }))
     .filter(({ v }) => v.status === 'vencendo' || v.status === 'vencido')
@@ -86,6 +88,50 @@ function AdminHome() {
           </p>
         </section>
       )}
+
+      <section aria-labelledby="midia-pendente" className="rounded-2xl border bg-card p-5 sm:p-6">
+        <h2 id="midia-pendente" className="mb-2 inline-flex items-center gap-2 text-xl font-bold">
+          <ImageOff className="size-5 text-highlight" aria-hidden /> Fotos e mídia do catálogo
+        </h2>
+        <dl className="mb-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-3">
+          <div className="rounded-xl bg-muted/70 p-3">
+            <dt className="text-xs text-muted-foreground">Publicados</dt>
+            <dd className="text-2xl font-bold tabular-nums">{media.published}</dd>
+          </div>
+          <div className="rounded-xl bg-muted/70 p-3">
+            <dt className="text-xs text-muted-foreground">URL cadastrada</dt>
+            <dd className="text-2xl font-bold tabular-nums">{media.registered}</dd>
+          </div>
+          <div className="rounded-xl bg-muted/70 p-3">
+            <dt className="text-xs text-muted-foreground">Foto pendente</dt>
+            <dd className="text-2xl font-bold tabular-nums text-highlight">{media.pending.length}</dd>
+          </div>
+        </dl>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Confira a foto exata, a variante e os direitos de divulgação no canal oficial antes de cadastrar.
+          Uma URL cadastrada não significa foto conferida. Não são feitas consultas ou alterações automáticas.
+        </p>
+        {media.pending.length ? (
+          <ul className="space-y-2">
+            {media.pending.map(({ product, status }) => (
+              <li key={product.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-background/70 p-3">
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+                    <PlatformMark platform={product.platform} className="size-4" />
+                    {catalogMediaLabel[status]}
+                  </span>
+                  <p className="break-words text-sm font-semibold">{product.name}</p>
+                </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/admin/produtos/$id" params={{ id: product.id }}>Conferir foto</Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">Não há produtos publicados com mídia pendente pela regra local.</p>
+        )}
+      </section>
 
       <section aria-labelledby="por-plataforma">
         <h2 id="por-plataforma" className="mb-4 text-xl font-bold">Resumo por plataforma</h2>
