@@ -43,6 +43,15 @@ function allowedHttps(value, hosts) {
   }
 }
 
+// Candidate CDN documented in public integration examples on Shopee's own
+// domain. Exact canonical URL, file key only: no arbitrary subdomains, path,
+// query, fragment, credentials, explicit port, encoding or whitespace.
+// This is NOT evidence of availability, image rights or permission to publish.
+function shopeeCfImageAllowed(value) {
+  if (typeof value !== 'string' || !/^https:\/\/cf\.shopee\.com\.br\/file\/[A-Za-z0-9_-]{12,180}$/.test(value)) return false
+  try { return new URL(value).href === value } catch { return false }
+}
+
 function imageAllowed(value, supabaseOrigin) {
   if (allowedHttps(value, IMAGE_HOSTS)) return true
   try {
@@ -109,7 +118,10 @@ function assessShopeeOffer(node, search, now, allowReviewCandidates = false, ins
   if (discount < 10 && !allowReviewCandidates) return { reason: 'discountBelowMinimum' }
   if (!Number.isFinite(commission) || commission <= 0 || commission > 1) return { reason: 'invalidCommission' }
   if (!allowedHttps(node.offerLink, LINK_HOSTS.shopee)) return { reason: 'invalidAffiliateLink' }
-  if (!allowedHttps(node.imageUrl, ['susercontent.com'])) return { reason: 'invalidImage' }
+  // The supplemental host is only available to the isolated dedicated flow.
+  // The legacy catalogue and Instagram publisher retain their existing allowlists.
+  if (!allowedHttps(node.imageUrl, ['susercontent.com']) &&
+      !(allowReviewCandidates && shopeeCfImageAllowed(node.imageUrl))) return { reason: 'invalidImage' }
   const periodStart = timestampSeconds(node.periodStartTime)
   const periodEnd = timestampSeconds(node.periodEndTime)
   if (!Number.isFinite(periodStart) || !Number.isFinite(periodEnd)) return { reason: 'invalidPeriod' }
@@ -139,7 +151,7 @@ function assessShopeeOffer(node, search, now, allowReviewCandidates = false, ins
 }
 
 // Independent field diagnostics: fixed counters only, no raw URLs, hosts,
-// IDs or amounts. No image downloads, redirects, or domain-list expansion.
+// IDs or amounts. No image downloads or redirects.
 function classifyShopeeImage(value) {
   if (value == null || (typeof value === 'string' && !value.trim())) return 'missing'
   if (typeof value !== 'string') return 'invalidType'
@@ -148,12 +160,14 @@ function classifyShopeeImage(value) {
   if (url.protocol !== 'https:') return 'nonHttps'
   if (url.username || url.password) return 'credentials'
   if (url.port) return 'nonDefaultPort'
-  return allowedHttps(value, ['susercontent.com']) ? 'approvedHost' : 'unapprovedHost'
+  if (allowedHttps(value, ['susercontent.com'])) return 'approvedHost'
+  if (url.hostname === 'cf.shopee.com.br') return shopeeCfImageAllowed(value) ? 'approvedShopeeCdn' : 'rejectedShopeeCdnPath'
+  return 'unapprovedHost'
 }
 
 function diagnoseShopeeFields(nodes, search, now, allowReviewCandidates) {
   const images = { missing: 0, invalidType: 0, malformedUrl: 0, nonHttps: 0,
-    credentials: 0, nonDefaultPort: 0, unapprovedHost: 0, approvedHost: 0 }
+    credentials: 0, nonDefaultPort: 0, unapprovedHost: 0, approvedHost: 0, approvedShopeeCdn: 0, rejectedShopeeCdnPath: 0 }
   const prices = { invalidPrice: 0, singlePrice: 0, ascendingRange: 0, reversedRange: 0 }
   let skippedInvalidNodes = 0, variantReviewCandidates = 0
   for (const node of nodes) {
@@ -512,7 +526,7 @@ export function status(env) {
     integrationValidationEnabled: !enabled(env.BOT_ENABLED) && enabled(env.BOT_VALIDATE_INTEGRATIONS),
     storageConfigured: !!(env.SUPABASE_URL && supabaseCredential(env)),
     shopeeConfigured: !!(env.SHOPEE_APP_ID && env.SHOPEE_APP_SECRET),
-    shopeeDiagnosticRevision: 'intelligent-radar-v6',
+    shopeeDiagnosticRevision: 'image-connect-v7',
     instagramConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_ACCESS_TOKEN),
     instagramInsightsRevision: 'eligibility-counts-v2',
     instagramInsightsConfigured: !!(env.INSTAGRAM_USER_ID && env.INSTAGRAM_INSIGHTS_ACCESS_TOKEN && env.INSTAGRAM_API_VERSION),
