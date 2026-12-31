@@ -5,7 +5,7 @@ const SHOPEE_ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql'
 const DEDICATED_DB = 'https://askkhthpplwfzvmmsztj.supabase.co'
 const REVISION = 'instagram-diagnostic-v3'
 const RADAR_CAPTURE_REVISION = 'private-trace-v7.1'
-// Requires an explicitly approved single cron timestamp, never a public route.
+// Requires an explicitly approved single UTC cron minute, never a public route.
 // Missing flags are not treated as false for this additional write path.
 function captureAllowed(env, scheduledTime) {
   if (env.BOT_STORAGE_MODE !== 'dedicated' || !dedicatedStorage(env) ||
@@ -14,9 +14,10 @@ function captureAllowed(env, scheduledTime) {
       env.BOT_VALIDATE_INSTAGRAM_INSIGHTS !== 'false' || env.BOT_CAPTURE_PRIVATE !== 'true') return false
   if (!Number.isSafeInteger(scheduledTime)) return false
   const date = new Date(scheduledTime)
-  if (!Number.isFinite(date.getTime()) || ![7, 37].includes(date.getUTCMinutes()) ||
-      date.getUTCSeconds() !== 0 || date.getUTCMilliseconds() !== 0) return false
-  return env.BOT_CAPTURE_AT === date.toISOString()
+  if (!Number.isFinite(date.getTime()) || ![7, 37].includes(date.getUTCMinutes())) return false
+  // Real Cloudflare logs show scheduledTime may include seconds. Bind to the
+  // same minute only; canonical slot is used as the idempotency key.
+  return env.BOT_CAPTURE_AT === new Date(Math.floor(scheduledTime / 60000) * 60000).toISOString()
 }
 function dedicatedStorage(env) {
   try { return new URL(env.SUPABASE_URL).origin === DEDICATED_DB } catch { return false }
@@ -583,6 +584,9 @@ export function status(env) {
 export async function validateIntegrations(env, now = Date.now(), fetcher = runtimeFetch, scheduled = false) {
   const config = status(env)
   if (!config.integrationValidationEnabled || config.storageMode !== 'dedicated') return { status: 'validação desativada' }
+  const capture = scheduled && captureAllowed(env, now)
+  // A stale armed capture must not turn into a recurring remote diagnostic.
+  if (enabled(env.BOT_CAPTURE_PRIVATE) && !capture) return { status: 'capture_window_closed' }
   const results = { status: 'validation_only', storage: await checkStorage(env, fetcher), shopee: 'not_configured', instagram: 'not_configured' }
   if (results.storage === 'connected') {
     try {
@@ -590,7 +594,6 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
       results.storageRpc = await database(env, fetcher).rpc('kr_bot_stage_shopee', { p_offers: [] }) === 0 ? 'connected' : 'unexpected_response'
     } catch { results.storageRpc = 'failed' }
   }
-  const capture = scheduled && captureAllowed(env, now)
   if (capture) results.privateCapture = 'storage_unavailable'
   if (config.shopeeConfigured) {
     results.shopeeAttempts = []
@@ -614,7 +617,7 @@ export async function validateIntegrations(env, now = Date.now(), fetcher = runt
         else {
           try {
             const saved = await database(env, fetcher).rpc('kr_bot_capture_radar_v71', {
-              p_run_at: new Date(now).toISOString(), p_rows: privateTrace,
+              p_run_at: new Date(Math.floor(now / 60000) * 60000).toISOString(), p_rows: privateTrace,
             })
             results.privateCapture = saved === true ? 'saved' : saved === false ? 'already_saved' : 'unexpected_response'
           } catch { results.privateCapture = 'failed' }
@@ -717,7 +720,7 @@ export default {
     return Response.json(status(env), { headers: { 'Cache-Control': 'no-store' } })
   },
   scheduled(event, env, ctx) {
-    ctx.waitUntil((status(env).integrationValidationEnabled ? validateIntegrations(env, event.scheduledTime, runtimeFetch, true) : run(env, event.scheduledTime)).then((result) => console.log(JSON.stringify(result))).catch(() => {
+    ctx.waitUntil((enabled(env.BOT_CAPTURE_PRIVATE) || status(env).integrationValidationEnabled ? validateIntegrations(env, event.scheduledTime, runtimeFetch, true) : run(env, event.scheduledTime)).then((result) => console.log(JSON.stringify(result))).catch(() => {
       console.error('KR BOT: execução interrompida; confira o serviço de banco e a configuração.')
     }))
   },
