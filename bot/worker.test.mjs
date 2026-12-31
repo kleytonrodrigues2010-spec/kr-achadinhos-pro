@@ -422,7 +422,7 @@ test('validação programada pausada consulta somente perfil e ofertas, RPC vazi
     assert.equal(u.hostname,'graph.instagram.com'); assert.equal(options.method,'GET'); assert.ok(u.pathname.endsWith('/123'))
     return Response.json({id:'123',username:'krachadinhospro'})
   })
-  assert.deepEqual(result,{status:'validation_only',storage:'connected',storageRpc:'connected',shopee:'offers_validated',shopeeAttempts:[{keyword:'jogo de lençol',category:'casa',outcome:'connected',receivedOffers:1}],receivedOffers:1,normalizedOffers:1,eligibleOffers:1,reviewCandidates:0,radarSelected:1,discountTiers:{superOffer:0,priorityOffer:1,reviewPick:0,reviewOnly:0},instagram:'profile_verified',shopeeFieldDiagnostics:{inspectedRows:1,skippedInvalidNodes:0,images:{missing:0,invalidType:0,malformedUrl:0,nonHttps:0,credentials:0,nonDefaultPort:0,unapprovedHost:0,approvedHost:1},prices:{invalidPrice:0,singlePrice:1,ascendingRange:0,reversedRange:0},variantReviewCandidates:0}})
+  assert.deepEqual(result,{status:'validation_only',storage:'connected',storageRpc:'connected',shopee:'offers_validated',shopeeAttempts:[{keyword:'jogo de lençol',category:'casa',outcome:'connected',receivedOffers:1}],receivedOffers:1,normalizedOffers:1,eligibleOffers:1,reviewCandidates:0,radarSelected:1,discountTiers:{superOffer:0,priorityOffer:1,reviewPick:0,reviewOnly:0},instagram:'profile_verified',shopeeFieldDiagnostics:{inspectedRows:1,skippedInvalidNodes:0,images:{missing:0,invalidType:0,malformedUrl:0,nonHttps:0,credentials:0,nonDefaultPort:0,unapprovedHost:0,approvedHost:1,approvedShopeeCdn:0,rejectedShopeeCdnPath:0},prices:{invalidPrice:0,singlePrice:1,ascendingRange:0,reversedRange:0},variantReviewCandidates:0}})
   assert.deepEqual(hits,['/rest/v1/kr_bot_drafts','/rest/v1/rpc/kr_bot_stage_shopee','/graphql','/v25.0/123'])
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
@@ -664,7 +664,7 @@ test('Shopee distingue lote vazio de ofertas descartadas sem relaxar filtros', a
   assert.equal(filtered.eligibleOffers,0)
   assert.deepEqual(filtered.shopeeRejections,{priceRange:1,invalidCommission:1})
   assert.equal(empty.shopeeRejections,undefined)
-  assert.equal(status(env).shopeeDiagnosticRevision,'intelligent-radar-v6')
+  assert.equal(status(env).shopeeDiagnosticRevision,'image-connect-v7')
   assert.equal(status(env).siteAutoPublish,false)
   assert.equal(status(env).instagramAutoPublish,false)
 })
@@ -968,7 +968,7 @@ test('V6 classifica imagens independentemente do primeiro bloqueio e nunca busca
   assert.deepEqual(result.shopeeRejections,{priceRange:11,invalidNode:1})
   assert.deepEqual(result.shopeeFieldDiagnostics,{
     inspectedRows:11,skippedInvalidNodes:1,
-    images:{missing:2,invalidType:1,malformedUrl:1,nonHttps:1,credentials:1,nonDefaultPort:1,unapprovedHost:2,approvedHost:2},
+    images:{missing:2,invalidType:1,malformedUrl:1,nonHttps:1,credentials:1,nonDefaultPort:1,unapprovedHost:2,approvedHost:2,approvedShopeeCdn:0,rejectedShopeeCdnPath:0},
     prices:{invalidPrice:0,singlePrice:0,ascendingRange:11,reversedRange:0},
     variantReviewCandidates:2
   })
@@ -1032,4 +1032,90 @@ test('V6 relatório vazio tem contadores zero, sem consultas adicionais',async()
   assert.ok(Object.values(d.images).every(n=>n===0))
   assert.ok(Object.values(d.prices).every(n=>n===0))
   assert.equal(paths.filter(p=>p==='/graphql').length,1)
+})
+
+
+const cfFixture = 'https://cf.shopee.com.br/file/br-test-image-123456'
+
+test('V7 reavalia lote de 12 URLs no CDN candidato, preserva preço único e seleciona no máximo cinco',async()=>{
+  // All fixture IDs, links, prices and images are simulated; no network download.
+  const nodes=Array.from({length:12},(_,i)=>({...node,itemId:3000+i,offerLink:'https://s.shopee.com.br/mock-v7-'+i,
+    imageUrl:cfFixture+'-'+i,priceMax:i<10?'30.99':'50.00',priceDiscountRate:i<5?15:5}))
+  const {result,paths}=await v6Validation(nodes)
+  assert.equal(result.receivedOffers,12)
+  assert.equal(result.normalizedOffers,10)
+  assert.equal(result.eligibleOffers,5)
+  assert.equal(result.radarSelected,5)
+  assert.deepEqual(result.shopeeRejections,{priceRange:2})
+  assert.equal(result.shopeeFieldDiagnostics.images.approvedShopeeCdn,12)
+  assert.equal(result.shopeeFieldDiagnostics.images.approvedHost,0)
+  assert.equal(result.shopeeFieldDiagnostics.images.unapprovedHost,0)
+  assert.equal(result.shopeeFieldDiagnostics.variantReviewCandidates,2)
+  assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/rest/v1/rpc/kr_bot_stage_shopee','/graphql'])
+  for(const forbidden of [cfFixture,'mock-v7-','mock-secret',node.productName,'30.99']) assert.ok(!JSON.stringify(result).includes(forbidden))
+})
+
+test('V7 não aceita hosts parecidos, URLs não canônicas, caminhos arbitrários ou URLs com dados adicionais',async()=>{
+  const values=[
+    'https://cf.shopee.com.br.evil.example/file/br-test-image-123456',
+    'https://sub.cf.shopee.com.br/file/br-test-image-123456',
+    'https://cf.shopee.com.br:8443/file/br-test-image-123456',
+    'https://cf.shopee.com.br:443/file/br-test-image-123456',
+    'https://user:pass@cf.shopee.com.br/file/br-test-image-123456',
+    'http://cf.shopee.com.br/file/br-test-image-123456',
+    'https://cf.shopee.com.br/redirect/br-test-image-123456',
+    cfFixture+'?private-key=mock',cfFixture+'#private-fragment',cfFixture+'\n',
+    'https://cf.shopee.com.br/file/../file/br-test-image-123456',
+    'https://cf.shopee.com.br/file/br-test%2Fimage-123456'
+  ]
+  const nodes=values.map((imageUrl,i)=>({...node,itemId:3100+i,imageUrl}))
+  const {result,paths}=await v6Validation(nodes)
+  assert.equal(result.normalizedOffers,0)
+  assert.equal(result.radarSelected,0)
+  assert.deepEqual(result.shopeeRejections,{invalidImage:12})
+  assert.deepEqual(result.shopeeFieldDiagnostics.images,{missing:0,invalidType:0,malformedUrl:0,nonHttps:1,
+    credentials:1,nonDefaultPort:1,unapprovedHost:2,approvedHost:0,approvedShopeeCdn:0,rejectedShopeeCdnPath:7})
+  assert.equal(paths.filter(x=>x==='/graphql').length,1)
+  for(const forbidden of ['evil.example','private-key','private-fragment','user:pass','mock-secret']) assert.ok(!JSON.stringify(result).includes(forbidden))
+})
+
+test('V7 preserva comissão, links, desconto, validade, preço e revisões manuais',async()=>{
+  const changes=[{priceDiscountRate:0},{commissionRate:0},{priceMax:'40.00'},
+    {priceDiscountRate:101},{offerLink:'https://fake.example/x'},{periodEndTime:now/1000-1}]
+  const nodes=changes.map((change,i)=>({...node,itemId:3200+i,imageUrl:cfFixture,...change}))
+  const {result}=await v6Validation(nodes)
+  assert.equal(result.shopee,'review_candidates_found')
+  assert.equal(result.normalizedOffers,1)
+  assert.equal(result.reviewCandidates,1)
+  assert.equal(result.eligibleOffers,0)
+  assert.equal(result.shopeeFieldDiagnostics.images.approvedShopeeCdn,6)
+  assert.equal(result.shopeeFieldDiagnostics.variantReviewCandidates,1)
+  assert.deepEqual(result.shopeeRejections,{invalidCommission:1,priceRange:1,invalidDiscount:1,invalidAffiliateLink:1,expired:1})
+})
+
+test('V7 deixa CDN novo fora do fluxo legado e preserva rascunho privado sem publicar',async()=>{
+  const cfNode={...node,imageUrl:cfFixture}
+  assert.equal(normalizeShopeeOffer(cfNode,search,now),null)
+  assert.deepEqual(await discoverShopee(configured,now,async()=>Response.json({data:{productOfferV2:{nodes:[cfNode]}}})),[])
+  const env={...v6Env,BOT_ENABLED:'true',AUTO_PUBLISH_SITE:'true',AUTO_PUBLISH_INSTAGRAM:'true',SHOPEE_VALIDATED:'true',INSTAGRAM_VALIDATED:'true'}
+  const paths=[]
+  const result=await run(env,now,async(url,opts)=>{
+    const u=new URL(url);paths.push(u.pathname)
+    if(u.pathname.endsWith('/kr_bot_drafts')) return Response.json([])
+    if(u.hostname==='open-api.affiliate.shopee.com.br') return Response.json({data:{productOfferV2:{nodes:[cfNode]}}})
+    if(u.pathname.endsWith('/kr_bot_stage_shopee')){
+      const body=JSON.parse(opts.body)
+      assert.equal(body.p_offers.length,1)
+      assert.equal(body.p_offers[0].image_url,cfFixture)
+      assert.equal(body.p_offers[0].affiliate_url,node.offerLink)
+      assert.equal(body.p_offers[0].price_cents,3099)
+      assert.equal(body.p_offers[0].commission,0.1)
+      return Response.json(1)
+    }
+    assert.fail('unexpected outbound call')
+  })
+  assert.deepEqual(result,{shopee:1})
+  assert.deepEqual(paths,['/rest/v1/kr_bot_drafts','/graphql','/rest/v1/rpc/kr_bot_stage_shopee'])
+  assert.equal(status(env).siteAutoPublish,false)
+  assert.equal(status(env).instagramAutoPublish,false)
 })
