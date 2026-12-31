@@ -24,3 +24,10 @@ test('expirados, dados maliciosos e duplicatas são bloqueados',()=>{
  assert.equal(reviewCampaigns({...run,rows:[{...run.rows[0],offer:{...offer,affiliate_url:'https://shopee.com.br.evil.example/'}}]}, {},now)[0].status,'blocked')
  assert.throws(()=>reviewCampaigns({...run,rows:[run.rows[0],run.rows[0]]},{},now),/Seleção inválida/)
 })
+
+test('revisão offline aceita horário real no minuto da captura, nunca no minuto seguinte',()=>{
+ const changed={...run,rows:[{...run.rows[0],offer:{...offer,checked_at:'2026-12-18T15:07:37.912Z'}}]}
+ assert.equal(reviewCampaigns(changed,{[id]:evidence},now)[0].status,'draft_for_owner_review')
+ changed.rows[0].offer.checked_at='2026-12-18T15:08:00Z'
+ assert.equal(reviewCampaigns(changed,{[id]:evidence},now)[0].status,'pending_review')
+})
