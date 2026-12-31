@@ -34,7 +34,7 @@ function reviewCampaigns(run, checks = {}, now = Date.now()) {
       !affiliateLink(o.affiliate_url) || !Number.isFinite(o.commission) || o.commission<=0 || o.commission>1 ||
       !Number.isFinite(o.discount) || o.discount<0 || o.discount>100) return {id:validId.test(row.id)?row.id:null,status:'blocked',pending:['invalid_offer']}
     const checked=Date.parse(o.checked_at), expiry=Date.parse(o.expires_at)
-    if (!Number.isFinite(checked) || checked!==Date.parse(run.run_at) || checked>now || !Number.isFinite(expiry) || expiry<=now || expiry>checked+43200000) pending.push('expired_or_invalid')
+    if (!Number.isFinite(checked) || Math.floor(checked/60000)*60000!==Date.parse(run.run_at) || checked>now || !Number.isFinite(expiry) || expiry<=now || expiry>checked+43200000) pending.push('expired_or_invalid')
     const verified=Date.parse(c?.verified_at)
     if (!Number.isFinite(verified) || verified<checked || verified>now || now-verified>7200000) pending.push('fresh_manual_check')
     if (c?.price_cents!==o.price_cents || c?.variant_confirmed!==true) pending.push('price_and_variant')
