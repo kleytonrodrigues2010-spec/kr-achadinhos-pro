@@ -669,12 +669,22 @@ export async function run(env, now = Date.now(), fetcher = runtimeFetch) {
     // O banco isolado só recebe rascunhos; nenhuma ação no catálogo ou Instagram.
     if (await db.checkCatalog() !== 'connected') return { status: 'armazenamento de rascunhos indisponível' }
     if (!config.shopeeConfigured) return { status: 'Shopee aguardando credenciais' }
+    let batch
+    try {
+      // Keep the active scheduled path at one Shopee API request.
+      batch = await discoverShopeeBatch(env, now, fetcher, false, true)
+    } catch (error) {
+      results.shopee = 'falha na descoberta ou armazenamento de rascunhos'
+      results.shopeeDiagnostic = { stage: 'discovery',
+        ...(error instanceof ShopeeDiagnosticError ? error.diagnostic : { reason: 'unexpected_error' }) }
+      return results
+    }
     try {
       // RPC is isolated; all rows remain private drafts, including lower-rate candidates.
-      const { offers } = await discoverShopeeBatch(env, now, fetcher, false, true)
-      results.shopee = await db.rpc('kr_bot_stage_shopee', { p_offers: offers })
+      results.shopee = await db.rpc('kr_bot_stage_shopee', { p_offers: batch.offers })
     } catch {
       results.shopee = 'falha na descoberta ou armazenamento de rascunhos'
+      results.shopeeDiagnostic = { stage: 'storage', reason: 'stage_failed' }
     }
     return results
   }
