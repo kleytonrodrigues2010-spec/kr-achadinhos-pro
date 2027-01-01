@@ -1,0 +1,80 @@
+name: KR BOT PRO - PR18 deploy controlado
+on:
+  push:
+    branches: [codex/kr-pr18-controlled-deploy]
+    paths: ['.github/workflows/kr-bot-pr18-deploy.yml']
+permissions:
+  contents: read
+concurrency:
+  group: kr-bot-controlled-deploy
+  cancel-in-progress: false
+jobs:
+  controlled:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Testes e integridade da versão auditada
+        run: |
+          set -euo pipefail
+          test "$(git hash-object bot/worker.mjs)" = '0da99c5bed18bc99fb313734e31fdf40f4488608'
+          test "$(git hash-object bot/wrangler.jsonc)" = '421f7405447d31b97eb75f1adca3191b7b0d4cfc'
+          node --test bot/worker.test.mjs bot/radar-review.test.mjs
+      - name: Verificar saúde real antes do deploy
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail --max-time 20 'https://kr-achadinhos-bot.kleyton-rodrigues2010.workers.dev/health' > "$RUNNER_TEMP/kr-before.json"
+          node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(s.enabled!==true||s.siteAutoPublish!==false||s.instagramAutoPublish!==false||s.storageMode!=="dedicated"||s.integrationValidationEnabled!==false||s.storageConfigured!==true||s.shopeeConfigured!==true||s.privateRadarRevision!=="private-trace-v7.1")process.exit(1); console.log("Radar ativo, armazenamento configurado e publicação bloqueada.");' "$RUNNER_TEMP/kr-before.json"
+      - name: Preparar configuração temporária (alterar somente BOT_ENABLED)
+        run: |
+          node --input-type=module -e '
+          import fs from "node:fs";
+          const c=JSON.parse(fs.readFileSync("bot/wrangler.jsonc","utf8"));
+          const keys=["BOT_ENABLED","BOT_VALIDATE_INTEGRATIONS","BOT_CAPTURE_PRIVATE","BOT_VALIDATE_INSTAGRAM_INSIGHTS","AUTO_PUBLISH_SITE","AUTO_PUBLISH_INSTAGRAM","SHOPEE_VALIDATED","INSTAGRAM_VALIDATED"];
+          if(c.name!=="kr-achadinhos-bot"||c.keep_vars!==true||c.vars.BOT_STORAGE_MODE!=="dedicated"||c.vars.SUPABASE_URL!=="https://askkhthpplwfzvmmsztj.supabase.co"||keys.some(k=>c.vars[k]!=="false")||c.vars.BOT_CAPTURE_AT!==""||JSON.stringify(c.triggers.crons)!==JSON.stringify(["7,37 * * * *"]))process.exit(1);
+          c.vars.BOT_ENABLED="true";
+          fs.writeFileSync("bot/.wrangler-controlled.jsonc",JSON.stringify(c));
+          console.log("Somente o modo de rascunhos foi armado na configuração temporária.");
+          '
+      - name: Instalar Wrangler fixado sem credenciais
+        run: npm install --prefix "$RUNNER_TEMP/kr-wrangler" --no-audit --no-fund wrangler@4.176.1
+      - name: Dry-run da configuração controlada
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          "$RUNNER_TEMP/kr-wrangler/node_modules/.bin/wrangler" deploy --config bot/.wrangler-controlled.jsonc --dry-run --outdir "$RUNNER_TEMP/kr-dry-run"
+      - name: Implantar exclusivamente o bot existente e conferir as proteções
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/kr-wrangler/node_modules/.bin/wrangler"
+          health_url='https://kr-achadinhos-bot.kleyton-rodrigues2010.workers.dev/health'
+          check_health() {
+            curl --silent --show-error --fail --max-time 15 "$health_url" > "$RUNNER_TEMP/kr-after.json" &&
+            node -e 'const s=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(s.enabled!==true||s.siteAutoPublish!==false||s.instagramAutoPublish!==false||s.storageMode!=="dedicated"||s.integrationValidationEnabled!==false||s.storageConfigured!==true||s.shopeeConfigured!==true||s.privateRadarRevision!=="private-trace-v7.1")process.exit(1);' "$RUNNER_TEMP/kr-after.json"
+          }
+          if "$bin" deploy --config bot/.wrangler-controlled.jsonc > "$RUNNER_TEMP/kr-deploy.log" 2>&1; then
+            for attempt in 1 2 3 4 5 6; do
+              if check_health; then
+                echo "PR18 implantado: bot ON, somente rascunhos, publicações e diagnóstico OFF."
+                exit 0
+              fi
+              sleep 5
+            done
+          fi
+          echo "Deploy não confirmado; verificando saúde do serviço atual antes de rollback."
+          if check_health; then
+            echo "Serviço ativo e seguro, implantação não comprovada."
+            exit 1
+          fi
+          if "$bin" rollback 2cc63f7e-0987-447d-8818-35f14700eeb9 --config bot/.wrangler-controlled.jsonc --message 'PR18 rollback seguro' > "$RUNNER_TEMP/kr-rollback.log" 2>&1; then
+            if check_health; then echo "Versão anterior restaurada com radar ativo e publicação bloqueada."; fi
+          else
+            echo "Rollback não confirmado; verificar painel."
+          fi
+          exit 1
