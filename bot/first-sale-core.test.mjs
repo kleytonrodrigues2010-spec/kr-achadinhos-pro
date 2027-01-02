@@ -19,17 +19,18 @@ function check(p, overrides = {}) {
 const all = () => Object.fromEntries(products.map(p => [p.id, check(p)]))
 const get = (p, checkOverrides = {}) => planFirstSale([p], { [p.id]: check(p, checkOverrides) }, now).summary.find(x => x.platform === p.platform).review_priority
 
-test('three platforms, one owner-review draft each; no publishing', () => {
+test('three established platforms, one owner-review draft each; no publishing', () => {
   const r = planFirstSale(products, all(), now)
   assert.equal(r.auto_publish, false)
   assert.equal(r.growth_test.metrics, null)
-  for (const item of r.summary) {
+  for (const item of r.summary.filter(x => x.platform !== 'magalu')) {
     assert.equal(item.ready, 1)
     assert.equal(item.review_priority.state, 'draft_for_owner_review')
     assert.match(item.review_priority.campaign.feed, /Publicidade/)
     assert.match(item.review_priority.campaign.short_post, /Link de afiliado/)
     assert.equal(item.review_priority.review_valid_until, '2027-01-02T13:30:00.000Z')
   }
+  assert.equal(r.summary.find(x => x.platform === 'magalu').review_priority, null)
 })
 test('no verification means no campaign or link in result', () => {
   const r = planFirstSale(products, {}, now)
@@ -63,4 +64,25 @@ test('readiness outranks pending candidate without guessing demand', () => {
 test('reject duplicate identifiers and malformed rows', () => {
   assert.throws(() => planFirstSale([products[0], products[0]], {}, now))
   assert.throws(() => planFirstSale([{ ...products[0], platform: 'unknown' }], {}, now))
+})
+
+const magalu = { id: 'fixture-magalu', platform: 'magalu', name: 'Produto de teste D', category: 'casa', affiliate_url: 'https://www.magazinevoce.com.br/fixture-store/fixture-product', image_url: 'https://example.invalid/d.png', price_cents: 2500 }
+const magaluChecks = { magalu_account_active: true, magalu_link_generated_officially: true, magalu_link_kind: 'product', magalu_organic_only: true, magalu_no_spam: true, magalu_independent_disclosure: true, magalu_media_unmodified: true, magalu_brand_permission_confirmed: true }
+test('fourth platform produces independent organic draft only after Magalu checks', () => {
+  const r = get(magalu, magaluChecks)
+  assert.equal(r.state, 'draft_for_owner_review')
+  assert.match(r.campaign.feed, /afiliado independente/)
+  assert.match(r.campaign.note, /não modifique artes oficiais/)
+  assert.equal(r.campaign.channels.includes('Instagram'), true)
+})
+test('Magalu blocks unconfirmed program, paid promotion, unofficial product link and altered media', () => {
+  const r = get(magalu, { ...magaluChecks, magalu_account_active: false, magalu_organic_only: false, magalu_link_generated_officially: false, magalu_media_unmodified: false })
+  assert.equal(r.state, 'pending_review')
+  for (const p of ['magalu_account_approval', 'magalu_product_link', 'magalu_organic_rules', 'magalu_media_rules']) assert.ok(r.pending.includes(p))
+  assert.equal(r.campaign, undefined)
+})
+test('a storefront URL, lookalike domain and ordinary retailer URL are not validated product links', () => {
+  for (const affiliate_url of ['https://www.influenciadormagalu.com.br/fixture-store', 'https://magazinevoce.com.br.example.invalid/fixture-store/fixture-product', 'https://www.magazineluiza.com.br/fixture-product']) {
+    assert.ok(get({ ...magalu, affiliate_url }, magaluChecks).pending.includes('magalu_product_link'))
+  }
 })
